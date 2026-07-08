@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
-import { PieChart as PieIcon, MessageSquare, Users, UserCheck, TrendingUp } from 'lucide-react';
+import { PieChart as PieIcon, MessageSquare, Users, UserCheck, TrendingUp, Sparkles } from 'lucide-react';
 
 // Ligne de conversation minimale nécessaire aux stats.
 interface Row {
@@ -48,6 +50,36 @@ function StatCard({ icon, label, value, hint }: {
 
 export default function ChatbotStats({ rows, loading }: { rows: Row[]; loading?: boolean }) {
   const [period, setPeriod] = useState('all');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+
+  // Conversations pas encore classées (thème vide) — sur l'ensemble, pas la période.
+  const unclassified = useMemo(
+    () => rows.filter((r) => !(r.theme && r.theme.trim())).length,
+    [rows],
+  );
+
+  // Déclenche le classement des anciennes conversations (Edge Function, réservée admin).
+  const runBackfill = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('weid-classify-backfill');
+      if (error) throw error;
+      const { classified, remaining } = (data ?? {}) as { classified: number; remaining: number };
+      setMsg(
+        remaining > 0
+          ? `${classified} classée(s), ${remaining} restante(s) — recliquez pour continuer.`
+          : `${classified} classée(s). Terminé ✓`,
+      );
+      await queryClient.invalidateQueries({ queryKey: ['chatbot_conversations'] });
+    } catch (e) {
+      setMsg('Erreur : ' + (e instanceof Error ? e.message : 'échec du classement.'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     const p = PERIODS.find((x) => x.key === period);
@@ -88,20 +120,37 @@ export default function ChatbotStats({ rows, loading }: { rows: Row[]; loading?:
 
   return (
     <div className="space-y-4">
-      {/* Sélecteur de période */}
-      <div className="flex justify-end gap-1">
-        {PERIODS.map((p) => (
+      {/* Bouton de classement + sélecteur de période */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        {unclassified > 0 ? (
           <Button
-            key={p.key}
             size="sm"
-            variant={period === p.key ? 'default' : 'outline'}
-            className="h-7 px-2 text-xs"
-            onClick={() => setPeriod(p.key)}
+            variant="outline"
+            className="h-7 px-2 text-xs gap-1"
+            disabled={busy}
+            onClick={runBackfill}
           >
-            {p.label}
+            <Sparkles className="h-3.5 w-3.5" />
+            {busy ? 'Classification…' : `Classer les anciennes (${unclassified})`}
           </Button>
-        ))}
+        ) : (
+          <span className="text-xs text-muted-foreground">Toutes les conversations sont classées.</span>
+        )}
+        <div className="flex gap-1">
+          {PERIODS.map((p) => (
+            <Button
+              key={p.key}
+              size="sm"
+              variant={period === p.key ? 'default' : 'outline'}
+              className="h-7 px-2 text-xs"
+              onClick={() => setPeriod(p.key)}
+            >
+              {p.label}
+            </Button>
+          ))}
+        </div>
       </div>
+      {msg && <p className="text-xs text-muted-foreground">{msg}</p>}
 
       {/* Cartes de stats générales */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
