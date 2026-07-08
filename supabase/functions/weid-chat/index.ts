@@ -40,6 +40,69 @@ interface HistoryMessage {
   content: string;
 }
 
+// ── Classification par thème (liste fermée) ─────────────────────────────────
+const THEMES = [
+  "Bourses & tarifs",
+  "Admission & concours",
+  "Hébergement",
+  "Reconnaissance / CPGE",
+  "Formations",
+  "Vie étudiante",
+  "Autre",
+];
+
+const norm = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+
+// Ramène la sortie du modèle à l'un des libellés exacts (sinon "Autre").
+function matchTheme(out: string): string {
+  const o = norm(out);
+  return (
+    THEMES.find((t) => norm(t) === o) ??
+    THEMES.find((t) => o.includes(norm(t)) || norm(t).includes(o)) ??
+    "Autre"
+  );
+}
+
+// Classe la question dans un thème via Haiku (le moins cher). Renvoie "Autre" en cas d'échec.
+async function classifyTheme(apiKey: string, question: string): Promise<string> {
+  const system =
+    "Tu es un classifieur pour le site d'une prépa (WeiD Education). " +
+    "Classe la question du visiteur dans EXACTEMENT une de ces catégories :\n" +
+    THEMES.map((t) => `- ${t}`).join("\n") +
+    "\nRéponds UNIQUEMENT par le libellé exact de la catégorie, sans ponctuation ni phrase.";
+  try {
+    const res = await fetch(ANTHROPIC_URL, {
+      method: "POST",
+      headers: {
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "claude-haiku-4-5",
+        max_tokens: 24,
+        system,
+        messages: [{ role: "user", content: question }],
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) return "Autre";
+    const d = await res.json();
+    const raw = (d?.content?.find((b: { type: string }) => b.type === "text")?.text ?? "").trim();
+    return matchTheme(raw);
+  } catch {
+    return "Autre";
+  }
+}
+
+// Exécute une tâche après avoir répondu (n'ajoute pas de latence à la réponse).
+function runBackground(p: Promise<unknown>) {
+  const er = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+  const safe = p.catch((e) => console.error("[weid-chat] tâche de fond :", String((e as Error)?.message ?? e)));
+  if (er?.waitUntil) er.waitUntil(safe);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
@@ -148,10 +211,13 @@ Deno.serve(async (req) => {
     } catch { /* type non parsable : on garde juste lead_proposed */ }
   }
 
-  try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (supabaseUrl && serviceKey) {
+  // Classification du thème (Haiku) + insertion : en TÂCHE DE FOND, après la
+  // réponse, pour ne pas ajouter de latence côté visiteur.
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (supabaseUrl && serviceKey) {
+    const logExchange = async () => {
+      const theme = await classifyTheme(apiKey, question);
       const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
       await supabase.from("chatbot_conversations").insert({
         session_id: sessionId,
@@ -159,10 +225,10 @@ Deno.serve(async (req) => {
         answer,
         lead_proposed: leadProposed,
         lead_type: leadType,
+        theme,
       });
-    }
-  } catch (e) {
-    console.error("[weid-chat] journalisation échouée (ignorée) :", String((e as Error)?.message ?? e));
+    };
+    runBackground(logExchange());
   }
 
   return json({ answer });
