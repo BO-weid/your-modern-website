@@ -9,6 +9,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import ChatbotThemesDonut from '@/components/admin/dashboard/ChatbotThemesDonut';
 import { marked } from 'marked';
 
 interface ChatRow {
@@ -113,11 +115,40 @@ export default function AdminChatbotConversations() {
     }
   }, [data, queryClient]);
 
-  const sessions = useMemo(() => {
-    const set = new Set<string>();
-    data.forEach((r) => r.session_id && set.add(r.session_id));
-    return Array.from(set);
+  // Métadonnées par session : nombre de messages + date du premier message.
+  const sessionMeta = useMemo(() => {
+    const m = new Map<string, { count: number; firstAt: string }>();
+    data.forEach((r) => {
+      if (!r.session_id) return;
+      const e = m.get(r.session_id);
+      if (!e) m.set(r.session_id, { count: 1, firstAt: r.created_at });
+      else {
+        e.count += 1;
+        if (r.created_at < e.firstAt) e.firstAt = r.created_at;
+      }
+    });
+    return m;
   }, [data]);
+
+  // Sessions triées par début décroissant (plus récentes d'abord).
+  const sessions = useMemo(
+    () =>
+      Array.from(sessionMeta.entries())
+        .sort((a, b) => b[1].firstAt.localeCompare(a[1].firstAt))
+        .map(([sid]) => sid),
+    [sessionMeta],
+  );
+
+  // Libellé lisible d'une session (au lieu du hash technique).
+  const sessionLabel = (sid: string | null) => {
+    if (!sid) return 'Sans session';
+    const e = sessionMeta.get(sid);
+    if (!e) return 'Session';
+    const d = new Date(e.firstAt).toLocaleString('fr-FR', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+    });
+    return `Session du ${d}`;
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -185,7 +216,7 @@ export default function AdminChatbotConversations() {
         <TableCell className="align-top max-w-[320px]">
           <div className="text-sm whitespace-pre-wrap break-words">{r.question}</div>
           {r.session_id && (
-            <div className="text-[10px] text-muted-foreground mt-1 font-mono truncate">{r.session_id}</div>
+            <div className="text-[10px] text-muted-foreground mt-1 truncate">{sessionLabel(r.session_id)}</div>
           )}
         </TableCell>
         <TableCell className="align-top max-w-[520px]">
@@ -246,7 +277,13 @@ export default function AdminChatbotConversations() {
 
   return (
     <AdminLayout title="Conversations chatbot" description={`${filtered.length} message(s) affiché(s)`}>
-      <div className="space-y-4">
+      <Tabs defaultValue="conversations" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="conversations">Conversations</TabsTrigger>
+          <TabsTrigger value="stats">Statistiques</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="conversations" className="space-y-4">
         <div className="flex flex-wrap gap-3 items-center">
           <Input
             placeholder="Rechercher dans les questions…"
@@ -261,7 +298,9 @@ export default function AdminChatbotConversations() {
             <SelectContent>
               <SelectItem value="all">Toutes les sessions</SelectItem>
               {sessions.map((s) => (
-                <SelectItem key={s} value={s}>{s}</SelectItem>
+                <SelectItem key={s} value={s}>
+                  {sessionLabel(s)} · {sessionMeta.get(s)?.count ?? 0} msg
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -281,7 +320,7 @@ export default function AdminChatbotConversations() {
             {grouped.map(([sid, rows]) => (
               <div key={sid} className="border rounded-lg overflow-hidden">
                 <div className="px-4 py-2 bg-muted/40 flex items-center justify-between">
-                  <span className="text-sm font-mono">{sid}</span>
+                  <span className="text-sm">{sessionLabel(sid)}</span>
                   <span className="text-xs text-muted-foreground">{rows.length} message(s)</span>
                 </div>
                 <Table>
@@ -318,7 +357,14 @@ export default function AdminChatbotConversations() {
             </Table>
           </div>
         )}
-      </div>
+        </TabsContent>
+
+        <TabsContent value="stats">
+          <div className="max-w-2xl">
+            <ChatbotThemesDonut />
+          </div>
+        </TabsContent>
+      </Tabs>
     </AdminLayout>
   );
 }

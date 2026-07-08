@@ -13,7 +13,6 @@ import InterviewsSection from '@/components/admin/dashboard/InterviewsSection';
 import CandidaturePipeline from '@/components/admin/dashboard/CandidaturePipeline';
 import { useWeeklyStats, useWeeklyInterviews, useWeeklyChartData, useCandidaturePipeline } from '@/hooks/useDashboardData';
 import CarreBreakdown from '@/components/admin/dashboard/CarreBreakdown';
-import ChatbotThemesDonut from '@/components/admin/dashboard/ChatbotThemesDonut';
 
 const AdminDashboard = () => {
   const { data: stats } = useWeeklyStats();
@@ -120,11 +119,6 @@ const AdminDashboard = () => {
             </Link>
           </CardContent>
         </Card>
-      </div>
-
-      {/* Répartition des discussions chatbot par thème */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-        <ChatbotThemesDonut />
       </div>
 
       {/* Activity + Quick actions */}
