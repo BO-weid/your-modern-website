@@ -57,6 +57,16 @@ export interface AscensionNote {
   created_at: string;
 }
 
+/** Représentant légal renseigné sur la candidature (table `parents`). */
+export interface AscensionParent {
+  civilite: string | null;
+  prenom: string | null;
+  nom: string | null;
+  email: string | null;
+  telephone: string | null;
+  relation: string | null;
+}
+
 export interface AscensionLead {
   contact: AscensionContactLite;
   dossier: AscensionDossier | null;
@@ -65,6 +75,8 @@ export interface AscensionLead {
   sourceEntry: AscensionSourceEntry | null;
   profil: AscensionProfil | null;
   lastSignal: Date | null;
+  /** Parents renseignés sur la candidature (email/téléphone), s'il y en a. */
+  parents: AscensionParent[];
 }
 
 export const ASCENSION_LEADS_KEY = ['ascension-leads'] as const;
@@ -116,6 +128,35 @@ async function fetchAscensionLeads(): Promise<AscensionLead[]> {
     ((contactsRaw ?? []) as unknown as AscensionContactLite[]).map((c) => [c.id, c]),
   );
 
+  // 4. Parents renseignés sur la candidature (table `parents`, liée au contact).
+  //    Sert à afficher email/téléphone du représentant légal dans le pipe.
+  const parentsByContact = new Map<string, AscensionParent[]>();
+  {
+    // Non bloquant : si `parents` est indisponible (RLS/schéma), on affiche le
+    // pipe sans les coordonnées parents plutôt que de tout casser.
+    const { data: parentsRaw, error: pErr } = await supabase
+      .from('parents')
+      .select('contact_id, civilite, prenom, nom, email, telephone, relation')
+      .in('contact_id', allContactIds);
+    if (pErr) console.warn('[ascension] lecture parents impossible:', pErr.message);
+    for (const p of (parentsRaw ?? []) as Array<Record<string, unknown>>) {
+      const cid = p.contact_id as string | null;
+      if (!cid) continue;
+      // On ne garde que les parents porteurs d'une coordonnée exploitable.
+      if (!p.email && !p.telephone) continue;
+      const arr = parentsByContact.get(cid) ?? [];
+      arr.push({
+        civilite: (p.civilite as string) ?? null,
+        prenom: (p.prenom as string) ?? null,
+        nom: (p.nom as string) ?? null,
+        email: (p.email as string) ?? null,
+        telephone: (p.telephone as string) ?? null,
+        relation: (p.relation as string) ?? null,
+      });
+      parentsByContact.set(cid, arr);
+    }
+  }
+
   const leads: AscensionLead[] = [];
 
   for (const d of dossiers) {
@@ -129,6 +170,7 @@ async function fetchAscensionLeads(): Promise<AscensionLead[]> {
       sourceEntry: (d.source_entry as AscensionSourceEntry) ?? null,
       profil: (d.profil as AscensionProfil) ?? inferProfil(contact.classe) ?? inferProfil(contact.profil),
       lastSignal: d.entered_at ? new Date(d.entered_at) : null,
+      parents: parentsByContact.get(d.contact_id) ?? [],
     });
   }
 
@@ -144,6 +186,7 @@ async function fetchAscensionLeads(): Promise<AscensionLead[]> {
       sourceEntry: meta.source,
       profil: inferProfil(contact.classe) ?? inferProfil(contact.profil),
       lastSignal: meta.signal,
+      parents: parentsByContact.get(contactId) ?? [],
     });
   }
 
