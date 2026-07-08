@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import ChatbotThemesDonut from '@/components/admin/dashboard/ChatbotThemesDonut';
+import ChatbotStats from '@/components/admin/dashboard/ChatbotStats';
 import { marked } from 'marked';
 
 interface ChatRow {
@@ -22,6 +22,7 @@ interface ChatRow {
   lead_type: string | null;
   lead_captured: boolean;
   lead_captured_at: string | null;
+  theme: string | null;
   created_at: string;
 }
 
@@ -139,15 +140,18 @@ export default function AdminChatbotConversations() {
     [sessionMeta],
   );
 
-  // Libellé lisible d'une session (au lieu du hash technique).
+  // Numéro simple par session (1 = la plus récente), stable dans la vue.
+  const sessionNumber = useMemo(() => {
+    const m = new Map<string, number>();
+    sessions.forEach((sid, i) => m.set(sid, i + 1));
+    return m;
+  }, [sessions]);
+
+  // Libellé lisible d'une session (au lieu du hash technique) : « Session N ».
   const sessionLabel = (sid: string | null) => {
     if (!sid) return 'Sans session';
-    const e = sessionMeta.get(sid);
-    if (!e) return 'Session';
-    const d = new Date(e.firstAt).toLocaleString('fr-FR', {
-      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-    });
-    return `Session du ${d}`;
+    const n = sessionNumber.get(sid);
+    return n ? `Session ${n}` : 'Session';
   };
 
   const filtered = useMemo(() => {
@@ -360,9 +364,7 @@ export default function AdminChatbotConversations() {
         </TabsContent>
 
         <TabsContent value="stats">
-          <div className="max-w-2xl">
-            <ChatbotThemesDonut />
-          </div>
+          <ChatbotStats rows={data} loading={isLoading} />
         </TabsContent>
       </Tabs>
     </AdminLayout>
