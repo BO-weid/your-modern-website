@@ -196,6 +196,11 @@ const AdminGestionClasses = () => {
     };
   };
 
+  // Khûbe = ajouté comme cube interne, ou inscription finale de niveau cube
+  const isKhube = (e: ClasseEleve) =>
+    e.source === 'cube_interne' ||
+    (e.inscription_id ? inscriptionsById[e.inscription_id]?.niveau_inscription === 'cube' : false);
+
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['admin-classe-eleves'] });
     queryClient.invalidateQueries({ queryKey: ['admin-classes'] });
@@ -292,11 +297,13 @@ const AdminGestionClasses = () => {
       const classeEleves = elevesByClasse[c.id] || [];
       const count = classeEleves.length;
       const redoublants = classeEleves.filter((e) => e.source === 'redoublant').length;
+      const khubes = classeEleves.filter((e) => isKhube(e)).length;
       return {
         'Classe': c.nom,
         'Année scolaire': c.annee_scolaire,
         'Capacité': c.capacite,
         'Inscrits': count,
+        'dont khûbes': khubes,
         'dont redoublants': redoublants,
         'Places restantes': c.capacite - count,
         'Remplissage': `${c.capacite ? Math.round((count / c.capacite) * 100) : 0}%`,
@@ -382,6 +389,7 @@ const AdminGestionClasses = () => {
               const classeEleves = elevesByClasse[c.id] || [];
               const count = classeEleves.length;
               const redoublants = classeEleves.filter((e) => e.source === 'redoublant').length;
+              const khubes = classeEleves.filter((e) => isKhube(e)).length;
               const ratio = c.capacite ? count / c.capacite : 0;
               return (
                 <button
@@ -393,12 +401,16 @@ const AdminGestionClasses = () => {
                     <span className={`font-medium ${activeTab === c.id ? 'text-primary' : 'text-foreground'} group-hover:text-primary`}>{c.nom}</span>
                     <span className="text-muted-foreground text-xs">
                       {count} / {c.capacite}
+                      {khubes > 0 && <span className="text-purple-400"> · dont {khubes} khûbe{khubes > 1 ? 's' : ''}</span>}
                       {redoublants > 0 && <span className="text-orange-400"> · dont {redoublants} redoublant{redoublants > 1 ? 's' : ''}</span>}
                       {ratio >= 1 && <Badge className="ml-2 bg-red-500/15 text-red-400 border-red-500/30">Complète</Badge>}
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-[hsl(220,20%,18%)] overflow-hidden flex">
-                    <div className={`h-full transition-all ${fillRatioColor(ratio)}`} style={{ width: `${Math.min(100, ((count - redoublants) / (c.capacite || 1)) * 100)}%` }} />
+                    <div className={`h-full transition-all ${fillRatioColor(ratio)}`} style={{ width: `${Math.min(100, ((count - redoublants - khubes) / (c.capacite || 1)) * 100)}%` }} />
+                    {khubes > 0 && (
+                      <div className="h-full bg-purple-400 transition-all" style={{ width: `${Math.min(100, (khubes / (c.capacite || 1)) * 100)}%` }} />
+                    )}
                     {redoublants > 0 && (
                       <div className="h-full bg-orange-400 transition-all" style={{ width: `${Math.min(100, (redoublants / (c.capacite || 1)) * 100)}%` }} />
                     )}
@@ -408,6 +420,7 @@ const AdminGestionClasses = () => {
             })}
             <div className="flex items-center gap-4 pt-2 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-blue-500 inline-block" /> Élèves</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-purple-400 inline-block" /> Khûbes</span>
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-orange-400 inline-block" /> Redoublants</span>
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500 inline-block" /> ≥ 80 %</span>
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-500 inline-block" /> Complète</span>
