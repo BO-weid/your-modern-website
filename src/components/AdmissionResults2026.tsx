@@ -8,24 +8,25 @@ import bgPhoto from '@/assets/campus-working-1.jpg';
 interface Stat {
   value: number;
   suffix: string;
+  decimals?: number;
   label: React.ReactNode;
   tone?: 'primary' | 'white';
 }
 
 const primaryStats: Stat[] = [
-  { value: 54, suffix: '%', tone: 'white', label: <>des deuxièmes années formés deux ans à WeiD admissibles au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
-  { value: 41, suffix: '%', tone: 'primary', label: <>de tous les étudiants de la promotion admissibles au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
+  { value: 46, suffix: '%', tone: 'white', label: <>des deuxièmes années formés deux ans à WeiD admis au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
+  { value: 38, suffix: '%', tone: 'primary', label: <>de tous les étudiants de la promotion admis au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
 ];
 
 const secondaryStats: Stat[] = [
-  { value: 16, suffix: '%', tone: 'primary', label: <>d'admissibles à <strong>HEC</strong></> },
+  { value: 93.8, suffix: '%', decimals: 1, tone: 'primary', label: <>des admissibles au <strong>TOP 3</strong> y ont été admis après nos préparations aux oraux</> },
   { value: 100, suffix: '%', tone: 'white', label: <>des préparationnaires déclarés au concours</> },
 ];
 
-const AnimatedNumber = ({ value, suffix, isInView }: { value: number; suffix: string; isInView: boolean }) => {
+const AnimatedNumber = ({ value, suffix, decimals = 0, isInView }: { value: number; suffix: string; decimals?: number; isInView: boolean }) => {
   const motionValue = useMotionValue(0);
   const spring = useSpring(motionValue, { damping: 30, stiffness: 80, mass: 1 });
-  const display = useTransform(spring, (v) => `${Math.round(v)}${suffix}`);
+  const display = useTransform(spring, (v) => `${v.toFixed(decimals).replace('.', ',')}${suffix}`);
 
   useEffect(() => {
     if (isInView) {
@@ -39,7 +40,7 @@ const AnimatedNumber = ({ value, suffix, isInView }: { value: number; suffix: st
   return <motion.span>{display}</motion.span>;
 };
 
-export const AdmissibilityResults2026 = () => {
+export const AdmissionResults2026 = () => {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
 
@@ -47,7 +48,7 @@ export const AdmissibilityResults2026 = () => {
     <section
       ref={ref}
       className="relative bg-background py-16 md:py-24"
-      aria-label="Résultats d'admissibilité 2026"
+      aria-label="Résultats d'admission 2026"
     >
       <div className="container mx-auto px-6">
         <div className="relative overflow-hidden rounded-2xl md:rounded-3xl bg-section-dark-bg text-section-dark-fg shadow-2xl ring-1 ring-section-dark-fg/10">
@@ -73,7 +74,7 @@ export const AdmissibilityResults2026 = () => {
                 Concours ECG 2026
               </span>
               <h2 className="text-3xl md:text-5xl font-serif font-bold text-section-dark-fg">
-                Nos résultats d'<span className="text-primary">admissibilité</span>
+                Nos résultats d'<span className="text-primary">admission</span>
               </h2>
             </motion.div>
 
@@ -99,7 +100,7 @@ export const AdmissibilityResults2026 = () => {
                         : { filter: 'drop-shadow(0 2px 4px hsl(var(--primary) / 0.2))' }
                     }
                   >
-                    <AnimatedNumber value={stat.value} suffix={stat.suffix} isInView={isInView} />
+                    <AnimatedNumber value={stat.value} suffix={stat.suffix} decimals={stat.decimals} isInView={isInView} />
                   </div>
                   <p className="text-lg md:text-xl text-section-dark-fg/90 leading-snug max-w-[320px]">
                     {stat.label}
@@ -119,7 +120,7 @@ export const AdmissibilityResults2026 = () => {
                   className="text-center flex flex-col items-center"
                 >
                   <div className={`text-5xl md:text-6xl font-display font-bold tabular-nums mb-2 ${stat.tone === 'white' ? 'text-white' : 'text-primary/90'}`}>
-                    <AnimatedNumber value={stat.value} suffix={stat.suffix} isInView={isInView} />
+                    <AnimatedNumber value={stat.value} suffix={stat.suffix} decimals={stat.decimals} isInView={isInView} />
                   </div>
                   <p className="text-sm md:text-base text-section-dark-fg/80 leading-snug max-w-[240px]">
                     {stat.label}
@@ -180,4 +181,4 @@ export const AdmissibilityResults2026 = () => {
   );
 };
 
-export default AdmissibilityResults2026;
+export default AdmissionResults2026;
