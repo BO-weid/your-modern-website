@@ -63,6 +63,7 @@ const sourceLabels: Record<string, string> = {
   inscription: 'Inscription finale',
   interne_2a: 'Interne → 2A',
   cube_interne: 'Cube interne',
+  redoublant: 'Redoublant',
   manuel: 'Ajout manuel',
 };
 
@@ -70,6 +71,7 @@ const sourceBadgeClass: Record<string, string> = {
   inscription: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
   interne_2a: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
   cube_interne: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+  redoublant: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
   manuel: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
 };
 
@@ -113,7 +115,7 @@ const StatCard = ({ label, value, icon: Icon, color = 'text-foreground' }: { lab
   </Card>
 );
 
-const emptyClasseForm = { nom: '', capacite: 25, programme: '', niveau: '', option: '', annee_scolaire: '2026-2027' };
+const emptyClasseForm = { nom: '', capacite: 28, programme: '', niveau: '', option: '', annee_scolaire: '2026-2027' };
 const emptyEleveForm = { prenom: '', nom: '', email: '', telephone: '', lv2: '', option_maths: '', source: 'interne_2a', commentaire: '' };
 
 const AdminGestionClasses = () => {
@@ -287,12 +289,15 @@ const AdminGestionClasses = () => {
     const wb = XLSX.utils.book_new();
 
     const synthese = classes.map((c) => {
-      const count = (elevesByClasse[c.id] || []).length;
+      const classeEleves = elevesByClasse[c.id] || [];
+      const count = classeEleves.length;
+      const redoublants = classeEleves.filter((e) => e.source === 'redoublant').length;
       return {
         'Classe': c.nom,
         'Année scolaire': c.annee_scolaire,
         'Capacité': c.capacite,
         'Inscrits': count,
+        'dont redoublants': redoublants,
         'Places restantes': c.capacite - count,
         'Remplissage': `${c.capacite ? Math.round((count / c.capacite) * 100) : 0}%`,
       };
@@ -374,7 +379,9 @@ const AdminGestionClasses = () => {
           </CardHeader>
           <CardContent className="space-y-2">
             {(classes || []).map((c) => {
-              const count = (elevesByClasse[c.id] || []).length;
+              const classeEleves = elevesByClasse[c.id] || [];
+              const count = classeEleves.length;
+              const redoublants = classeEleves.filter((e) => e.source === 'redoublant').length;
               const ratio = c.capacite ? count / c.capacite : 0;
               return (
                 <button
@@ -385,15 +392,26 @@ const AdminGestionClasses = () => {
                   <div className="flex items-center justify-between text-sm mb-1">
                     <span className={`font-medium ${activeTab === c.id ? 'text-primary' : 'text-foreground'} group-hover:text-primary`}>{c.nom}</span>
                     <span className="text-muted-foreground text-xs">
-                      {count} / {c.capacite} {ratio >= 1 && <Badge className="ml-2 bg-red-500/15 text-red-400 border-red-500/30">Complète</Badge>}
+                      {count} / {c.capacite}
+                      {redoublants > 0 && <span className="text-orange-400"> · dont {redoublants} redoublant{redoublants > 1 ? 's' : ''}</span>}
+                      {ratio >= 1 && <Badge className="ml-2 bg-red-500/15 text-red-400 border-red-500/30">Complète</Badge>}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-[hsl(220,20%,18%)] overflow-hidden">
-                    <div className={`h-full rounded-full transition-all ${fillRatioColor(ratio)}`} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
+                  <div className="h-2 rounded-full bg-[hsl(220,20%,18%)] overflow-hidden flex">
+                    <div className={`h-full transition-all ${fillRatioColor(ratio)}`} style={{ width: `${Math.min(100, ((count - redoublants) / (c.capacite || 1)) * 100)}%` }} />
+                    {redoublants > 0 && (
+                      <div className="h-full bg-orange-400 transition-all" style={{ width: `${Math.min(100, (redoublants / (c.capacite || 1)) * 100)}%` }} />
+                    )}
                   </div>
                 </button>
               );
             })}
+            <div className="flex items-center gap-4 pt-2 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-blue-500 inline-block" /> Élèves</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-orange-400 inline-block" /> Redoublants</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500 inline-block" /> ≥ 80 %</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-500 inline-block" /> Complète</span>
+            </div>
           </CardContent>
         </Card>
 
@@ -596,6 +614,7 @@ const AdminGestionClasses = () => {
                   <SelectContent>
                     <SelectItem value="interne_2a">Interne → 2A</SelectItem>
                     <SelectItem value="cube_interne">Cube interne</SelectItem>
+                    <SelectItem value="redoublant">Redoublant</SelectItem>
                     <SelectItem value="manuel">Autre</SelectItem>
                   </SelectContent>
                 </Select>
