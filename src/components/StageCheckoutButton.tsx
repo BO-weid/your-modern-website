@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Loader2, CreditCard } from 'lucide-react';
+import { Loader2, CreditCard, Tag, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { trackInitiateCheckout, trackLead, getUtmParams } from '@/hooks/useMetaPixel';
@@ -12,6 +12,12 @@ import type { Tables } from '@/integrations/supabase/types';
 
 type PricingType = 'member' | 'external';
 type PaymentPlan = 'full' | 'deposit';
+
+interface AppliedPromo {
+  code: string;
+  discount_percent: number;
+  partner_name: string | null;
+}
 
 // Nombre de jours avant le stage où le solde est prélevé
 const BALANCE_DUE_DAYS_BEFORE_START = 30;
@@ -57,6 +63,9 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
     email: '',
     phone: '',
   });
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
+  const [isCheckingPromo, setIsCheckingPromo] = useState(false);
 
   // ── Meta Pixel: InitiateCheckout à l'ouverture du dialog ─────────
   const handleDialogOpen = (open: boolean) => {
@@ -91,6 +100,43 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
     ? (pricingType === 'member' ? memberPrice : externalPrice)
     : externalPrice;
 
+  // Remise du code promo (le montant définitif est recalculé côté serveur)
+  const promoDiscountCents = appliedPromo && appliedPriceCents != null
+    ? Math.round(appliedPriceCents * (appliedPromo.discount_percent / 100))
+    : 0;
+  const finalPriceCents = appliedPriceCents != null
+    ? appliedPriceCents - promoDiscountCents
+    : null;
+
+  const handleApplyPromo = async () => {
+    const code = promoInput.trim();
+    if (!code) return;
+
+    setIsCheckingPromo(true);
+    try {
+      const { data, error } = await supabase.rpc('validate_promo_code', { p_code: code });
+      if (error) throw error;
+
+      const promo = data?.[0];
+      if (!promo) {
+        toast.error('Code promo invalide ou expiré');
+        return;
+      }
+      setAppliedPromo(promo);
+      toast.success(`Code ${promo.code} appliqué : -${promo.discount_percent}%`);
+    } catch (error) {
+      console.error('Promo code validation error:', error);
+      toast.error('Impossible de vérifier le code promo. Veuillez réessayer.');
+    } finally {
+      setIsCheckingPromo(false);
+    }
+  };
+
+  const handleRemovePromo = () => {
+    setAppliedPromo(null);
+    setPromoInput('');
+  };
+
   // ── Disponibilité du plan "Paiement en 2 fois" ───────────────────────────
   const depositInfo = useMemo(() => {
     if (!stage.start_date) return { available: false as const };
@@ -104,9 +150,9 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
     const daysAhead = msAhead / (1000 * 60 * 60 * 24);
     if (daysAhead < DEPOSIT_MIN_DAYS_AHEAD) return { available: false as const };
 
-    if (appliedPriceCents == null) return { available: false as const };
-    const deposit = Math.round(appliedPriceCents * 0.3);
-    const balance = appliedPriceCents - deposit;
+    if (finalPriceCents == null) return { available: false as const };
+    const deposit = Math.round(finalPriceCents * 0.3);
+    const balance = finalPriceCents - deposit;
     return {
       available: true as const,
       depositCents: deposit,
@@ -114,7 +160,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
       balanceDueDate: balanceDue,
       startDate: start,
     };
-  }, [stage.start_date, appliedPriceCents]);
+  }, [stage.start_date, finalPriceCents]);
 
   // Si le plan deposit devient indisponible (ex. changement de tarif), on retombe sur full
   const effectivePaymentPlan: PaymentPlan = depositInfo.available ? paymentPlan : 'full';
@@ -135,6 +181,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
           stageId: stage.id,
           pricingType: hasDualPricing ? pricingType : undefined,
           paymentPlan: effectivePaymentPlan,
+          promoCode: appliedPromo?.code,
           contactInfo: {
             firstName: formData.firstName,
             lastName: formData.lastName,
@@ -154,7 +201,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
         trackLead({
           programName: stage.title ?? 'Stage',
           landingPageSlug: stage.slug ?? 'stage',
-          value: (appliedPriceCents ?? 0) / 100,
+          value: (finalPriceCents ?? 0) / 100,
           currency: 'EUR',
           contentCategory: 'Inscription',
           utmSource: utm.utm_source,
@@ -198,9 +245,20 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
               <p className="text-sm text-muted-foreground">{stage.subtitle}</p>
             )}
             {appliedPriceCents != null && (
-              <p className="text-lg font-bold text-primary mt-2">
-                {formatEuros(appliedPriceCents)}
-              </p>
+              appliedPromo ? (
+                <p className="mt-2">
+                  <span className="text-sm text-muted-foreground line-through mr-2">
+                    {formatEuros(appliedPriceCents)}
+                  </span>
+                  <span className="text-lg font-bold text-primary">
+                    {formatEurosPrecise(finalPriceCents!)}
+                  </span>
+                </p>
+              ) : (
+                <p className="text-lg font-bold text-primary mt-2">
+                  {formatEuros(appliedPriceCents)}
+                </p>
+              )
             )}
           </div>
 
@@ -285,6 +343,61 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
             />
           </div>
 
+          {appliedPriceCents != null && (
+            <div className="space-y-2">
+              <Label htmlFor="promoCode">Code promo</Label>
+              {appliedPromo ? (
+                <div className="flex items-center justify-between p-3 rounded-lg border border-green-500/40 bg-green-500/5">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Tag className="w-4 h-4 text-green-600" />
+                    <span>
+                      Code <strong>{appliedPromo.code}</strong> appliqué : -{appliedPromo.discount_percent}%
+                      {promoDiscountCents > 0 && (
+                        <span className="text-muted-foreground"> ({formatEurosPrecise(promoDiscountCents)})</span>
+                      )}
+                    </span>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleRemovePromo}
+                    aria-label="Retirer le code promo"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    id="promoCode"
+                    placeholder="Ex : HODEA10"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleApplyPromo();
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleApplyPromo}
+                    disabled={isCheckingPromo || !promoInput.trim()}
+                  >
+                    {isCheckingPromo ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      'Appliquer'
+                    )}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
           {depositInfo.available && (
             <div className="space-y-2">
               <Label>Modalité de paiement *</Label>
@@ -305,7 +418,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
                     </div>
                   </div>
                   <span className="text-sm font-semibold text-primary whitespace-nowrap">
-                    {appliedPriceCents != null ? formatEuros(appliedPriceCents) : ''}
+                    {finalPriceCents != null ? formatEurosPrecise(finalPriceCents) : ''}
                   </span>
                 </label>
                 <label
