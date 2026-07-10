@@ -3929,6 +3929,45 @@ export type Database = {
         }
         Relationships: []
       }
+      promo_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          description: string | null
+          discount_percent: number
+          id: string
+          partner_name: string | null
+          updated_at: string
+          valid_from: string | null
+          valid_until: string | null
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          description?: string | null
+          discount_percent: number
+          id?: string
+          partner_name?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          id?: string
+          partner_name?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: []
+      }
       stage_enrollments: {
         Row: {
           amount_paid_cents: number | null
@@ -3951,6 +3990,8 @@ export type Database = {
           payment_plan: string
           payment_status: string
           pricing_type: string | null
+          promo_code: string | null
+          promo_discount_cents: number | null
           stage_id: string
           status: string
           stripe_customer_id: string | null
@@ -3981,6 +4022,8 @@ export type Database = {
           payment_plan?: string
           payment_status?: string
           pricing_type?: string | null
+          promo_code?: string | null
+          promo_discount_cents?: number | null
           stage_id: string
           status?: string
           stripe_customer_id?: string | null
@@ -4011,6 +4054,8 @@ export type Database = {
           payment_plan?: string
           payment_status?: string
           pricing_type?: string | null
+          promo_code?: string | null
+          promo_discount_cents?: number | null
           stage_id?: string
           status?: string
           stripe_customer_id?: string | null
@@ -4880,6 +4925,14 @@ export type Database = {
           p_session_id: string
         }
         Returns: undefined
+      }
+      validate_promo_code: {
+        Args: { p_code: string }
+        Returns: {
+          code: string
+          discount_percent: number
+          partner_name: string
+        }[]
       }
     }
     Enums: {
