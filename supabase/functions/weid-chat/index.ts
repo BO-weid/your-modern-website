@@ -217,16 +217,32 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (supabaseUrl && serviceKey) {
     const logExchange = async () => {
-      const theme = await classifyTheme(apiKey, question);
       const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-      await supabase.from("chatbot_conversations").insert({
-        session_id: sessionId,
-        question,
-        answer,
-        lead_proposed: leadProposed,
-        lead_type: leadType,
-        theme,
-      });
+
+      // 1. Cœur de l'échange (colonnes garanties) — l'enregistrement ne doit
+      //    JAMAIS dépendre du thème ni d'une colonne récente.
+      const { data: inserted, error: insErr } = await supabase
+        .from("chatbot_conversations")
+        .insert({
+          session_id: sessionId,
+          question,
+          answer,
+          lead_proposed: leadProposed,
+          lead_type: leadType,
+        })
+        .select("id")
+        .single();
+      if (insErr || !inserted) {
+        console.error("[weid-chat] enregistrement échoué :", insErr?.message);
+        return;
+      }
+
+      // 2. Thème (bonus) : classification puis mise à jour, best-effort.
+      //    Si la colonne `theme` n'existe pas encore, on ignore sans casser le log.
+      try {
+        const theme = await classifyTheme(apiKey, question);
+        await supabase.from("chatbot_conversations").update({ theme }).eq("id", inserted.id);
+      } catch { /* thème optionnel */ }
     };
     runBackground(logExchange());
   }
