@@ -607,6 +607,7 @@ export type Database = {
           lead_type: string | null
           question: string
           session_id: string | null
+          theme: string | null
         }
         Insert: {
           answer: string
@@ -618,6 +619,7 @@ export type Database = {
           lead_type?: string | null
           question: string
           session_id?: string | null
+          theme?: string | null
         }
         Update: {
           answer?: string
@@ -629,6 +631,7 @@ export type Database = {
           lead_type?: string | null
           question?: string
           session_id?: string | null
+          theme?: string | null
         }
         Relationships: []
       }
