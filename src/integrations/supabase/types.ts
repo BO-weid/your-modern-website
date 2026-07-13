@@ -632,6 +632,111 @@ export type Database = {
         }
         Relationships: []
       }
+      classe_eleves: {
+        Row: {
+          classe_id: string
+          commentaire: string | null
+          created_at: string
+          email: string | null
+          id: string
+          inscription_id: string | null
+          lv1: string | null
+          lv2: string | null
+          nom: string | null
+          option_maths: string | null
+          prenom: string | null
+          source: string
+          telephone: string | null
+        }
+        Insert: {
+          classe_id: string
+          commentaire?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          inscription_id?: string | null
+          lv1?: string | null
+          lv2?: string | null
+          nom?: string | null
+          option_maths?: string | null
+          prenom?: string | null
+          source?: string
+          telephone?: string | null
+        }
+        Update: {
+          classe_id?: string
+          commentaire?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          inscription_id?: string | null
+          lv1?: string | null
+          lv2?: string | null
+          nom?: string | null
+          option_maths?: string | null
+          prenom?: string | null
+          source?: string
+          telephone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "classe_eleves_classe_id_fkey"
+            columns: ["classe_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "classe_eleves_inscription_id_fkey"
+            columns: ["inscription_id"]
+            isOneToOne: true
+            referencedRelation: "inscriptions_finales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      classes: {
+        Row: {
+          annee_scolaire: string
+          capacite: number
+          created_at: string
+          id: string
+          niveau: string | null
+          nom: string
+          notes: string | null
+          option: string | null
+          ordre: number
+          programme: string | null
+          updated_at: string
+        }
+        Insert: {
+          annee_scolaire?: string
+          capacite?: number
+          created_at?: string
+          id?: string
+          niveau?: string | null
+          nom: string
+          notes?: string | null
+          option?: string | null
+          ordre?: number
+          programme?: string | null
+          updated_at?: string
+        }
+        Update: {
+          annee_scolaire?: string
+          capacite?: number
+          created_at?: string
+          id?: string
+          niveau?: string | null
+          nom?: string
+          notes?: string | null
+          option?: string | null
+          ordre?: number
+          programme?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_activity_logs: {
         Row: {
           action_type: string
