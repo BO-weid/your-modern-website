@@ -8,7 +8,7 @@ const professorEstablishments: Record<string, string> = {
   'Pierre Rizkallah': 'Ginette',
   'Philippe Gallic': 'Henri IV',
   'Catherine Velay': 'Louis Le Grand',
-  'Daniel Sadoun': 'Saint-Louis',
+  'Daniel Saadoun': 'Saint-Louis',
   'Axel Delmotte': 'WeiD',
   'Samy Sissaid': 'Polytechnique',
 };
@@ -17,7 +17,7 @@ const professorCVShort: Record<string, string> = {
   'Philippe Gallic': 'Plus de 20 ans d\'enseignement en CPGE au lycée Henri IV.',
   'Catherine Velay': 'Professeur agrégée de physique, ancienne enseignante à Louis Le Grand.',
   'Pierre Rizkallah': 'Professeur de chimie, ancien enseignant au lycée Sainte-Geneviève (Ginette).',
-  'Daniel Sadoun': 'Professeur agrégé de lettres, ancien enseignant au lycée Saint-Louis.',
+  'Daniel Saadoun': 'Professeur agrégé de lettres, ancien enseignant au lycée Saint-Louis.',
   'Axel Delmotte': 'Professeur de mathématiques, co-fondateur de WeiD.',
   'Samy Sissaid': 'Diplômé de l\'École Polytechnique, professeur de sciences de l\'ingénieur.',
 };

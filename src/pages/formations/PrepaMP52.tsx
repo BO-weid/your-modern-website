@@ -12,6 +12,9 @@ import BrochureCTA from '@/components/BrochureCTA';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 import ProfessorCards from '@/components/ProfessorCards';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
+import etudiantsClasseHero from '@/assets/etudiants-classe-hero.jpg';
+import coursEncadrement from '@/assets/travail/cours-encadrement.jpg';
+import concoursBlancWeid from '@/assets/concours-blanc-weid.jpg';
 
 const avantages = [
   {
@@ -82,7 +85,10 @@ const PrepaMP52 = () => {
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-muted/30" />
+        <div className="absolute inset-0">
+          <img src={etudiantsClasseHero} alt="Étudiants WeiD en classe" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/75 to-background" />
+        </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -173,28 +179,43 @@ const PrepaMP52 = () => {
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
-            {[
-              { icon: Users, text: "Un effectif très réduit en 5/2 : un encadrement véritablement individualisé" },
-              { icon: Award, text: "Des professeurs ayant une expérience considérable dans la préparation aux concours les plus prestigieux" },
-              { icon: Target, text: "Un suivi personnalisé : identification des lacunes, programme de travail adapté, entraînement ciblé" },
-              { icon: Mic, text: "Préparation intensive aux épreuves orales — souvent le facteur décisif pour les 5/2" },
-              { icon: Shield, text: "Intégration dans une classe de MP dynamique et ambitieuse" },
-            ].map((item, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.05 }}
-                className="flex items-start gap-4 bg-muted/30 rounded-xl p-5 border border-border"
-              >
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <item.icon className="w-5 h-5 text-primary" />
-                </div>
-                <span className="text-foreground leading-relaxed">{item.text}</span>
-              </motion.div>
-            ))}
+          <div className="grid lg:grid-cols-2 gap-10 items-center max-w-5xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="order-2 lg:order-1"
+            >
+              <img
+                src={coursEncadrement}
+                alt="Encadrement individualisé des étudiants WeiD"
+                className="rounded-3xl shadow-xl w-full h-full object-cover"
+              />
+            </motion.div>
+
+            <div className="space-y-4 order-1 lg:order-2">
+              {[
+                { icon: Users, text: "Un effectif très réduit en 5/2 : un encadrement véritablement individualisé" },
+                { icon: Award, text: "Des professeurs ayant une expérience considérable dans la préparation aux concours les plus prestigieux" },
+                { icon: Target, text: "Un suivi personnalisé : identification des lacunes, programme de travail adapté, entraînement ciblé" },
+                { icon: Mic, text: "Préparation intensive aux épreuves orales — souvent le facteur décisif pour les 5/2" },
+                { icon: Shield, text: "Intégration dans une classe de MP dynamique et ambitieuse" },
+              ].map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.05 }}
+                  className="flex items-start gap-4 bg-muted/30 rounded-xl p-5 border border-border"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <item.icon className="w-5 h-5 text-primary" />
+                  </div>
+                  <span className="text-foreground leading-relaxed">{item.text}</span>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -281,21 +302,25 @@ const PrepaMP52 = () => {
       </section>
 
       {/* CTA Rejoignez */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
+      <section className="py-24 md:py-32 relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={concoursBlancWeid} alt="Concours blanc WeiD" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-navy-deep/70" />
+        </div>
+        <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="max-w-3xl mx-auto text-center"
           >
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
+            <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center mx-auto mb-6">
               <BookOpen className="w-8 h-8 text-primary" />
             </div>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-4">
               Rejoignez nos <span className="text-primary">5/2</span>
             </h2>
-            <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
+            <p className="text-lg text-white/80 mb-8 max-w-xl mx-auto">
               Faites de cette année supplémentaire votre tremplin vers l'excellence.
             </p>
             <Link
