@@ -51,6 +51,20 @@ const profilItems = [
   "Détermination et rigueur dans le travail",
 ];
 
+const courseSchema = {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "Classe 5/2 en MP — prépa scientifique",
+  "alternateName": ["Prépa 5/2", "Classe de 5/2", "Cube MP", "Khûbe scientifique"],
+  "description": "Troisième année de classe préparatoire scientifique (5/2) en filière MP : effectif ultra-réduit, remédiation personnalisée et préparation orale intensive pour repasser les concours X, ENS, Mines Paris et Centrale.",
+  "url": "https://weid.education/formations/prepa-scientifique/mp-52",
+  "provider": {
+    "@type": "EducationalOrganization",
+    "name": "WeiD Education — Enseignement supérieur privé",
+    "url": "https://weid.education"
+  }
+};
+
 const PrepaMP52 = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -70,9 +84,11 @@ const PrepaMP52 = () => {
   }), []);
 
   useDocumentHead({
-    title: "Classe 5/2 en MP à Paris 16e | WeiD Education",
-    description: "La classe 5/2 en MP à WeiD Education, Paris 16e : effectif ultra-réduit, prépa orale intensive et remédiation sur-mesure pour viser X, ENS, Mines Paris et Centrale aux concours.",
+    title: "Prépa 5/2 : classe 5/2 dédiée en MP à Paris | WeiD Education, prépa privée",
+    description: "Faire sa 5/2 (cube) en MP : classe 5/2 dédiée à effectif ultra-réduit chez WeiD Education, prépa privée à Paris 16e. Remédiation sur-mesure et oraux intensifs pour viser X, ENS, Mines Paris et Centrale.",
     canonicalUrl,
+    keywords: "prépa 5/2, classe 5/2, 5/2 MP, 5/2 MP*, cube prépa scientifique, khûbe, cinq demis, redoubler prépa maths spé, troisième année prépa scientifique, prépa privée Paris",
+    structuredData: courseSchema,
   });
 
   return (
@@ -148,7 +164,7 @@ const PrepaMP52 = () => {
             >
               <div className="bg-background rounded-2xl p-8 shadow-sm border border-border">
                 <p className="text-lg text-muted-foreground leading-relaxed mb-4">
-                  Le terme <strong className="text-foreground">« 5/2 »</strong> désigne un étudiant qui effectue une <strong className="text-foreground">3ᵉ année de prépa scientifique</strong> (après MPSI en 1ère année puis MP en 2ème année), pour repasser les concours d'entrée aux Grandes Écoles d'ingénieurs. C'est l'équivalent des « cubes » en prépa commerciale.
+                  Le terme <strong className="text-foreground">« 5/2 »</strong> désigne un étudiant qui effectue une <strong className="text-foreground">3ᵉ année de prépa scientifique</strong> (après MPSI en 1ère année puis MP en 2ème année), pour repasser les concours d'entrée aux Grandes Écoles d'ingénieurs. Faire une prépa 5/2, c'est l'équivalent de « cuber » — les « cubes » ou « khûbes » — en prépa commerciale ECG.
                 </p>
                 <p className="text-lg text-muted-foreground leading-relaxed mb-4">
                   C'est une <strong className="text-foreground">stratégie gagnante</strong> : avec un an de plus de maturité et de préparation, les 5/2 obtiennent souvent des résultats <strong className="text-foreground">nettement supérieurs</strong> à leur première tentative. L'année supplémentaire permet de consolider les acquis, combler les lacunes et affiner sa méthode de travail.

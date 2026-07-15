@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://weid.education/formations/prepa-ecg/khube</loc>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -146,7 +146,7 @@
   </url>
   <url>
     <loc>https://weid.education/formations/prepa-scientifique/mp-52</loc>
-    <priority>0.6</priority>
+    <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
 
