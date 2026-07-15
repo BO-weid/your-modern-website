@@ -178,7 +178,7 @@ const professorEstablishments: Record<string, string> = {
   'Pierre Rizkallah': 'Ginette',
   'Philippe Gallic': 'Henri IV',
   'Catherine Velay': 'Louis Le Grand',
-  'Daniel Sadoun': 'Saint-Louis',
+  'Daniel Saadoun': 'Saint-Louis',
   'Axel Delmotte': 'WeiD',
   'Samy Sissaid': 'Polytechnique'
 };
