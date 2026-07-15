@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CompassRose } from "@/components/ascension/CompassRose";
+import { ImageCarousel } from "@/components/ascension/ImageCarousel";
 import { PiliersInteractifs } from "@/components/ascension/PiliersInteractifs";
 import { CommentCaSePasse } from "@/components/ascension/CommentCaSePasse";
 import { BandeauChiffres } from "@/components/ascension/BandeauChiffres";
@@ -49,22 +50,19 @@ export default function Accueil() {
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
           <div className="max-w-3xl [text-shadow:0_2px_24px_rgba(9,26,41,0.65)]">
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
-              La prépa complémentaire en ligne qui vous prend par la main · ECG
-              2ᵉ année
+              Prépa complémentaire en ligne · ECG 2ᵉ année et khûbe
             </p>
             <h1 className="text-4xl leading-tight md:text-6xl">
               L&apos;école de vos rêves est à votre portée
             </h1>
             <p className="mt-6 text-lg text-cream/80 md:text-xl">
-              La prépa <Highlight tone="navy">complémentaire</Highlight> en ligne
-              de WeiD vous accompagne du premier cours au concours : chaque jour,
-              vous savez
-              quoi travailler, encadré par des{" "}
+              La prépa <Highlight tone="navy">complémentaire</Highlight> de WeiD
+              vous accompagne en ligne du premier cours de 2ᵉ année au concours :
+              chaque jour, vous savez quoi travailler, encadré par des{" "}
               <Highlight tone="navy">professeurs expérimentés</Highlight>, et
               réunis en présentiel lors de{" "}
               <Highlight tone="navy">séminaires intensifs</Highlight> et
-              d&apos;un <Highlight tone="navy">concours blanc</Highlight> en
-              conditions réelles
+              d&apos;un concours blanc en conditions réelles.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <CTAButton href="/nous-rencontrer" variant="primary">
@@ -97,10 +95,10 @@ export default function Accueil() {
           }
           subtitle={
             <>
-              Partis d&apos;une école par défaut, ou d&apos;une première
-              tentative manquée, ils ont intégré l&apos;école qu&apos;ils
-              visaient vraiment — par la progression. Ce sont les résultats de la
-              prépa WeiD, dont Ascension porte la méthode en ligne
+              Après une première tentative manquée, ils ont intégré l&apos;école
+              qu&apos;ils visaient vraiment. L&apos;efficacité de
+              l&apos;accompagnement de WeiD Prépa a fait ses preuves, et Ascension
+              porte la même méthode en ligne.
             </>
           }
         />
@@ -171,7 +169,7 @@ export default function Accueil() {
             Voir tous nos résultats
           </CTAButton>
           <Link
-            to="/temoignages"
+            to="/qui-sommes-nous"
             className="text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
           >
             Lire les témoignages →
@@ -195,7 +193,9 @@ export default function Accueil() {
           <p className="mt-4 text-lg text-navy/70">
             Au tennis, on gagne le point au premier comme au second service. Dans
             chaque cas, nous vous montrons comment réaliser{" "}
-            <Highlight>votre meilleur coup</Highlight>
+            <strong className="font-semibold text-orange-deep">
+              votre meilleur coup
+            </strong>
           </p>
         </div>
 
@@ -220,27 +220,24 @@ export default function Accueil() {
             </div>
           </div>
 
-          {/* Image centrale — esprit WeiD */}
-          <div className="relative overflow-hidden rounded-2xl shadow-xl ring-1 ring-navy/10">
-            <img
-              src="/ascension/brand/pourquoi-outdoor.jpg"
-              alt="Encadrants WeiD accompagnant des étudiants lors d'un séminaire en extérieur"
-              className="aspect-[3/4] w-full object-cover"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/75 via-navy/10 to-transparent"
-            />
-            <div className="absolute bottom-5 left-5 right-5 flex items-center gap-3">
-              <CompassRose
-                variant="onDark"
-                className="h-7 w-7 flex-none opacity-90"
-              />
-              <p className="text-sm font-medium leading-snug text-cream [text-shadow:0_1px_8px_rgba(9,26,41,0.6)]">
-                L&apos;esprit WeiD : concourir seul, se préparer entouré
-              </p>
-            </div>
-          </div>
+          {/* Image centrale — esprit WeiD (carrousel, plus vivant sur mobile) */}
+          <ImageCarousel
+            caption="L'esprit WeiD : concourir seul, se préparer entouré"
+            slides={[
+              {
+                src: "/ascension/brand/pourquoi-outdoor.jpg",
+                alt: "Encadrants WeiD accompagnant des étudiants lors d'un séminaire en extérieur",
+              },
+              {
+                src: "/ascension/brand/classes-petit-comite.jpg",
+                alt: "Cours en petit comité chez WeiD",
+              },
+              {
+                src: "/ascension/brand/accompagnement-semaine.jpg",
+                alt: "Une étudiante et un professeur WeiD travaillant ensemble sur un plan",
+              },
+            ]}
+          />
 
           {/* Option CUBE (second concours) */}
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
@@ -252,8 +249,8 @@ export default function Accueil() {
             </h3>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-navy/70">
               Le concours ne s&apos;est pas joué comme vous l&apos;espériez :
-              recommencez avec l&apos;accompagnement qui{" "}
-              <Highlight>change un classement en meilleure école</Highlight>
+              recommencez avec l&apos;accompagnement qui permet d&apos;intégrer{" "}
+              <Highlight>les meilleures écoles</Highlight>
             </p>
             <div className="mt-6">
               <CTAButton href="/admission/je-suis-cube" variant="primary">
@@ -365,9 +362,9 @@ export default function Accueil() {
             <ul className="mt-5 space-y-3 text-sm text-cream/90">
               {[
                 "De vrais professeurs de prépa qui écrivent les contenus",
-                "Un accompagnement quotidien par une experte du passage des concours (HEC, barreau, agrégation) pour vous donner les meilleures méthodes de travail",
+                "Un accompagnement quotidien par une spécialiste du passage des concours (HEC, barreau, agrégation) pour vous donner les meilleures méthodes de travail",
                 "Des sujets inédits corrigés en direct tous les quinze jours",
-                "Un professeur de mathématiques expert des annales ESCP",
+                "Un professeur de mathématiques expert des annales du TOP 5",
       "Des séminaires intensifs deux fois dans l'année pour traiter les sujets les plus probables",
               ].map((t) => (
                 <li key={t} className="flex gap-3">
@@ -414,20 +411,24 @@ export default function Accueil() {
             />
           </div>
           <div className="relative">
-            <div className="relative overflow-hidden rounded-2xl shadow-xl ring-1 ring-navy/10">
-              <img
-                src="/ascension/brand/accompagnement-semaine.jpg"
-                alt="Une étudiante et un professeur WeiD travaillant ensemble sur un plan"
-                className="aspect-[16/10] w-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/60 via-navy/5 to-transparent"
-              />
-              <p className="absolute bottom-5 left-5 right-5 text-sm font-medium leading-snug text-cream [text-shadow:0_1px_8px_rgba(9,26,41,0.6)]">
-                Un accompagnement individuel, du plan corrigé au point d&apos;étape
-              </p>
-            </div>
+            <ImageCarousel
+              aspect="aspect-[16/10]"
+              caption="Un accompagnement individuel, du plan corrigé au point d'étape"
+              slides={[
+                {
+                  src: "/ascension/brand/accompagnement-semaine.jpg",
+                  alt: "Une étudiante et un professeur WeiD travaillant ensemble sur un plan",
+                },
+                {
+                  src: "/ascension/brand/pilier-corrections.jpg",
+                  alt: "Un professeur WeiD corrigeant un sujet avec un étudiant",
+                },
+                {
+                  src: "/ascension/brand/pilier-connaissance.jpg",
+                  alt: "Un professeur WeiD en discussion avec un étudiant",
+                },
+              ]}
+            />
           </div>
         </div>
         {/* Les 5 étapes apparaissent au fur et à mesure du scroll, en

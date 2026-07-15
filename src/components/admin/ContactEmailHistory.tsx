@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Mail, Eye, MousePointer, AlertTriangle, CheckCircle, Send, Clock, Inbox, MailOpen } from 'lucide-react';
 import { useState } from 'react';
+import DOMPurify from 'dompurify';
 // Note: we query inbox_emails directly here (no join) to avoid RLS/join edge cases.
 // useInboxEmails is still used in the global Inbox view.
 
@@ -279,9 +280,9 @@ const ContactEmailHistory = ({ contactId }: ContactEmailHistoryProps) => {
             </div>
             <div className="border-t pt-4">
               {selectedInboxEmail?.body_html ? (
-                <div 
+                <div
                   className="prose prose-sm prose-invert max-w-none"
-                  dangerouslySetInnerHTML={{ __html: selectedInboxEmail.body_html }}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(selectedInboxEmail.body_html, { FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'], FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover'] }) }}
                 />
               ) : selectedInboxEmail?.body_text ? (
                 <pre className="whitespace-pre-wrap text-sm text-foreground font-sans">

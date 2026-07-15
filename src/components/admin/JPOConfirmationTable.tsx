@@ -16,13 +16,16 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
 import { 
   Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle, Trash2,
-  MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen, Send
+  MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen, Send, Megaphone
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
+import { useAuth } from '@/hooks/useAuth';
 import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { useEventDates } from '@/hooks/useEventDates';
 import { format as formatDate } from 'date-fns';
@@ -49,8 +52,12 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   const [filterDate, setFilterDate] = useState<string>('all');
   const [filterConfirmation, setFilterConfirmation] = useState<'all' | 'participe' | 'ne_participe_pas' | 'pas_de_reponse' | 'non_defini'>('all');
   const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'assister_cours'>('all');
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [testEmail, setTestEmail] = useState('');
+  const [confirmSendAll, setConfirmSendAll] = useState(false);
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
+  const { user } = useAuth();
   
   // Dynamic event dates from database
   const { data: eventDates } = useEventDates();
@@ -200,6 +207,32 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     },
   });
 
+  // Send a grouped reminder (adaptive JPO/réunion email) to the registrations of a date that haven't responded yet
+  const sendBulkReminderMutation = useMutation({
+    mutationFn: async ({ eventDate, testEmail }: { eventDate: string; testEmail?: string }) => {
+      const { data, error } = await supabase.functions.invoke('send-jpo-reminder-bulk', {
+        body: testEmail ? { eventDate, testEmail } : { eventDate },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data: any) => {
+      if (data?.test) {
+        toast.success(`Email test envoyé à ${data.testEmail}`);
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
+        toast.success(`Relance envoyée à ${data?.sent ?? 0} inscription(s)`);
+        if (data?.failed?.length) toast.error(`${data.failed.length} échec(s) d'envoi`);
+        setBulkOpen(false);
+        setConfirmSendAll(false);
+      }
+    },
+    onError: (error: any) => {
+      console.error('Error sending bulk reminder:', error);
+      toast.error(`Erreur : ${error?.message || 'envoi impossible'}`);
+    },
+  });
+
   const registrationsByDate = useMemo(() => {
     return filteredByEventType.reduce((acc, reg) => {
       const eventDate = reg.event_date?.split('T')[0];
@@ -279,6 +312,25 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     }, {} as Record<string, { total: number; confirmed: number; attended: number; eventType: string; label: string }>);
   }, [allEventDates, registrationsByDate]);
 
+  // Selected-date helpers for the grouped reminder send
+  const selectedDateRegs = useMemo(
+    () => (filterDate === 'all' ? [] : (registrationsByDate[filterDate] || [])),
+    [filterDate, registrationsByDate]
+  );
+  // Non-répondants = ni confirmé (call_confirmed) ni décliné (attended)
+  const nonResponderCount = useMemo(
+    () => new Set(
+      selectedDateRegs
+        .filter((r: any) => r.contact?.email && !r.call_confirmed && !r.attended)
+        .map((r: any) => r.contact.email.toLowerCase())
+    ).size,
+    [selectedDateRegs]
+  );
+  const selectedDateLabel = useMemo(
+    () => allEventDates.find((d) => d.date_evenement === filterDate)?.label || filterDate,
+    [allEventDates, filterDate]
+  );
+
   return (
     <div className="space-y-4">
       {/* Event Type Tabs */}
@@ -303,7 +355,74 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        <CopyEmailsButton emails={filteredRegistrations.map((r: any) => r.contact?.email)} />
+        <div className="flex items-center gap-2">
+          {filterDate !== 'all' && (
+            <Dialog
+              open={bulkOpen}
+              onOpenChange={(o) => {
+                setBulkOpen(o);
+                if (o) setTestEmail((prev) => prev || user?.email || '');
+                if (!o) setConfirmSendAll(false);
+              }}
+            >
+              <DialogTrigger asChild>
+                <Button size="sm" variant="outline" className="h-8 gap-2 border-orange-400/50 text-orange-300 hover:bg-orange-500/10">
+                  <Megaphone className="h-4 w-4" />
+                  Relance groupée
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Relance groupée</DialogTitle>
+                  <DialogDescription>
+                    Envoie l'email de relance (horaire et programme à jour, lus dans la base) aux inscriptions du <strong>{selectedDateLabel}</strong> qui <strong>n'ont pas encore répondu</strong>. Chaque destinataire reçoit ses propres boutons confirmer / décliner.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-2">
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">1. Envoyer un test à toi d'abord</p>
+                    <div className="flex gap-2">
+                      <Input
+                        type="email"
+                        value={testEmail}
+                        onChange={(e) => setTestEmail(e.target.value)}
+                        placeholder="ton.email@weid.education"
+                        className="h-9"
+                      />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={!testEmail || sendBulkReminderMutation.isPending}
+                        onClick={() => sendBulkReminderMutation.mutate({ eventDate: filterDate, testEmail })}
+                      >
+                        Tester
+                      </Button>
+                    </div>
+                  </div>
+                  <Separator />
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">2. Relancer les non-répondants ({nonResponderCount})</p>
+                    <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+                      <Checkbox checked={confirmSendAll} onCheckedChange={(c) => setConfirmSendAll(c as boolean)} />
+                      Je confirme la relance de {nonResponderCount} personne(s)
+                    </label>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="ghost" onClick={() => setBulkOpen(false)}>Annuler</Button>
+                  <Button
+                    className="bg-orange-500 hover:bg-orange-600 text-white"
+                    disabled={!confirmSendAll || nonResponderCount === 0 || sendBulkReminderMutation.isPending}
+                    onClick={() => sendBulkReminderMutation.mutate({ eventDate: filterDate })}
+                  >
+                    {sendBulkReminderMutation.isPending ? 'Envoi…' : `Relancer (${nonResponderCount})`}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
+          <CopyEmailsButton emails={filteredRegistrations.map((r: any) => r.contact?.email)} />
+        </div>
       </div>
 
       {/* Stats Cards */}

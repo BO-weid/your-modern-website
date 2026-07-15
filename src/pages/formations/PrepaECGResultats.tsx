@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom';
 import heroImage from '@/assets/concours-blanc-weid.jpg';
 import figaroClassement from '@/assets/figaro-classement-ecg-2025.png.asset.json';
 import RankingsDownloadDialog from '@/components/RankingsDownloadDialog';
-import { AdmissibilityResults2026 } from '@/components/AdmissibilityResults2026';
+import { AdmissionResults2026 } from '@/components/AdmissionResults2026';
 import { orderByName, RESULTATS_ORDER } from '@/lib/studentOrder';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 
@@ -59,8 +59,8 @@ const PrepaECGResultats = () => {
         overlayOpacity={45}
       />
 
-      {/* 1. Admissibilité 2026 — actualité forte */}
-      <AdmissibilityResults2026 />
+      {/* 1. Admission 2026 — actualité forte */}
+      <AdmissionResults2026 />
 
       {/* 2. Réussir en deux ans, sans cuber */}
       <section className="py-20 md:py-28 bg-section-light-bg">
@@ -827,18 +827,14 @@ const PrepaECGResultats = () => {
                             <div className="mt-4 pt-4 border-t border-border/50">
                               <p className="flex items-start gap-2 mb-3">
                                 <Target className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
-                                <strong className="text-primary text-base">Nos résultats d'admissibilité</strong>
+                                <strong className="text-primary text-base">Nos résultats d'admission</strong>
                               </p>
                               <ul className="list-disc list-inside space-y-1.5 ml-2 text-sm">
-                                <li><strong className="text-foreground">54&nbsp;%</strong> des carrés formés deux ans à WeiD admissibles au <strong>TOP&nbsp;3</strong></li>
-                                <li><strong className="text-foreground">64&nbsp;%</strong> des étudiants de la promotion admissibles au <strong>TOP&nbsp;5</strong></li>
-                                <li><strong className="text-foreground">41&nbsp;%</strong> des étudiants de la promotion admissibles au <strong>TOP&nbsp;3</strong></li>
-                                <li><strong className="text-foreground">16&nbsp;%</strong> d'admissibles à <strong>HEC</strong></li>
+                                <li><strong className="text-foreground">46&nbsp;%</strong> des carrés formés deux ans à WeiD admis au <strong>TOP&nbsp;3</strong></li>
+                                <li><strong className="text-foreground">38&nbsp;%</strong> des étudiants de la promotion admis au <strong>TOP&nbsp;3</strong></li>
+                                <li><strong className="text-foreground">93,8&nbsp;%</strong> des admissibles au <strong>TOP&nbsp;3</strong> y ont été admis à l'issue des oraux</li>
                                 <li><strong className="text-foreground">100&nbsp;%</strong> des préparationnaires déclarés au concours</li>
                               </ul>
-                              <p className="mt-3 text-sm italic text-muted-foreground">
-                                Il reste évidemment à transformer ces admissibilités en admissions définitives, à l'issue des oraux.
-                              </p>
                             </div>
                           </div>
                         </div>

@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import { PrivateGate } from "@/components/ascension/PrivateGate";
 import { ScrollToTop } from "@/components/ascension/ScrollToTop";
 import { SiteLayout } from "@/components/ascension/SiteLayout";
+import { useMetaPixelPageView } from "@/hooks/useMetaPixel";
+import { rememberAttribution } from "@/lib/ascension/tracking";
 
 // ---- Pages du site Ascension (rendues DANS la coque : Navbar + Footer) ----
 import Index from "@/pages/ascension/Index";
@@ -20,11 +21,11 @@ import MentionsLegales from "@/pages/ascension/MentionsLegales";
 import NousRencontrer from "@/pages/ascension/NousRencontrer";
 import PolitiqueConfidentialite from "@/pages/ascension/PolitiqueConfidentialite";
 import PreviewDaily from "@/pages/ascension/PreviewDaily";
+import PreviewDissertation from "@/pages/ascension/PreviewDissertation";
 import QuiSommesNous from "@/pages/ascension/QuiSommesNous";
 import QuiEquipe from "@/pages/ascension/QuiEquipe";
-import QuiHistoire from "@/pages/ascension/QuiHistoire";
-import QuiHistoireWeiD from "@/pages/ascension/QuiHistoireWeiD";
-import Temoignages from "@/pages/ascension/Temoignages";
+import VisionPedagogique from "@/pages/ascension/VisionPedagogique";
+import Partenariats from "@/pages/ascension/Partenariats";
 
 // ---- Landing page (HORS coque : ni navbar ni footer) ----
 import LpAscension from "@/pages/ascension/LpAscension";
@@ -43,10 +44,8 @@ import LpAscension from "@/pages/ascension/LpAscension";
   pas. Cette sous-app a son PROPRE <BrowserRouter> (indépendant du routeur du
   site principal), sa propre coque <SiteLayout> (Navbar/Footer/TopBanner
   d'Ascension — JAMAIS la Navbar/Footer/Layout du site principal), son
-  <ScrollToTop>, et sa porte de lancement privé <PrivateGate>.
-
-  Le `noindex, nofollow` est injecté ICI (côté Ascension uniquement) pour ne
-  PAS toucher l'index.html du site principal, qui doit rester indexable.
+  <ScrollToTop>. (Site PUBLIC depuis le lancement — plus de porte privée ni de
+  noindex ; l'index.html partagé reste « index, follow ».)
 
   Le conteneur `.ascension-root` porte les surcharges typographiques scopées
   (font Playfair pour `font-display`/h1-h3, cf. src/index.css) sans affecter
@@ -58,26 +57,30 @@ import LpAscension from "@/pages/ascension/LpAscension";
   coque.
   ============================================================================
 */
-export default function AscensionApp() {
-  // noindex/nofollow SCOPÉ à Ascension : on injecte la balise robots dans le
-  // <head> au montage (et on la retire au démontage), sans jamais modifier
-  // l'index.html partagé. Le site principal reste « index, follow ».
+/*
+  Tracking Meta de la coque : le fork d'hôte (src/App.tsx) monte AscensionApp
+  AVANT le composant du site principal qui déclenche les PageView — sans ce
+  composant, le pixel (initialisé dans index.html) ne verrait AUCUNE navigation
+  sur le sous-domaine. Doit vivre SOUS <BrowserRouter> (useLocation).
+*/
+function AscensionTracking() {
+  useMetaPixelPageView();
+  // Mémorise utm_* + fbclid à l'arrivée (cf. src/lib/ascension/tracking.ts).
   useEffect(() => {
-    const meta = document.createElement("meta");
-    meta.name = "robots";
-    meta.content = "noindex, nofollow";
-    meta.setAttribute("data-ascension", "true");
-    document.head.appendChild(meta);
-    return () => {
-      meta.remove();
-    };
+    rememberAttribution();
   }, []);
+  return null;
+}
 
+export default function AscensionApp() {
+  // Site Ascension PUBLIC depuis le lancement (juillet 2026) : plus de
+  // <PrivateGate>, et plus d'injection de « noindex » → le site est
+  // référençable. (L'index.html partagé reste « index, follow ».)
   return (
     <div className="ascension-root">
-      <PrivateGate>
-        <BrowserRouter>
+      <BrowserRouter>
           <ScrollToTop />
+          <AscensionTracking />
           <Routes>
             {/* Site (avec Navbar + Footer) */}
             <Route element={<SiteLayout />}>
@@ -89,9 +92,12 @@ export default function AscensionApp() {
               <Route path="/admission/processus-admission" element={<AdmissionProcessus />} />
 
               <Route path="/qui-sommes-nous" element={<QuiSommesNous />} />
-              <Route path="/qui-sommes-nous/histoire" element={<QuiHistoire />} />
-              <Route path="/qui-sommes-nous/histoire-weid" element={<QuiHistoireWeiD />} />
+              <Route path="/qui-sommes-nous/vision-pedagogique" element={<VisionPedagogique />} />
+              {/* Ex-page « L'histoire de WeiD » → son contenu vit dans le dépliant
+                  « Qu'est-ce que WeiD ? » de la page Vision pédagogique. */}
+              <Route path="/qui-sommes-nous/histoire-weid" element={<Navigate to="/qui-sommes-nous/vision-pedagogique" replace />} />
               <Route path="/qui-sommes-nous/equipe-pedagogique" element={<QuiEquipe />} />
+              <Route path="/qui-sommes-nous/partenariats" element={<Partenariats />} />
 
               {/* Notre offre (remplace l'ancien onglet « Le programme ») */}
               <Route path="/notre-offre" element={<NotreOffre />} />
@@ -99,10 +105,12 @@ export default function AscensionApp() {
               <Route path="/notre-offre/matieres" element={<OffreMatieres />} />
               <Route path="/notre-offre/resultats" element={<OffreResultats />} />
 
-              <Route path="/temoignages" element={<Temoignages />} />
+              {/* Les témoignages vivent désormais sur le hub « Qu'est-ce qu'Ascension ? ». */}
+              <Route path="/temoignages" element={<Navigate to="/qui-sommes-nous" replace />} />
               <Route path="/nous-rencontrer" element={<NousRencontrer />} />
               <Route path="/connexion" element={<Connexion />} />
               <Route path="/preview-daily" element={<PreviewDaily />} />
+              <Route path="/preview-dissertation" element={<PreviewDissertation />} />
 
               <Route path="/mentions-legales" element={<MentionsLegales />} />
               <Route path="/politique-de-confidentialite" element={<PolitiqueConfidentialite />} />
@@ -118,9 +126,11 @@ export default function AscensionApp() {
               <Route path="/le-programme/matieres" element={<Navigate to="/notre-offre/matieres" replace />} />
               <Route path="/le-programme/accompagnement" element={<Navigate to="/notre-offre/accompagnement" replace />} />
               <Route path="/le-programme/plateforme" element={<Navigate to="/notre-offre/matieres" replace />} />
-              <Route path="/resultats" element={<Navigate to="/temoignages" replace />} />
-              <Route path="/resultats-admission" element={<Navigate to="/temoignages" replace />} />
-              <Route path="/resultats-admission/temoignages" element={<Navigate to="/temoignages" replace />} />
+              {/* « Notre histoire » a fusionné dans « Notre vision pédagogique ». */}
+              <Route path="/qui-sommes-nous/histoire" element={<Navigate to="/qui-sommes-nous/vision-pedagogique" replace />} />
+              <Route path="/resultats" element={<Navigate to="/qui-sommes-nous" replace />} />
+              <Route path="/resultats-admission" element={<Navigate to="/qui-sommes-nous" replace />} />
+              <Route path="/resultats-admission/temoignages" element={<Navigate to="/qui-sommes-nous" replace />} />
               <Route path="/resultats-admission/admission" element={<Navigate to="/admission/processus-admission" replace />} />
 
               {/* Toute autre URL inconnue → accueil */}
@@ -131,7 +141,6 @@ export default function AscensionApp() {
             <Route path="/lp/ascension" element={<LpAscension />} />
           </Routes>
         </BrowserRouter>
-      </PrivateGate>
     </div>
   );
 }

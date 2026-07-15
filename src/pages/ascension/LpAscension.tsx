@@ -1,4 +1,10 @@
+import { useEffect, useRef, useState } from "react";
+
 import { usePageTitle } from "@/lib/ascension/usePageTitle";
+import {
+  trackAscensionViewContent,
+  trackAscensionSchedule,
+} from "@/lib/ascension/tracking";
 import { Section, SectionHeading, Highlight } from "@/components/ascension/ui";
 import { BrochureForm } from "@/components/ascension/BrochureForm";
 import { ScrollCTA, LandingFloatingCTA } from "@/components/ascension/landing/LandingCTAs";
@@ -10,9 +16,11 @@ import { CompassRose } from "@/components/ascension/CompassRose";
   Page d'atterrissage du trafic payant Instagram / Facebook.
   - Isolée (ni navbar ni footer — géré par SiteChrome ; layout /lp = noindex).
   - Pensée MOBILE D'ABORD, plus simple que les pages du site.
-  - Récit en 5 temps : promesse (hero) → preuve chiffrée → le programme
-    (les matières) → l'accompagnement (« vous ne préparez jamais seul »,
-    sherpa) → ce qui nous distingue (zéro IA) → conversion.
+  - Récit en 6 temps : promesse (hero) → preuve chiffrée → le programme
+    (les matières, resserrées sur /notre-offre/matieres) → les professeurs
+    (carrousel à visage découvert, bios reprises de l'équipe pédagogique +
+    « zéro cours IA ») → une présence à chaque étape (les 6 temps de
+    l'accompagnement) → conversion.
   - DEUX portes de conversion dans la section #brochure : la demande de
     brochure (formulaire + PDF) ET la prise de RDV lemcal (échange 45 min,
     le même entretien que /nous-rencontrer et la page Accompagnement).
@@ -24,12 +32,19 @@ import { CompassRose } from "@/components/ascension/CompassRose";
   (« en direct », « en présentiel »), titres SANS point final, bordeaux
   réservé au seul bouton « Espace éducatif » (absent ici).
   COPIE RÉUTILISÉE (validée) :
-   - Accompagnement/sherpa + rythme hebdo + professeurs nommés : repris
-     mot pour mot de /notre-offre/accompagnement.
-   - Crédibilité Cogitamus/ESCP (maths) & Paideia (culture G) : repris de
-     /temoignages. ⚠️ Pour Ambroise Soubrier, NE PAS écrire « agrégé ».
-   - Aucune citation verbatim (1ʳᵉ promo pas encore sortie) → on renvoie
-     vers les vraies voix des anciens WeiD.
+   - Matières (« gagner des places ») : geste + détail repris de
+     /notre-offre/matieres (maths annales top 5, dissertation ESH OU HGG,
+     Daily English 3 temps ELVi, CG/philo Paideia). ⚠️ Thème CG 2027 =
+     « l'humanité » (décision Bénédicte 01/07/2026 — plus « Juger »).
+   - Professeurs (carrousel) : bios reprises mot pour mot de
+     /qui-sommes-nous/equipe-pedagogique — les 3 profs « en direct »
+     (Bénédicte Ourbak HGG, Jean-Baptiste Chaniot ESH, Ambroise Soubrier
+     Maths). ⚠️ Ambroise Soubrier : NE PAS écrire « agrégé ».
+   - Présence à chaque étape : les 6 temps (plateforme, directs week-end,
+     suivi mensuel, séminaires, concours blanc, bilans) — repris de
+     /notre-offre/accompagnement.
+   - Aucune citation verbatim d'élève Ascension (1ʳᵉ promo pas encore
+     sortie) → on renvoie vers les vraies voix des anciens WeiD.
   CHIFFRES (bandeau) — deux niveaux de preuve (choix Bénédicte, juin 2026) :
    1) CHIFFRE PHARE = +6,7 pts de progression moyenne en maths approfondies, du
       carré à la khûbe, sur trois promotions (agrégat WeiD, cf. khubeStats.ts).
@@ -53,53 +68,108 @@ const STATS = [
   { value: "+7", subject: "Économie (ESH)", who: "Lili-Rose" },
 ];
 
-// Le programme = les matières, ce que vous travaillez. Certaines cartes portent
-// un « tag » de crédibilité (repris de /temoignages, faits déjà validés).
-const PROGRAMME: { title: string; desc: string; tag?: string }[] = [
+// Le programme = les matières (resserré sur /notre-offre/matieres). Chaque
+// matière porte un GESTE (le déclic) ; certaines un « tag » de crédibilité.
+const PROGRAMME: {
+  title: string;
+  geste: string;
+  desc: string;
+  tag?: { name: string; detail?: string };
+}[] = [
   {
     title: "Mathématiques",
-    desc: "Une quarantaine d'heures, par blocs de trois heures, pour reprendre les annales du concours avec un professeur et aller chercher, chapitre par chapitre, les points qui font gagner des places.",
-    tag: "avec Ambroise Soubrier — Cogitamus, porté à l'ESCP",
+    geste: "Des annales de top 5, encore et encore",
+    desc: "Un week-end sur deux, une annale de grande école traitée en direct, en conditions d'épreuve — rien à préparer. En petit groupe, le cours s'adapte à votre niveau, et une banque de corrigés vous laisse en refaire autant que vous voulez.",
+    tag: {
+      name: "Ambroise Soubrier",
+      detail: "professeur en classe préparatoire et khôlleur chez WeiD · chaîne Cogitamus",
+    },
   },
   {
-    title: "ESH & HGG",
-    desc: "Une semaine sur deux, un sujet de concours préparé puis traité en direct, en petit comité : on cherche le plan ensemble, on confronte les idées, vous repartez avec le corrigé et vos questions réglées.",
-  },
-  {
-    title: "Méthode & dissertation",
-    desc: "Les fiches et les corrigés rédigés par nos professeurs — pas une bibliothèque infinie, les bonnes ressources — et vos plans relus autant de fois qu'il le faut avant le jour J.",
-  },
-  {
-    title: "Culture générale",
-    desc: "Le thème de l'année — « Juger » en 2026 — déroulé en profondeur, en vidéo, avec les auteurs et les exemples qui font mouche dans une copie.",
-    tag: "avec Paideia",
+    title: "La dissertation — ESH ou HGG",
+    geste: "Une pédagogie efficace, centrée sur la conception de plans détaillés et de problématiques",
+    desc: "Un exercice d'argumentation, pas d'érudition : on garde les références qui font la différence et on vous apprend à les mobiliser dans une copie. En tout, au moins trente plans détaillés corrigés et inédits — une quinzaine travaillés en direct avec vous dans l'année, autant déjà rédigés.",
+    tag: {
+      name: "Bénédicte Ourbak et Jean-Baptiste Chaniot",
+      detail: "en HGG et en ESH",
+    },
   },
   {
     title: "Daily English",
-    desc: "Chaque jour, un point de grammaire, un mot et un fait d'actualité à retenir : l'anglais des épreuves par petites doses qui finissent par tout changer.",
+    geste: "Une carte chaque jour, un bloc de civi le week-end",
+    desc: "L'anglais de l'épreuve ELVi par petites doses : reformulation, vocabulaire, grammaire — un point par jour — et un bloc de civilisation le week-end.",
+    tag: {
+      name: "Charlotte Audiard",
+      detail: "normalienne et agrégée d'anglais · professeur à Stanislas et chez WeiD",
+    },
   },
   {
-    title: "La plateforme",
-    desc: "Votre tâche du jour, vos flashcards, les directs et toute la bibliothèque au même endroit — vous savez toujours quoi travailler, et quel jour.",
+    title: "Culture générale & philosophie",
+    geste: "Tout le programme de philo, en vidéo et en méthode",
+    desc: "Le thème de l'année — « l'humanité » en 2027 — déroulé en profondeur, avec les auteurs et les exemples qui font mouche dans une copie.",
+    tag: {
+      name: "Timothée Gautier et Antoine Desjonquères",
+      detail: "agrégés · professeurs à Franklin et à Stanislas",
+    },
   },
 ];
 
-// Le rythme de la semaine — repris mot pour mot de la page Accompagnement.
-const SEMAINE: { rythme: string; label: string; desc: string }[] = [
+// Les professeurs qui assurent les cours EN DIRECT, semaine après semaine.
+// Bios reprises mot pour mot de /qui-sommes-nous/equipe-pedagogique.
+type Prof = { photo: string; name: string; role: string; bio: string };
+const PROFESSEURS: Prof[] = [
   {
-    rythme: "Chaque jour",
-    label: "Une tâche, un thème",
-    desc: "La tâche du jour sur la plateforme et les flashcards d'un thème. Un cap quotidien, jamais l'overdose.",
+    photo: "/ascension/brand/equipe/benedicte-ourbak.jpg",
+    name: "Bénédicte Ourbak",
+    role: "Géopolitique (HGG) · Responsable du programme",
+    bio: "Diplômée d’HEC Paris (14ᵉ au concours) et agrégée d’histoire (reçue 12ᵉ), ancienne avocate. Major de sa classe préparatoire au lycée Saint-Louis, elle est aujourd’hui professeure en classe préparatoire — ses khûbes y ont obtenu, en 2026, une moyenne supérieure à 13 au concours. Son manuel de dissertation paraît cette année aux PUF. Elle assure en direct le cours d’HGG d’Ascension, en carré comme en khûbe.",
   },
   {
-    rythme: "Chaque week-end",
-    label: "Un direct",
-    desc: "Une semaine sur deux en mathématiques, l'autre en économie ou géopolitique. Le sujet à l'avance, préparé, puis corrigé en direct, ensemble.",
+    photo: "/ascension/brand/equipe/jean-baptiste-chaniot.jpg",
+    name: "Jean-Baptiste Chaniot",
+    role: "Économie (ESH)",
+    bio: "Major du concours d’entrée à HEC Paris en 2018, doctorant en économie au CREST sous la direction du prix Nobel Philippe Aghion. Il assure en direct le cours d’ESH, en carré comme en khûbe : en 2026, sa classe de khûbes WeiD a décroché 13,5 de moyenne au concours. Sa pédagogie est tournée vers l’efficacité : expliciter les concepts les plus complexes pour les rendre simples à mobiliser le jour de l’épreuve.",
   },
   {
-    rythme: "Chaque mois",
-    label: "Votre point",
-    desc: "Quarante-cinq minutes en tête-à-tête, en visio, avec Bénédicte Ourbak : objectifs, plan réajusté, progression, moral.",
+    photo: "/ascension/brand/equipe/ambroise-soubrier.jpg",
+    name: "Ambroise Soubrier",
+    role: "Mathématiques",
+    bio: "Diplômé de l’ESCP, il enseigne en classe préparatoire et intervient comme khôlleur de mathématiques chez WeiD. Il signe la chaîne Cogitamus — des ressources de référence en maths ECG suivies par des milliers d’étudiants — et met cette pédagogie, moderne et limpide, au service des cours en direct d’Ascension.",
+  },
+];
+
+// Une présence à chaque étape — les 6 temps de l'accompagnement
+// (repris de /notre-offre/accompagnement).
+const PRESENCE: { label: string; cadence: string; desc: string }[] = [
+  {
+    label: "La plateforme",
+    cadence: "En continu",
+    desc: "Les fiches et cours rédigés par nos professeurs, le Daily English et les enregistrements des directs du week-end — avec votre tâche du jour et vos flashcards. Vous savez toujours quoi travailler.",
+  },
+  {
+    label: "Les cours en direct du week-end",
+    cadence: "Chaque week-end",
+    desc: "Un sujet de concours préparé seul puis corrigé en direct avec un professeur — maths une semaine, économie ou géopolitique l'autre.",
+  },
+  {
+    label: "Le suivi qui ne lâche pas",
+    cadence: "Chaque mois",
+    desc: "Un point mensuel en tête-à-tête, une hotline et un accompagnement humain qui veille sur le moral autant que sur les notes. Personne ne décroche en silence.",
+  },
+  {
+    label: "Les séminaires en présentiel",
+    cadence: "2× dans l'année",
+    desc: "Deux séminaires de deux jours dans les locaux de WeiD pour travailler les sujets les plus probables — la promotion enfin réunie, en chair et en os.",
+  },
+  {
+    label: "Le concours blanc",
+    cadence: "Mi-janvier",
+    desc: "En conditions réelles, corrigé par nos professeurs — pour se mesurer avant le jour J.",
+  },
+  {
+    label: "Trois bilans dans l'année",
+    cadence: "3× dans l'année",
+    desc: "Au lancement, avant Noël, puis avant les révisions : on fait le point, franchement, sur la trajectoire — avec l'étudiant et avec ses parents.",
   },
 ];
 
@@ -109,8 +179,111 @@ const RECEVREZ = [
   "La marche à suivre pour nous rejoindre",
 ];
 
+/* ----------------------------------------------------------------------
+   Carrousel des professeurs — léger, sans librairie (même esprit que
+   ImageCarousel) : tête + rôle + bio, avance auto (suspendue si
+   prefers-reduced-motion), swipe au doigt, flèches au survol, pastilles.
+   ---------------------------------------------------------------------- */
+function ProfsCarousel() {
+  const [idx, setIdx] = useState(0);
+  const [reduce, setReduce] = useState(false);
+  const touchX = useRef<number | null>(null);
+  const n = PROFESSEURS.length;
+
+  useEffect(() => {
+    setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  useEffect(() => {
+    if (reduce || n <= 1) return;
+    const t = setTimeout(() => setIdx((i) => (i + 1) % n), 6000);
+    return () => clearTimeout(t);
+  }, [idx, n, reduce]);
+
+  const go = (d: number) => setIdx((i) => (i + d + n) % n);
+  const p = PROFESSEURS[idx];
+
+  return (
+    <div className="mx-auto mt-10 max-w-3xl">
+      <div
+        className="group relative overflow-hidden rounded-3xl border border-navy/10 bg-white/70 shadow-xl ring-1 ring-navy/5"
+        onTouchStart={(e) => {
+          touchX.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (touchX.current === null) return;
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+          touchX.current = null;
+        }}
+      >
+        <div className="grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-9">
+          <img
+            src={p.photo}
+            alt={p.name}
+            className="mx-auto h-28 w-28 flex-none rounded-full object-cover object-top ring-1 ring-navy/10 sm:h-40 sm:w-40"
+          />
+          <div className="min-w-0 text-center sm:text-left">
+            <h3 className="font-display text-2xl leading-tight text-navy">{p.name}</h3>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-orange-deep">
+              {p.role}
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-navy/80 sm:min-h-[7rem]">
+              {p.bio}
+            </p>
+          </div>
+        </div>
+
+        {/* Flèches (desktop, révélées au survol) */}
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          aria-label="Professeur précédent"
+          className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-navy/40 p-2 text-cream opacity-0 backdrop-blur-sm transition hover:bg-navy/70 focus-visible:opacity-100 group-hover:opacity-100 md:block"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          aria-label="Professeur suivant"
+          className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-navy/40 p-2 text-cream opacity-0 backdrop-blur-sm transition hover:bg-navy/70 focus-visible:opacity-100 group-hover:opacity-100 md:block"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Pastilles */}
+      <div className="mt-5 flex justify-center gap-2">
+        {PROFESSEURS.map((m, i) => (
+          <button
+            key={m.name}
+            type="button"
+            onClick={() => setIdx(i)}
+            aria-label={`Voir ${m.name}`}
+            aria-current={i === idx}
+            className={`h-2 rounded-full transition-all duration-300 ${
+              i === idx ? "w-6 bg-orange" : "w-2 bg-navy/20 hover:bg-navy/40"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function LandingAscension() {
   usePageTitle("WeiD Ascension — Réussir votre deuxième année d'ECG");
+
+  // Meta : arrivée sur la landing du trafic payant (ViewContent, une fois).
+  useEffect(() => {
+    trackAscensionViewContent();
+  }, []);
+
   return (
     <>
       {/* ---------- HERO (photo montagne + voiles navy) ---------- */}
@@ -128,16 +301,16 @@ export default function LandingAscension() {
         />
         <div className="relative z-10 mx-auto w-full max-w-3xl px-6 py-24 text-center md:py-32">
           <div className="[text-shadow:0_2px_24px_rgba(9,26,41,0.7)]">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
+            <p className="mb-4 text-base font-bold uppercase tracking-[0.16em] text-orange md:text-lg">
               Prépa complémentaire en ligne · ECG 2ᵉ année et khûbe
             </p>
             <h1 className="text-4xl leading-tight md:text-6xl">
               L&apos;école de vos rêves est à votre portée
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-cream/85 md:text-xl">
-              Tout ce qu&apos;il faut pour réussir vos concours, réuni sur une
-              seule plateforme — et de vrais professeurs qui marchent devant
-              vous jusqu&apos;au jour J.
+              Tout ce qu&apos;il faut pour réussir vos concours sur une seule
+              plateforme — et les professeurs de la prépa WeiD, en cours en
+              direct chaque week-end jusqu&apos;au jour J.
             </p>
             <div className="mt-10 flex flex-col items-center gap-3">
               <ScrollCTA className="inline-flex items-center justify-center rounded-full bg-orange px-8 py-4 text-base font-semibold text-navy shadow-lg shadow-navy-deep/40 transition-colors hover:bg-orange-light">
@@ -196,15 +369,10 @@ export default function LandingAscension() {
             Des exemples parmi d&apos;autres.
           </p>
           <div className="mt-6 text-center">
-            <a
-              href="/notre-offre/resultats"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-orange-deep underline underline-offset-4 hover:text-orange"
-            >
-              Voir la progression de nos autres khûbes
-              <span aria-hidden="true">&#8599;</span>
-            </a>
+            <ScrollCTA className="inline-flex items-center gap-2 text-sm font-semibold text-orange-deep underline underline-offset-4 transition-colors hover:text-orange">
+              En savoir plus sur la progression de nos khûbes
+              <span aria-hidden="true">&#8594;</span>
+            </ScrollCTA>
           </div>
         </div>
       </section>
@@ -215,25 +383,36 @@ export default function LandingAscension() {
           align="center"
           eyebrow="Le programme"
           title="Tout ce qu'il faut pour gagner des places"
-          subtitle="Les matières qui pèsent le plus au concours, prises en main par de vrais professeurs de prépa."
+          subtitle="Peu de ressources, mais les bonnes : les matières qui pèsent le plus au concours, prises en main par de vrais professeurs de prépa."
         />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-5 sm:grid-cols-2">
           {PROGRAMME.map((item) => (
             <div
               key={item.title}
               className="rounded-2xl border border-cream/15 bg-cream/[0.04] p-6"
             >
               <h3 className="text-lg leading-snug text-cream">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-cream/70">
+              <p className="mt-2 font-display text-base leading-snug text-orange-light">
+                {item.geste}
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-cream/70">
                 {item.desc}
               </p>
               {item.tag && (
-                <p className="mt-3 flex items-center gap-2 text-xs font-medium text-orange-light">
+                <p className="mt-4 flex items-start gap-2 text-sm text-orange-light">
                   <span
                     aria-hidden="true"
-                    className="h-1 w-1 flex-none rounded-full bg-orange-light"
+                    className="mt-1.5 h-1 w-1 flex-none rounded-full bg-orange-light"
                   />
-                  {item.tag}
+                  <span>
+                    avec{" "}
+                    <strong className="font-semibold text-orange-light">
+                      {item.tag.name}
+                    </strong>
+                    {item.tag.detail && (
+                      <span className="text-cream/55"> — {item.tag.detail}</span>
+                    )}
+                  </span>
                 </p>
               )}
             </div>
@@ -246,83 +425,109 @@ export default function LandingAscension() {
         </div>
       </Section>
 
-      {/* ---------- L'ACCOMPAGNEMENT : LE SHERPA (crème) ---------- */}
+      {/* ---------- LES PROFESSEURS (crème, carrousel) ----------
+          Différenciateur « zéro cours IA » + visages des 3 profs en direct. */}
       <Section tone="cream">
         <SectionHeading
           align="center"
           tone="cream"
-          eyebrow="L'accompagnement"
-          title="Vous ne préparez jamais seul"
-          subtitle="Les outils sont à votre disposition, le chemin est tracé, et un guide marche devant. Trois rendez-vous reviennent, du lundi au dimanche."
+          eyebrow="De vrais professeurs, zéro cours généré par IA"
+          title="Les professeurs de la prépa WeiD, en cours en direct tous les week-ends jusqu'au jour J"
+          subtitle="Tout ce que vous travaillez est écrit et corrigé par de vrais professeurs de classe préparatoire — pas de générateur de plans, mais un accompagnement qui vous fait progresser. Voici ceux qui assurent vos cours en direct."
         />
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {SEMAINE.map((s) => (
-            <div
-              key={s.rythme}
-              className="rounded-2xl border border-navy/10 bg-white/60 p-7"
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-deep">
-                {s.rythme}
-              </p>
-              <h3 className="mt-2 font-display text-xl text-navy">{s.label}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-navy/75">
-                {s.desc}
-              </p>
-            </div>
-          ))}
+        <ProfsCarousel />
+        <div className="mt-8 text-center">
+          <ScrollCTA className="inline-flex items-center gap-2 text-sm font-semibold text-orange-deep underline underline-offset-4 transition-colors hover:text-orange">
+            En savoir plus sur nos professeurs
+            <span aria-hidden="true">&#8594;</span>
+          </ScrollCTA>
         </div>
-        <p className="mx-auto mt-10 max-w-3xl text-center text-base leading-relaxed text-navy/75">
-          Le programme est dirigé par Bénédicte Ourbak — diplômée d&apos;HEC,
-          agrégée d&apos;histoire, ancienne avocate, dont le manuel de
-          dissertation paraît cette année aux PUF. C&apos;est elle qui construit
-          votre plan de travail et tient votre point mensuel.
-        </p>
-        <p className="mx-auto mt-4 max-w-3xl text-center text-base leading-relaxed text-navy/75">
-          Les directs, eux, sont animés par vos professeurs&nbsp;: Bénédicte
-          Ourbak en géopolitique, Jean-Baptiste Chaniot ou David Colle en
-          économie, Ambroise Soubrier en mathématiques. Et deux fois dans
-          l&apos;année, on quitte l&apos;écran&nbsp;: un séminaire de 48&nbsp;h
-          dans nos locaux.
-        </p>
       </Section>
 
-      {/* ---------- ZÉRO IA / DE VRAIS PROFESSEURS (navy) ---------- */}
-      <section className="bg-navy text-cream">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
-              Ce qui nous distingue
-            </p>
-            <h2 className="text-3xl leading-tight md:text-4xl">
-              Zéro cours généré par IA, de vrais professeurs
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-cream/80">
-              Tout ce que vous travaillez est{" "}
-              <Highlight tone="navy">écrit et corrigé par de vrais professeurs</Highlight>{" "}
-              de classes préparatoires. L&apos;IA est cantonnée à ce qu&apos;elle
-              sait faire&nbsp;: de la mise en forme. Ici,{" "}
-              <Highlight tone="navy">pas de générateur de plans</Highlight>, mais
-              un accompagnement personnalisé pour réellement progresser.
-            </p>
-            <a
-              href="https://weid.education/temoignages"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-orange-light underline underline-offset-4 hover:text-orange"
-            >
-              Lire les témoignages des anciens WeiD
-              <span aria-hidden="true">&#8599;</span>
-            </a>
-          </div>
-          <div className="relative overflow-hidden rounded-3xl shadow-xl ring-1 ring-cream/10">
+      {/* ---------- UNE PRÉSENCE À CHAQUE ÉTAPE (navy) ----------
+          Les 6 temps de l'accompagnement, en regard de l'accompagnement
+          individuel (image « plan corrigé »). */}
+      <Section tone="navy">
+        <SectionHeading
+          align="center"
+          eyebrow="L'accompagnement"
+          title="Une présence à chaque étape de votre semaine"
+          subtitle="Chaque jour, la plateforme vous indique quoi étudier, en suivant le plan de travail établi en début d'année. Daily English, cartes Anki intégrées… de l'entraînement quotidien au bilan mensuel, vous n'avancez jamais seul."
+        />
+
+        {/* Aperçu de la plateforme (image fournie par Bénédicte) — non contractuel */}
+        <figure className="mx-auto mt-12 max-w-5xl">
+          <div className="overflow-hidden rounded-2xl bg-navy-deep shadow-2xl ring-1 ring-cream/10">
+            <div className="flex items-center gap-3 border-b border-cream/10 bg-navy px-4 py-3">
+              <span aria-hidden="true" className="flex gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-cream/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-cream/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-cream/20" />
+              </span>
+              <span className="flex-1 rounded-md bg-navy-deep/70 px-3 py-1 text-center text-[11px] text-cream/45">
+                ascension · espace éducatif
+              </span>
+            </div>
             <img
-              src="/ascension/brand/classes-petit-comite.jpg"
-              alt="Un professeur accompagnant des étudiants en petit groupe"
-              className="aspect-[4/3] w-full object-cover"
+              src="/ascension/brand/apercu-plateforme.png"
+              alt="Aperçu de l'espace étudiant Ascension"
+              className="w-full"
             />
           </div>
+        </figure>
+
+        <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,22rem)_1fr]">
+          {/* L'accompagnement individuel — image « du plan corrigé au point d'étape » */}
+          <div className="lg:sticky lg:top-28">
+            <div className="relative overflow-hidden rounded-3xl shadow-xl ring-1 ring-cream/10">
+              <img
+                src="/ascension/brand/pilier-corrections.jpg"
+                alt="Une étudiante et un professeur WeiD travaillant ensemble sur un plan"
+                className="aspect-[4/5] w-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy/20 to-transparent"
+              />
+              <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 p-6">
+                <CompassRose variant="onDark" className="h-7 w-7 flex-none opacity-90" />
+                <p className="text-sm font-medium leading-snug text-cream [text-shadow:0_1px_8px_rgba(9,26,41,0.6)]">
+                  Un accompagnement individuel, du plan corrigé au point d&apos;étape.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Les 6 temps */}
+          <ol className="relative space-y-7">
+            <span
+              aria-hidden="true"
+              className="absolute left-[17px] top-4 bottom-4 w-px bg-cream/15"
+            />
+            {PRESENCE.map((s, i) => (
+              <li key={s.label} className="relative flex gap-5">
+                <span
+                  aria-hidden="true"
+                  className="relative z-10 mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy font-display text-base font-bold text-orange-light ring-1 ring-orange/40"
+                >
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <h3 className="text-lg leading-tight text-cream">{s.label}</h3>
+                    <span className="rounded-full border border-orange/30 bg-orange/[0.06] px-2.5 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-orange-light">
+                      {s.cadence}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-cream/75">
+                    {s.desc}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-      </section>
+      </Section>
 
       {/* ---------- FORMULAIRE BROCHURE (navy-deep) ---------- */}
       <section id="brochure" className="scroll-mt-6 bg-navy-deep text-cream">
@@ -368,6 +573,7 @@ export default function LandingAscension() {
                 href={BOOKING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackAscensionSchedule("Prendre rendez-vous (LP)")}
                 className="mt-5 inline-flex items-center justify-center gap-2 rounded-full border border-orange px-6 py-3 text-sm font-semibold text-orange-light transition-colors hover:bg-orange hover:text-navy"
               >
                 Prendre rendez-vous
@@ -377,9 +583,10 @@ export default function LandingAscension() {
           </div>
 
           <div className="rounded-3xl bg-cream p-6 text-navy shadow-2xl md:p-8">
-            <h3 className="text-xl">Demander la brochure</h3>
+            <h3 className="text-xl">Faites auditer votre plan de travail</h3>
             <p className="mt-1 text-sm text-navy/60">
-              Quelques informations, et elle est à vous.
+              Recevez le programme d&apos;Ascension, puis envoyez-nous votre plan
+              de travail : nous vous dirons, concrètement, quoi améliorer.
             </p>
             <BrochureForm />
           </div>

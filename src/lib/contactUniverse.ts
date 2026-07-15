@@ -2,10 +2,11 @@
  * Classification "univers" d'un contact / lead.
  * Utilisé pour filtrer transversalement : Prépa, Stage, Talents, Autre.
  */
-export type Universe = 'prepa' | 'stage' | 'talents' | 'autre';
+export type Universe = 'prepa' | 'ascension' | 'stage' | 'talents' | 'autre';
 
 export const UNIVERSE_LABELS: Record<Universe, string> = {
   prepa: 'Prépa',
+  ascension: 'Ascension',
   stage: 'Stage',
   talents: 'Talents',
   autre: 'Autre',
@@ -13,7 +14,10 @@ export const UNIVERSE_LABELS: Record<Universe, string> = {
 
 const PREPA_PATTERNS = ['mpsi', 'pcsi', 'ecg', 'prepa', 'prépa', 'mp52'];
 const TALENTS_PATTERNS = ['talents', 'school-talents', 'school_talents'];
-const STAGE_PATTERNS = ['stage', 'summer-camp', 'pre-rentree', 'pré-rentrée', 'ascension', 'maths-app'];
+// Ascension = univers À PART (n'est PAS un stage). Testé avant prépa/stage car le
+// slug `ascension-prepa-2a` contient « prepa ».
+const ASCENSION_PATTERNS = ['ascension'];
+const STAGE_PATTERNS = ['stage', 'summer-camp', 'pre-rentree', 'pré-rentrée', 'maths-app'];
 
 const matchesAny = (s: string | null | undefined, patterns: string[]): boolean => {
   if (!s) return false;
@@ -87,6 +91,7 @@ export const classifyPrepaTrack = (input: {
  */
 export const classifyProgram = (program: string | null | undefined): Universe | null => {
   if (!program) return null;
+  if (matchesAny(program, ASCENSION_PATTERNS)) return 'ascension';
   if (matchesAny(program, TALENTS_PATTERNS)) return 'talents';
   if (matchesAny(program, STAGE_PATTERNS)) return 'stage';
   if (matchesAny(program, PREPA_PATTERNS)) return 'prepa';
@@ -127,16 +132,19 @@ export const classifyContact = (input: {
   } = input;
 
   // 1. Candidature soumise — signal le plus fort
+  if (anyMatches(candidaturePrograms, ASCENSION_PATTERNS)) return 'ascension';
   if (anyMatches(candidaturePrograms, TALENTS_PATTERNS)) return 'talents';
   if (anyMatches(candidaturePrograms, STAGE_PATTERNS)) return 'stage';
   if (anyMatches(candidaturePrograms, PREPA_PATTERNS)) return 'prepa';
 
   // 2. Brochure téléchargée
+  if (anyMatches(brochurePrograms, ASCENSION_PATTERNS)) return 'ascension';
   if (anyMatches(brochurePrograms, PREPA_PATTERNS)) return 'prepa';
   if (anyMatches(brochurePrograms, TALENTS_PATTERNS)) return 'talents';
   if (anyMatches(brochurePrograms, STAGE_PATTERNS)) return 'stage';
 
   // 3. programs_interested déclaratif
+  if (anyMatches(programs_interested, ASCENSION_PATTERNS)) return 'ascension';
   if (anyMatches(programs_interested, PREPA_PATTERNS)) return 'prepa';
   if (anyMatches(programs_interested, TALENTS_PATTERNS)) return 'talents';
   if (anyMatches(programs_interested, STAGE_PATTERNS)) return 'stage';

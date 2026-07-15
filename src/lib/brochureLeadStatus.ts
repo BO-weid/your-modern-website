@@ -63,9 +63,12 @@ export function getDerivedBrochureStatus(lead: BrochureLeadLike): DerivedBrochur
   const sc = lead.followUp?.second_call_status;
   const noResp = new Set(['no_response', 'no_answer', 'voicemail']);
   const hasSuccess = fc === 'done' || sc === 'done';
-  if (!hasSuccess) {
-    if (sc && noResp.has(sc)) return 'no_answer';
-    if (fc === 'voicemail') return 'no_answer';
+  // « Sans réponse » = DEUX tentatives infructueuses (1er ET 2e appel marqués
+  // sans réponse / messagerie, aucun aboutissement) → le lead sort de « à
+  // rappeler ». Après une SEULE tentative ratée, il reste « à rappeler » : on
+  // lui laisse une 2e chance avant de le parquer en « sans réponse ».
+  if (!hasSuccess && fc && sc && noResp.has(fc) && noResp.has(sc)) {
+    return 'no_answer';
   }
 
   const todayStart = startOfDay(new Date());

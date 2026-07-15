@@ -1,4 +1,5 @@
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { useToggleAscensionFlag } from '@/hooks/useAscensionPipe';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -77,6 +78,7 @@ interface ContactProfileSheetProps {
 }
 
 const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileSheetProps) => {
+  const ascensionToggle = useToggleAscensionFlag();
   const [formData, setFormData] = useState<Partial<Contact>>({});
   const [showAllProperties, setShowAllProperties] = useState(false);
   const { toast } = useToast();
@@ -305,6 +307,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                     <NiveauBadge
                       contactId={contact.id}
                       classe={formData.classe}
+                      classeAnnee={(contact as any)?.classe_annee}
                       inferenceTexts={[formData.notes]}
                       size="sm"
                     />
@@ -337,6 +340,17 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                     <SendRecapEmailDialog contact={contact} />
                   )}
                 </div>
+
+                {/* Basculer en Ascension */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => ascensionToggle.mutate({ contactId: contact.id, on: true })}
+                  disabled={ascensionToggle.isPending}
+                  className="w-full gap-2 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                >
+                  <GraduationCap className="h-4 w-4" /> Basculer en Ascension
+                </Button>
 
                 {/* Heat Score */}
                 <Card className={cn("border", heatLevel.bgColor, "border-opacity-30")}>

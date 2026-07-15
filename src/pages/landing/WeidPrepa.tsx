@@ -4,9 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChevronRight, CheckCircle2, ArrowLeft, ArrowDown, GraduationCap, FlaskConical, TrendingUp, Users, Trophy, Star, Shield, Quote, User as UserIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { STUDENT_LEVEL_OPTIONS } from '@/lib/studentLevelOptions';
+import { schoolYearLabel } from '@/lib/niveauActuel';
 import { trackLead, trackViewContent } from '@/hooks/useMetaPixel';
 import { useFeaturedTestimonials } from '@/hooks/useTestimonials';
 import { getTestimonialPhoto } from '@/lib/testimonialPhotos';
@@ -93,6 +96,7 @@ const WeidPrepa = () => {
     email: '',
     lastName: '',
     phone: '',
+    studentLevel: '',
   });
 
   // Real testimonials from DB
@@ -221,6 +225,10 @@ const WeidPrepa = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.lastName.trim() || !formData.phone.trim()) return;
+    if (!formData.studentLevel) {
+      toast({ title: 'Niveau requis', description: "Indiquez le niveau d'études de l'élève.", variant: 'destructive' });
+      return;
+    }
 
     setIsLoading(true);
     try {
@@ -238,6 +246,9 @@ const WeidPrepa = () => {
             email: formData.email.toLowerCase().trim(),
             phone: formData.phone.trim(),
             program: prog,
+            // Niveau déclaré → interactions.student_level ET contacts.classe (badge CRM).
+            student_level: formData.studentLevel,
+            classe: formData.studentLevel,
             form_source: 'landing_page_weid-prepa',
             landing_page_slug: 'weid-prepa',
             utm_source: utm.utm_source,
@@ -775,6 +786,22 @@ const WeidPrepa = () => {
                           <p className="text-xs text-muted-foreground mt-1.5">
                             Un conseiller pédagogique vous appellera pour répondre à vos questions
                           </p>
+                        </div>
+                        <div>
+                          <Label htmlFor="lp-level" className="text-sm font-medium">Niveau d'études de l'élève en {schoolYearLabel()}</Label>
+                          <Select
+                            value={formData.studentLevel}
+                            onValueChange={(value) => setFormData(prev => ({ ...prev, studentLevel: value }))}
+                          >
+                            <SelectTrigger id="lp-level" className="mt-1">
+                              <SelectValue placeholder="Sélectionnez le niveau" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {STUDENT_LEVEL_OPTIONS.map((opt) => (
+                                <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
                         <Button type="submit" size="lg" className="w-full rounded-full text-base" disabled={isLoading}>
                           {isLoading ? 'Envoi en cours…' : 'Recevoir le programme →'}

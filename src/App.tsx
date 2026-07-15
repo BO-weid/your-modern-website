@@ -97,11 +97,13 @@ const WeidPrepaThankYou = lazy(() => import("./pages/landing/WeidPrepaThankYou")
 const AdminLandingPageStats = lazy(() => import("./pages/admin/AdminLandingPageStats"));
 const AdminPublicite = lazy(() => import("./pages/admin/AdminPublicite"));
 const AdminInscriptionsFinales = lazy(() => import("./pages/admin/AdminInscriptionsFinales"));
+const AdminGestionClasses = lazy(() => import("./pages/admin/AdminGestionClasses"));
 const AdminCRMTalents = lazy(() => import("./pages/admin/AdminCRMTalents"));
 
 const AdminCampaignWizard = lazy(() => import("./pages/admin/AdminCampaignWizard"));
 const AdminCampaignDetail = lazy(() => import("./pages/admin/AdminCampaignDetail"));
 const AdminSummerCamp = lazy(() => import("./pages/admin/AdminSummerCamp"));
+const AdminChatbotConversations = lazy(() => import("./pages/admin/AdminChatbotConversations"));
 const InscriptionFinale = lazy(() => import("./pages/InscriptionFinale"));
 const InscriptionTestMaths = lazy(() => import("./pages/InscriptionTestMaths"));
 const Brochure = lazy(() => import("./pages/Brochure"));
@@ -252,8 +254,10 @@ const AppContent = () => {
         <Route path="/admin/landing-pages/:id/stats" element={<AdminLandingPageStats />} />
         <Route path="/admin/publicite" element={<AdminPublicite />} />
         <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
+        <Route path="/admin/gestion-classes" element={<AdminGestionClasses />} />
         <Route path="/admin/crm-talents" element={<AdminCRMTalents />} />
         <Route path="/admin/summer-camp" element={<AdminSummerCamp />} />
+        <Route path="/admin/chatbot-conversations" element={<AdminChatbotConversations />} />
         <Route path="/admin/campaigns" element={<Navigate to="/admin/marketing/campaigns" replace />} />
         <Route path="/admin/campaigns/new" element={<AdminCampaignWizard />} />
         <Route path="/admin/campaigns/:id/edit" element={<AdminCampaignWizard />} />

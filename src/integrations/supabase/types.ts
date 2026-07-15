@@ -53,6 +53,114 @@ export type Database = {
         }
         Relationships: []
       }
+      ascension_dossiers: {
+        Row: {
+          candidature_id: string | null
+          contact_id: string
+          created_at: string
+          entered_at: string
+          id: string
+          outcome_at: string | null
+          outcome_reason: string | null
+          plan_travail_at: string | null
+          profil: string | null
+          rdv_date: string | null
+          rdv_parents_at: string | null
+          source_entry: string | null
+          stage: string
+          updated_at: string
+        }
+        Insert: {
+          candidature_id?: string | null
+          contact_id: string
+          created_at?: string
+          entered_at?: string
+          id?: string
+          outcome_at?: string | null
+          outcome_reason?: string | null
+          plan_travail_at?: string | null
+          profil?: string | null
+          rdv_date?: string | null
+          rdv_parents_at?: string | null
+          source_entry?: string | null
+          stage?: string
+          updated_at?: string
+        }
+        Update: {
+          candidature_id?: string | null
+          contact_id?: string
+          created_at?: string
+          entered_at?: string
+          id?: string
+          outcome_at?: string | null
+          outcome_reason?: string | null
+          plan_travail_at?: string | null
+          profil?: string | null
+          rdv_date?: string | null
+          rdv_parents_at?: string | null
+          source_entry?: string | null
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ascension_dossiers_candidature_id_fkey"
+            columns: ["candidature_id"]
+            isOneToOne: false
+            referencedRelation: "candidatures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ascension_dossiers_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: true
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ascension_dossiers_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: true
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ascension_notes: {
+        Row: {
+          author: string | null
+          body: string
+          created_at: string
+          dossier_id: string
+          id: string
+          stage: string | null
+        }
+        Insert: {
+          author?: string | null
+          body: string
+          created_at?: string
+          dossier_id: string
+          id?: string
+          stage?: string | null
+        }
+        Update: {
+          author?: string | null
+          body?: string
+          created_at?: string
+          dossier_id?: string
+          id?: string
+          stage?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ascension_notes_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "ascension_dossiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       backfill_talents_log: {
         Row: {
           action: string
@@ -488,6 +596,150 @@ export type Database = {
           },
         ]
       }
+      chatbot_conversations: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          lead_captured: boolean
+          lead_captured_at: string | null
+          lead_proposed: boolean
+          lead_type: string | null
+          question: string
+          session_id: string | null
+          theme: string | null
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          lead_captured?: boolean
+          lead_captured_at?: string | null
+          lead_proposed?: boolean
+          lead_type?: string | null
+          question: string
+          session_id?: string | null
+          theme?: string | null
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          lead_captured?: boolean
+          lead_captured_at?: string | null
+          lead_proposed?: boolean
+          lead_type?: string | null
+          question?: string
+          session_id?: string | null
+          theme?: string | null
+        }
+        Relationships: []
+      }
+      classe_eleves: {
+        Row: {
+          classe_id: string
+          commentaire: string | null
+          created_at: string
+          email: string | null
+          id: string
+          inscription_id: string | null
+          lv1: string | null
+          lv2: string | null
+          nom: string | null
+          option_maths: string | null
+          prenom: string | null
+          source: string
+          telephone: string | null
+        }
+        Insert: {
+          classe_id: string
+          commentaire?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          inscription_id?: string | null
+          lv1?: string | null
+          lv2?: string | null
+          nom?: string | null
+          option_maths?: string | null
+          prenom?: string | null
+          source?: string
+          telephone?: string | null
+        }
+        Update: {
+          classe_id?: string
+          commentaire?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          inscription_id?: string | null
+          lv1?: string | null
+          lv2?: string | null
+          nom?: string | null
+          option_maths?: string | null
+          prenom?: string | null
+          source?: string
+          telephone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "classe_eleves_classe_id_fkey"
+            columns: ["classe_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "classe_eleves_inscription_id_fkey"
+            columns: ["inscription_id"]
+            isOneToOne: true
+            referencedRelation: "inscriptions_finales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      classes: {
+        Row: {
+          annee_scolaire: string
+          capacite: number
+          created_at: string
+          id: string
+          niveau: string | null
+          nom: string
+          notes: string | null
+          option: string | null
+          ordre: number
+          programme: string | null
+          updated_at: string
+        }
+        Insert: {
+          annee_scolaire?: string
+          capacite?: number
+          created_at?: string
+          id?: string
+          niveau?: string | null
+          nom: string
+          notes?: string | null
+          option?: string | null
+          ordre?: number
+          programme?: string | null
+          updated_at?: string
+        }
+        Update: {
+          annee_scolaire?: string
+          capacite?: number
+          created_at?: string
+          id?: string
+          niveau?: string | null
+          nom?: string
+          notes?: string | null
+          option?: string | null
+          ordre?: number
+          programme?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_activity_logs: {
         Row: {
           action_type: string
@@ -780,6 +1032,7 @@ export type Database = {
           candidature_reminder_type: string | null
           civilite: string | null
           classe: string | null
+          classe_annee: number | null
           code_postal: string | null
           company: string | null
           created_at: string
@@ -832,6 +1085,7 @@ export type Database = {
           candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
+          classe_annee?: number | null
           code_postal?: string | null
           company?: string | null
           created_at?: string
@@ -884,6 +1138,7 @@ export type Database = {
           candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
+          classe_annee?: number | null
           code_postal?: string | null
           company?: string | null
           created_at?: string
@@ -3782,6 +4037,45 @@ export type Database = {
         }
         Relationships: []
       }
+      promo_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          description: string | null
+          discount_percent: number
+          id: string
+          partner_name: string | null
+          updated_at: string
+          valid_from: string | null
+          valid_until: string | null
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          description?: string | null
+          discount_percent: number
+          id?: string
+          partner_name?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          id?: string
+          partner_name?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: []
+      }
       stage_enrollments: {
         Row: {
           amount_paid_cents: number | null
@@ -3804,6 +4098,8 @@ export type Database = {
           payment_plan: string
           payment_status: string
           pricing_type: string | null
+          promo_code: string | null
+          promo_discount_cents: number | null
           stage_id: string
           status: string
           stripe_customer_id: string | null
@@ -3834,6 +4130,8 @@ export type Database = {
           payment_plan?: string
           payment_status?: string
           pricing_type?: string | null
+          promo_code?: string | null
+          promo_discount_cents?: number | null
           stage_id: string
           status?: string
           stripe_customer_id?: string | null
@@ -3864,6 +4162,8 @@ export type Database = {
           payment_plan?: string
           payment_status?: string
           pricing_type?: string | null
+          promo_code?: string | null
+          promo_discount_cents?: number | null
           stage_id?: string
           status?: string
           stripe_customer_id?: string | null
@@ -4456,6 +4756,7 @@ export type Database = {
           candidature_reminder_type: string | null
           civilite: string | null
           classe: string | null
+          classe_annee: number | null
           code_postal: string | null
           company: string | null
           created_at: string | null
@@ -4508,6 +4809,7 @@ export type Database = {
           candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
+          classe_annee?: number | null
           code_postal?: string | null
           company?: string | null
           created_at?: string | null
@@ -4560,6 +4862,7 @@ export type Database = {
           candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
+          classe_annee?: number | null
           code_postal?: string | null
           company?: string | null
           created_at?: string | null
@@ -4730,6 +5033,14 @@ export type Database = {
           p_session_id: string
         }
         Returns: undefined
+      }
+      validate_promo_code: {
+        Args: { p_code: string }
+        Returns: {
+          code: string
+          discount_percent: number
+          partner_name: string
+        }[]
       }
     }
     Enums: {

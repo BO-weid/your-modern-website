@@ -146,6 +146,16 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
     onContactClick?.(contact);
   };
 
+  // Contacts basculés dans le pipe Ascension → masqués de la liste Brochures.
+  const { data: ascensionContactIdSet } = useQuery({
+    queryKey: ['ascension-dossier-contact-ids'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('ascension_dossiers' as never).select('contact_id');
+      if (error) throw error;
+      return new Set(((data ?? []) as Array<{ contact_id: string }>).map((d) => d.contact_id));
+    },
+  });
+
   // Fetch brochure leads with follow-up data
   const { data: brochureLeads, isLoading } = useQuery({
     queryKey: ['brochure-leads'],
@@ -169,6 +179,8 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
             status,
             classe,
             notes,
+            source,
+            nature_lead,
             candidature_reminder_sent_at,
             candidature_reminder_type
           )
@@ -179,32 +191,52 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
 
       if (interactionsError) throw interactionsError;
 
+      // Découpe les `.in(...)` en lots pour éviter que l'URL PostgREST
+      // dépasse ~8 KB (sinon 400 URI too long → toute la queryFn plante et
+      // l'onglet Brochures affiche 0).
+      const CHUNK = 150;
+      const chunk = <T,>(arr: T[]): T[][] => {
+        const out: T[][] = [];
+        for (let i = 0; i < arr.length; i += CHUNK) out.push(arr.slice(i, i + CHUNK));
+        return out;
+      };
+      const batched = async <R,>(
+        ids: string[],
+        run: (slice: string[]) => PromiseLike<{ data: R[] | null; error: any }>,
+      ): Promise<R[]> => {
+        if (!ids.length) return [];
+        const results = await Promise.all(chunk(ids).map((s) => Promise.resolve(run(s))));
+        const err = results.find(r => r.error)?.error;
+        if (err) throw err;
+        return results.flatMap(r => r.data || []);
+      };
+
       // Get follow-up data
       const interactionIds = interactions?.map(i => i.id) || [];
-      const { data: followUps, error: followUpsError } = await supabase
-        .from('brochure_follow_ups')
-        .select('*')
-        .in('interaction_id', interactionIds);
-
-      if (followUpsError) throw followUpsError;
+      const followUps = await batched<any>(interactionIds, (slice) =>
+        supabase.from('brochure_follow_ups').select('*').in('interaction_id', slice)
+      );
 
       // Get email events
       const contactIds = interactions?.map(i => i.contact_id).filter(Boolean) as string[];
       const uniqueContactIds = Array.from(new Set(contactIds));
 
-      const [
-        { data: emailEvents },
-        { data: candidaturesRows },
-        { data: tasksRows },
-        { data: remindersRows },
-        { data: scheduledRows },
-      ] = await Promise.all([
-        supabase.from('email_events').select('*')
-          .in('contact_id', uniqueContactIds).eq('email_type', 'brochure'),
-        supabase.from('candidatures').select('contact_id').in('contact_id', uniqueContactIds),
-        supabase.from('contact_tasks').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
-        supabase.from('contact_reminders').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
-        supabase.from('contact_scheduled_activities').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'scheduled'),
+      const [emailEvents, candidaturesRows, tasksRows, remindersRows, scheduledRows] = await Promise.all([
+        batched<any>(uniqueContactIds, (slice) =>
+          supabase.from('email_events').select('*').in('contact_id', slice).eq('email_type', 'brochure')
+        ),
+        batched<any>(uniqueContactIds, (slice) =>
+          supabase.from('candidatures').select('contact_id').in('contact_id', slice)
+        ),
+        batched<any>(uniqueContactIds, (slice) =>
+          supabase.from('contact_tasks').select('contact_id, status').in('contact_id', slice).eq('status', 'pending')
+        ),
+        batched<any>(uniqueContactIds, (slice) =>
+          supabase.from('contact_reminders').select('contact_id, status').in('contact_id', slice).eq('status', 'pending')
+        ),
+        batched<any>(uniqueContactIds, (slice) =>
+          supabase.from('contact_scheduled_activities').select('contact_id, status').in('contact_id', slice).eq('status', 'scheduled')
+        ),
       ]);
 
       const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
@@ -386,6 +418,7 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
     });
 
   const filteredLeads = brochureLeads?.filter(lead => {
+    if (ascensionContactIdSet?.has(lead.contact_id)) return false;
     const contact = lead.contacts as any;
     const matchesSearch = 
       contact?.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -632,8 +665,17 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
                     >
                       <TableCell>
                         <div>
-                          <p className="font-medium text-foreground">
-                            {contact?.first_name} {contact?.last_name}
+                          <p className="font-medium text-foreground flex items-center gap-2">
+                            <span>{contact?.first_name} {contact?.last_name}</span>
+                            {(() => {
+                              const src = (contact?.source || '').toLowerCase();
+                              const nl = (contact?.nature_lead || '').toLowerCase();
+                              return (src === 'chatbot' || src.startsWith('chatbot') || nl.startsWith('chatbot')) ? (
+                                <Badge variant="outline" className="text-[10px] bg-purple-500/10 text-purple-400 border-purple-500/30">
+                                  🤖 Chatbot
+                                </Badge>
+                              ) : null;
+                            })()}
                           </p>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                             <Mail className="h-3 w-3" />
@@ -742,6 +784,7 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
                           <NiveauBadge
                             contactId={contact.id}
                             classe={contact.classe}
+                            classeAnnee={contact.classe_annee}
                             inferenceTexts={[contact.notes]}
                             size="sm"
                           />

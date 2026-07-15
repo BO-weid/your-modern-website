@@ -22,7 +22,12 @@ import { useNavigate } from 'react-router-dom';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
+import { classifyProgram } from '@/lib/contactUniverse';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
+import { normalizeNiveau } from '@/lib/niveau';
+import { promoteNiveauBucket } from '@/lib/niveauActuel';
+import { normalizeStatus } from '@/lib/contactStatus';
+import { computeContactPriority } from '@/lib/contactPriority';
 
 interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
@@ -115,25 +120,57 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
       if (interactionIds.length === 0) return [];
 
-      // 2) Follow-ups + candidatures + tâches/rappels/activités planifiées
-      const [
-        { data: followUps },
-        { data: candidaturesRows },
-        { data: tasksRows },
-        { data: remindersRows },
-        { data: scheduledRows },
-      ] = await Promise.all([
-        supabase
-          .from('brochure_follow_ups')
-          .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
-          .in('interaction_id', interactionIds),
-        supabase.from('candidatures').select('contact_id, created_at').in('contact_id', contactIds),
-        supabase.from('contact_tasks').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
-        supabase.from('contact_reminders').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
-        supabase.from('contact_scheduled_activities').select('contact_id').in('contact_id', contactIds).eq('status', 'scheduled'),
+      // Helper : découpe les .in(...) par chunks pour éviter de dépasser la
+      // limite d'URL PostgREST (~8 KB) qui faisait échouer silencieusement les
+      // requêtes quand on dépasse ~250 UUID (bug qui gonflait "à recontacter"
+      // et remettait à 0 le compteur d'appels).
+      const CHUNK = 200;
+      const chunkedIn = async <T,>(
+        table: 'brochure_follow_ups' | 'candidatures' | 'contact_tasks' | 'contact_reminders' | 'contact_scheduled_activities',
+        column: string,
+        ids: string[],
+        select: string,
+        extra?: (q: any) => any,
+      ): Promise<T[]> => {
+        const out: T[] = [];
+        for (let i = 0; i < ids.length; i += CHUNK) {
+          const slice = ids.slice(i, i + CHUNK);
+          let q: any = (supabase.from(table as any) as any).select(select).in(column, slice);
+          if (extra) q = extra(q);
+          const { data, error } = await q;
+          if (error) throw error;
+          if (data) out.push(...(data as T[]));
+        }
+        return out;
+      };
+
+      const [followUps, candidaturesRows, tasksRows, remindersRows, scheduledRows] = await Promise.all([
+        chunkedIn<any>(
+          'brochure_follow_ups',
+          'interaction_id',
+          interactionIds,
+          'interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at',
+        ),
+        chunkedIn<any>('candidatures', 'contact_id', contactIds, 'contact_id, created_at, submitted_at, status'),
+        chunkedIn<any>('contact_tasks', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'pending')),
+        chunkedIn<any>('contact_reminders', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'pending')),
+        chunkedIn<any>('contact_scheduled_activities', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'scheduled')),
       ]);
 
+
       const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
+      // Candidature « partielle » = au moins une candidature non soumise
+      // OU explicitement `status = 'en_cours'`. Sert à ne déclencher la
+      // priorité `partial_candidature` que pour ces contacts, pas pour ceux
+      // qui ont finalisé (cf. computeContactPriority).
+      const partialCandidateSet = new Set<string>();
+      (candidaturesRows || []).forEach(r => {
+        if (!r.contact_id) return;
+        // 'abandonne' = plus une candidature « non terminée » (cf. espace Candidatures).
+        if ((r.submitted_at == null || r.status === 'en_cours') && r.status !== 'abandonne') {
+          partialCandidateSet.add(r.contact_id);
+        }
+      });
       const candidatureDateByContact = new Map<string, Date>();
       (candidaturesRows || []).forEach(r => {
         if (!r.contact_id || !r.created_at) return;
@@ -151,6 +188,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         const followUp = (followUps || []).find(f => f.interaction_id === interaction.id);
         const cid = interaction.contact_id as string | null;
         const isCandidate = !!cid && candidateSet.has(cid);
+        const isPartialCandidate = !!cid && partialCandidateSet.has(cid);
         const hasPlanned = !!cid && plannedSet.has(cid);
         const isManualToFollow = !!(followUp as any)?.manual_to_follow;
         const rawStatus = followUp?.call_status || 'pending';
@@ -167,6 +205,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           followUp,
           lastCallDate: computeLastCallDate(followUp),
           isCandidate,
+          isPartialCandidate,
           isToFollow,
           candidatureDate,
         };
@@ -202,19 +241,83 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const { data: allCandidatureContacts } = useQuery({
     queryKey: ['crm-dashboard-candidatures-contact-ids'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('candidatures').select('contact_id, created_at');
+      const { data, error } = await supabase
+        .from('candidatures')
+        .select('contact_id, created_at, submitted_at, status');
       if (error) throw error;
+
+      // Mêmes règles que l'onglet Priorité Parcoursup (AdminCRM) :
+      // — COMPLÈTE (à soi) : soumise et pas 'en_cours'.
+      // — GAGNÉE (crédite aussi le foyer) : statut WON + soumise après le 2 juin.
+      // — PARTIELLE : non soumise OU 'en_cours' — mais une complète PRIME.
+      const WON_STATUSES = new Set([
+        'complete', 'accepte', 'liste_attente', 'acompte_verse',
+        'proposition_acceptee', 'proposition_acceptation', 'entretien_fixe',
+        'a_ete_recontacte', 'delai_depasse', 'refuse',
+      ]);
+      const WON_AFTER = new Date('2026-06-02T00:00:00Z');
+
       const ids = new Set<string>();
       const dateById = new Map<string, Date>();
+      const partialRawIds = new Set<string>();
+      const completeIds = new Set<string>();
+      const wonHouseholdBaseIds = new Set<string>();
       (data || []).forEach(r => {
         if (!r.contact_id) return;
         ids.add(r.contact_id);
+        if ((r.submitted_at == null || r.status === 'en_cours') && r.status !== 'abandonne') {
+          partialRawIds.add(r.contact_id);
+        }
+        if (r.submitted_at !== null && r.status !== 'en_cours') {
+          completeIds.add(r.contact_id);
+        }
+        if (r.status && WON_STATUSES.has(r.status) && r.submitted_at) {
+          const d = new Date(r.submitted_at);
+          if (!Number.isNaN(d.getTime()) && d >= WON_AFTER) {
+            wonHouseholdBaseIds.add(r.contact_id);
+          }
+        }
         if (!r.created_at) return;
         const d = new Date(r.created_at);
         const ex = dateById.get(r.contact_id);
         if (!ex || d < ex) dateById.set(r.contact_id, d);
       });
-      return { ids, dateById };
+      // Une candidature complète prime : le contact n'est plus « partiel ».
+      const partialIds = new Set<string>(
+        [...partialRawIds].filter(id => !completeIds.has(id)),
+      );
+      return { ids, dateById, partialIds, completeIds, wonHouseholdBaseIds };
+    },
+    retry: 2,
+    refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
+  });
+
+  // Fetch TOUS les brochure_follow_ups (payload contact-level, paginé .range
+  // sans .in — même pattern éprouvé que 'crm-brochure-followups-full' côté
+  // AdminCRM). C'est la source de vérité des statuts d'appel de l'onglet
+  // Priorité, Y COMPRIS pour les contacts sans lead brochure (JPO, candidature
+  // partielle) dont le follow-up n'est lié à aucune interaction.
+  const { data: allFollowUpsRows } = useQuery({
+    queryKey: ['crm-dashboard-followups-all'],
+    queryFn: async () => {
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('brochure_follow_ups')
+          .select('interaction_id, contact_id, qualification, call_status, call_date, first_call_status, second_call_status, manual_to_follow, updated_at')
+          .order('contact_id', { ascending: true })
+          .order('updated_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
     },
     retry: 2,
     refetchOnWindowFocus: true,
@@ -303,10 +406,13 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     // « à rappeler aujourd'hui » (harmonisation onglet Brochure ↔ onglet général).
     const nowTs = Date.now();
     const upcomingEventContactIds = new Set<string>();
+    const pastEventContactIds = new Set<string>();
     (allEventRegistrations || []).forEach((r: any) => {
       if (!r.contact_id || !r.event_date) return;
       const evTs = new Date(r.event_date).getTime();
-      if (!Number.isNaN(evTs) && evTs >= nowTs) upcomingEventContactIds.add(r.contact_id);
+      if (Number.isNaN(evTs)) return;
+      if (evTs >= nowTs) upcomingEventContactIds.add(r.contact_id);
+      else pastEventContactIds.add(r.contact_id);
     });
 
     // Statut dérivé par lead brochure (mêmes règles que BrochureLeadsTable)
@@ -321,6 +427,180 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     // À rappeler aujourd'hui — strictement = `stats.pending` du tableau Brochures.
     // Exclut donc candidat / lost / follow_up / qualified / to_follow / event / no_answer.
     const todayFollowUps = leadsWithDerived.filter(x => x.derived === 'pending').map(x => x.lead);
+
+    // === Décomposition « À recontacter » en 3 blocs (à appeler / à relancer / plus tard) ===
+    const contactByIdLocal = new Map<string, any>();
+    (contacts || []).forEach((c: any) => { if (c?.id) contactByIdLocal.set(c.id, c); });
+    // Niveau à l'INSTANT T — même calcul que le badge de l'onglet Priorité :
+    // classe déclarée (normalizeNiveau) promue via l'ancre classe_annee
+    // (une Première 2025/2026 s'affiche et se compte Terminale dès la rentrée
+    // 2026). Sans ancre (migration pas appliquée / ligne historique) → déclaré brut.
+    const niveauDeclareById = new Map<string, ReturnType<typeof normalizeNiveau>>();
+    contactByIdLocal.forEach((c, cid) => {
+      niveauDeclareById.set(
+        cid,
+        promoteNiveauBucket(normalizeNiveau(c?.classe ?? null), c?.classe_annee ?? null).bucket,
+      );
+    });
+
+    // Pour chaque contact, retrouver le lead brochure le plus récent → son statut dérivé
+    // et son followUp (qualification / manual_to_follow / call_status).
+    const latestLeadByContact = new Map<string, { derived: string; followUp: any; created_at: string | null }>();
+    const partialCandidateByContact = new Set<string>();
+    leadsWithDerived.forEach(({ lead, derived }) => {
+      const cid = (lead as any).contact_id as string | null;
+      if (!cid) return;
+      if ((lead as any).isPartialCandidate) partialCandidateByContact.add(cid);
+      const created = (lead as any).created_at ?? null;
+      const prev = latestLeadByContact.get(cid);
+      if (!prev || (created && (!prev.created_at || new Date(created) > new Date(prev.created_at)))) {
+        latestLeadByContact.set(cid, { derived, followUp: (lead as any).followUp ?? null, created_at: created });
+      }
+    });
+
+    // ── Source de vérité alignée sur l'onglet Priorité Parcoursup ──────────
+    // 1) Statut d'appel au NIVEAU CONTACT (dernier follow-up par updated_at),
+    //    y compris pour les contacts sans lead brochure (JPO, candidature).
+    const fuByContact = new Map<string, any>();
+    (allFollowUpsRows || []).forEach((f: any) => {
+      if (!f.contact_id) return;
+      const prev = fuByContact.get(f.contact_id);
+      if (!prev) { fuByContact.set(f.contact_id, f); return; }
+      const a = new Date(prev.updated_at || 0).getTime();
+      const b = new Date(f.updated_at || 0).getTime();
+      if (b > a) fuByContact.set(f.contact_id, f);
+    });
+
+    // 2) « Gagné » = candidature complète (à soi) OU aboutie dans le foyer —
+    //    mêmes ensembles que le badge ✅ Gagné de l'onglet.
+    const ownCompleteIds = allCandidatureContacts?.completeIds ?? new Set<string>();
+    const partialCandIds = allCandidatureContacts?.partialIds ?? new Set<string>();
+    const wonHouseholdBase = allCandidatureContacts?.wonHouseholdBaseIds ?? new Set<string>();
+    const householdWonIds = new Set<string>();
+    indexHouseholdMatches((contacts || []) as any[], wonHouseholdBase).forEach((arr, cid) => {
+      const hasOtherWin = arr.some(
+        (m: any) =>
+          m.contactId !== cid &&
+          (m.confidence === 'high' || m.confidence === 'medium') &&
+          (m.via === 'phone' || m.via === 'name_zip'),
+      );
+      if (hasOtherWin) householdWonIds.add(cid);
+    });
+    const isWon = (cid: string) => ownCompleteIds.has(cid) || householdWonIds.has(cid);
+
+    // 3) Bucket d'appel effectif — MÊME cascade que priorityCallBucket de
+    //    l'onglet : Perdu prime, puis Gagné, puis le statut d'appel.
+    const contactBucket = (cid: string): string => {
+      const cs = fuByContact.get(cid)?.call_status || 'pending';
+      if (cs === 'lost') return 'lost';
+      if (isWon(cid)) return 'won';
+      return cs; // pending | no_answer | follow_up | qualified | called
+    };
+
+    // 4) Priorité Parcoursup (stade 2 du funnel) — même règle que l'onglet :
+    //    JPO passée sans suite / candidature partielle / étoile (+ won/lost
+    //    conservés pour les compteurs). Les purs leads brochure et les
+    //    Secondes/Premières déclarées n'entrent plus (cf. contactPriority.ts).
+    const priorityByContact = new Map<string, boolean>();
+    contactByIdLocal.forEach((c, cid) => {
+      const fu = fuByContact.get(cid);
+      const result = computeContactPriority({
+        isManualPriority: !!c.is_priority,
+        hasPastJpo: pastEventContactIds.has(cid),
+        hasFutureJpo: upcomingEventContactIds.has(cid),
+        hasCandidature: candidatedIds.has(cid),
+        hasPartialCandidature: partialCandIds.has(cid),
+        hasWonCandidature: isWon(cid),
+        isLost: normalizeStatus(c.status) === 'lost' || fu?.call_status === 'lost',
+        brochureQualification: fu?.qualification ?? null,
+        brochureManualToFollow: !!fu?.manual_to_follow,
+        brochureCallStatus: fu?.call_status ?? null,
+        priorityDismissedAt: c.priority_dismissed_at ? new Date(c.priority_dismissed_at) : null,
+        niveauBucket: niveauDeclareById.get(cid) ?? null,
+      });
+      priorityByContact.set(cid, result.isPriority);
+    });
+
+    // BLOC 1 — À appeler aujourd'hui.
+    //  • Priorités Parcoursup « à appeler » = même règle que le chip de
+    //    l'onglet (bucket pending — exclut gagnés/perdus/sans réponse/qualifiés).
+    //  • Brochures stade 1 (hors priorités) jamais appelées, Terminale/Post-Bac.
+    const bloc1Parcoursup = new Set<string>();
+    priorityByContact.forEach((isPrio, cid) => {
+      if (isPrio && contactBucket(cid) === 'pending') bloc1Parcoursup.add(cid);
+    });
+    const bloc1Terminale = new Set<string>();
+    const bloc1PostBac = new Set<string>();
+    latestLeadByContact.forEach((latest, cid) => {
+      if (latest.derived !== 'pending') return;
+      if (priorityByContact.get(cid)) return; // déjà stade 2
+      const b = contactBucket(cid);
+      if (b === 'won' || b === 'lost') return;
+      const niv = niveauDeclareById.get(cid);
+      if (niv === 'terminale') bloc1Terminale.add(cid);
+      else if (niv === 'post_bac') bloc1PostBac.add(cid);
+      // seconde_avant / premiere / inconnu → bloc 3
+    });
+    const bloc1All = new Set<string>([...bloc1Parcoursup, ...bloc1Terminale, ...bloc1PostBac]);
+
+    // BLOC 2 — À relancer : statut « à relancer » posé à l'appel (contact-level
+    // pour les priorités, dérivé brochure pour le stade 1).
+    const bloc2Parcoursup = new Set<string>();
+    priorityByContact.forEach((isPrio, cid) => {
+      if (isPrio && contactBucket(cid) === 'follow_up') bloc2Parcoursup.add(cid);
+    });
+    const bloc2Brochures = new Set<string>();
+    latestLeadByContact.forEach((latest, cid) => {
+      if (latest.derived !== 'follow_up') return;
+      if (priorityByContact.get(cid)) return;
+      const b = contactBucket(cid);
+      if (b === 'won' || b === 'lost') return;
+      bloc2Brochures.add(cid);
+    });
+    const bloc2All = new Set<string>([...bloc2Parcoursup, ...bloc2Brochures]);
+
+    // Sans réponse (priorités) — pas urgent, à retenter plus tard. Affiché en
+    // ligne discrète pour que ces contacts ne disparaissent pas des radars.
+    const sansReponseParcoursup = new Set<string>();
+    priorityByContact.forEach((isPrio, cid) => {
+      if (isPrio && contactBucket(cid) === 'no_answer') sansReponseParcoursup.add(cid);
+    });
+
+    // BLOC 3 — Ultérieurement à qualifier : brochures stade 1 jamais appelées,
+    // Secondes / Premières (vivier 2027+) et niveau inconnu (à qualifier).
+    const bloc3Secondes = new Set<string>();
+    const bloc3Premieres = new Set<string>();
+    const bloc3Inconnus = new Set<string>();
+    latestLeadByContact.forEach((latest, cid) => {
+      if (latest.derived !== 'pending') return;
+      if (priorityByContact.get(cid) || bloc1All.has(cid)) return;
+      const b = contactBucket(cid);
+      if (b === 'won' || b === 'lost') return;
+      const niv = niveauDeclareById.get(cid);
+      if (niv === 'seconde_avant') bloc3Secondes.add(cid);
+      else if (niv === 'premiere') bloc3Premieres.add(cid);
+      else if (niv === 'inconnu') bloc3Inconnus.add(cid);
+    });
+
+    const recontacterBuckets = {
+      toCallToday: {
+        all: Array.from(bloc1All),
+        terminale: Array.from(bloc1Terminale),
+        postBac: Array.from(bloc1PostBac),
+        parcoursup: Array.from(bloc1Parcoursup),
+      },
+      toRelance: {
+        all: Array.from(bloc2All),
+        brochures: Array.from(bloc2Brochures),
+        parcoursup: Array.from(bloc2Parcoursup),
+      },
+      sansReponse: Array.from(sansReponseParcoursup),
+      laterSecondes: Array.from(bloc3Secondes),
+      laterPremieres: Array.from(bloc3Premieres),
+      laterInconnus: Array.from(bloc3Inconnus),
+    };
+
+
 
     // Sans réponse depuis +21 jours — leads en no_answer dont le dernier appel
     // (ou la dernière mise à jour si pas d'appel) date d'il y a plus de 21 jours.
@@ -396,17 +676,15 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       : 0;
 
     // Conversion appels effectifs → candidatures (PRÉPA UNIQUEMENT, depuis la rentrée)
-    const PREPA_PROGRAMS = new Set([
-      'prepa-scientifique',
-      'prepa-ecg',
-      'programme-officiel-mpsi',
-      'programme-officiel-ecg',
-    ]);
     const academicStart = new Date(getAcademicYearStart());
-    // Contacts prépa = au moins une brochure prépa depuis la rentrée
+    // Contacts prépa = au moins une brochure prépa depuis la rentrée. On classe via
+    // classifyProgram (matche mpsi / pcsi / ecg / prépa / mp52…) au lieu d'une liste
+    // figée de 4 slugs : sinon les leads dont le program vaut 'prepa-mpsi',
+    // 'programme-officiel-pcsi', un slug de landing page, etc. étaient exclus →
+    // compteur d'appels prépa faussement à 0.
     const prepaContactIds = new Set<string>(
       ((brochureLeads || []) as any[])
-        .filter(l => PREPA_PROGRAMS.has(l.program))
+        .filter(l => classifyProgram(l.program) === 'prepa')
         .filter(l => l.created_at && new Date(l.created_at) >= academicStart)
         .map(l => l.contact_id)
         .filter(Boolean)
@@ -596,8 +874,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       convertedSinceStart,
       convertedRolling,
       hotLeads,
+      recontacterBuckets,
     };
-  }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts]);
+  }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts, allFollowUpsRows]);
 
   const convList = convScope === 'rolling' ? kpis.convertedRolling : kpis.convertedSinceStart;
   const fmtDate = (d: Date | null) =>
@@ -606,7 +885,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   return (
     <>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
-      {/* À recontacter — rappels du jour uniquement */}
+      {/* À recontacter — 3 blocs : à appeler / à relancer / ultérieurement */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -614,26 +893,152 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             À recontacter
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <button
-            type="button"
-            onClick={() => navigate('/admin/crm?leadStatus=pending')}
-            className="w-full text-left"
-          >
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-foreground">
-                {kpis.todayFollowUps.length}
-              </span>
-              <span className="text-xs text-muted-foreground">à rappeler aujourd'hui</span>
+        <CardContent className="space-y-3">
+          {/* BLOC 1 — À appeler aujourd'hui */}
+          <div>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?tab=priorite')}
+              className="w-full text-left"
+            >
+              <div className="text-[11px] uppercase tracking-wide text-orange-300/80 font-medium">
+                À appeler · aujourd'hui
+              </div>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-3xl font-bold text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.all.length}
+                </span>
+                <span className="text-xs text-muted-foreground">à traiter</span>
+              </div>
+            </button>
+            <div className="mt-1.5 space-y-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => navigate('/admin/crm?tab=priorite')}
+                className="w-full flex items-center justify-between text-muted-foreground hover:text-foreground"
+              >
+                <span>• Priorités Parcoursup (JPO · candidatures)</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.parcoursup.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/crm?tab=brochures&leadStatus=pending')}
+                className="w-full flex items-center justify-between text-muted-foreground hover:text-foreground"
+              >
+                <span>• Brochures Terminale — jamais appelées</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.terminale.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/crm?tab=brochures&leadStatus=pending')}
+                className="w-full flex items-center justify-between text-muted-foreground hover:text-foreground"
+              >
+                <span>• Brochures Post-Bac / réorientation</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.postBac.length}
+                </span>
+              </button>
             </div>
-            {kpis.tomorrowFollowUps.length > 0 && (
-              <p className="text-xs text-muted-foreground mt-2">
-                +{kpis.tomorrowFollowUps.length} prévus demain
-              </p>
-            )}
-          </button>
+          </div>
+
+          {/* BLOC 2 — À relancer */}
+          <div className="pt-2 border-t border-[hsl(220,20%,20%)]">
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?tab=priorite')}
+              className="w-full text-left"
+            >
+              <div className="flex items-baseline justify-between">
+                <span className="text-[11px] uppercase tracking-wide text-blue-300/80 font-medium">
+                  À relancer
+                </span>
+                <span className="text-lg font-semibold text-foreground">
+                  {kpis.recontacterBuckets.toRelance.all.length}
+                </span>
+              </div>
+            </button>
+            <div className="mt-1 space-y-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => navigate('/admin/crm?tab=priorite')}
+                className="w-full flex items-center justify-between text-muted-foreground hover:text-foreground"
+              >
+                <span>• Priorités Parcoursup à relancer</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toRelance.parcoursup.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/crm?tab=brochures&leadStatus=follow_up')}
+                className="w-full flex items-center justify-between text-muted-foreground hover:text-foreground"
+              >
+                <span>• Brochures « à relancer »</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toRelance.brochures.length}
+                </span>
+              </button>
+              <div className="flex items-center justify-between text-muted-foreground/60 pt-0.5">
+                <span>Sans réponse — à retenter plus tard</span>
+                <span className="font-medium">
+                  {kpis.recontacterBuckets.sansReponse.length}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* BLOC 3 — Ultérieurement à qualifier */}
+          <div className="pt-2 border-t border-[hsl(220,20%,20%)] space-y-1">
+            <div className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">
+              Ultérieurement à qualifier
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?tab=brochures&leadStatus=pending')}
+              className="w-full flex items-center justify-between text-[12px] text-muted-foreground hover:text-foreground"
+            >
+              <span>Secondes</span>
+              <span className="font-medium text-foreground">
+                {kpis.recontacterBuckets.laterSecondes.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?tab=brochures&leadStatus=pending')}
+              className="w-full flex items-center justify-between text-[12px] text-muted-foreground hover:text-foreground"
+            >
+              <span>Premières</span>
+              <span className="font-medium text-foreground">
+                {kpis.recontacterBuckets.laterPremieres.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?tab=brochures&leadStatus=pending')}
+              className="w-full flex items-center justify-between text-[12px] text-muted-foreground hover:text-foreground"
+            >
+              <span>Niveau inconnu (à qualifier)</span>
+              <span className="font-medium text-foreground">
+                {kpis.recontacterBuckets.laterInconnus.length}
+              </span>
+            </button>
+            <p className="text-[10px] text-muted-foreground/70 pt-1 leading-tight">
+              Secondes / Premières = vivier 2027+ — hors Priorité Parcoursup (sauf ⭐ manuelle ou candidature). Niveau à l'instant T : classe déclarée, promue à chaque rentrée (badge ✨).
+            </p>
+          </div>
+
+          {kpis.tomorrowFollowUps.length > 0 && (
+            <p className="text-[11px] text-muted-foreground pt-1">
+              +{kpis.tomorrowFollowUps.length} prévus demain
+            </p>
+          )}
         </CardContent>
       </Card>
+
 
 
 

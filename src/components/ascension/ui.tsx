@@ -178,6 +178,39 @@ export function LinkCard({
   );
 }
 
+/*
+  PorteCard = carte CLIQUABLE « crème pleine » pensée pour être posée
+  DIRECTEMENT sur un fond NAVY (hero) — bloc crème opaque qui tranche sur le
+  bleu. Variante de LinkCard, mais fond plein (bg-cream) au lieu de translucide.
+*/
+export function PorteCard({
+  href,
+  title,
+  children,
+}: {
+  href: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      to={href}
+      className="group flex flex-col rounded-2xl border border-cream/10 bg-cream p-6 text-navy shadow-lg shadow-navy-deep/30 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl"
+    >
+      <h3 className="flex items-center justify-between gap-3 text-xl text-navy">
+        <span>{title}</span>
+        <span
+          aria-hidden="true"
+          className="flex-none text-orange-deep transition-transform duration-200 group-hover:translate-x-1"
+        >
+          &rarr;
+        </span>
+      </h3>
+      <div className="mt-3 text-sm leading-relaxed text-navy/70">{children}</div>
+    </Link>
+  );
+}
+
 export const LOREM =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
 

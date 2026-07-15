@@ -124,6 +124,32 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
     enabled: !!contactId,
   });
 
+  // Fetch open history for all email events of this contact
+  const emailEventIds = useMemo(() => (emailEvents || []).map((e: any) => e.id), [emailEvents]);
+  const { data: emailOpens } = useQuery({
+    queryKey: ['timeline-email-opens', contactId, emailEventIds.join(',')],
+    queryFn: async () => {
+      if (emailEventIds.length === 0) return [] as any[];
+      const { data, error } = await supabase
+        .from('email_open_history')
+        .select('id, email_event_id, event_type, occurred_at')
+        .in('email_event_id', emailEventIds)
+        .eq('event_type', 'opened')
+        .order('occurred_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: emailEventIds.length > 0,
+  });
+  const opensByEvent = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    (emailOpens || []).forEach((o: any) => {
+      if (!map[o.email_event_id]) map[o.email_event_id] = [];
+      map[o.email_event_id].push(o.occurred_at);
+    });
+    return map;
+  }, [emailOpens]);
+
   // Fetch inbox emails (received) with sender info
   const { data: inboxEmails } = useQuery({
     queryKey: ['timeline-emails-received', contactId],
@@ -294,8 +320,8 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
       if (openCount === 0) {
         parts.push('Non ouvert');
       } else {
-        const firstOpen = email.opened_at ? format(new Date(email.opened_at), "d MMM yyyy 'à' HH:mm", { locale: fr }) : null;
-        parts.push(`Ouvert ${openCount} fois${firstOpen ? ` (1ère le ${firstOpen})` : ''}`);
+        const lastOpen = email.last_opened_at ? format(new Date(email.last_opened_at), "d MMM yyyy 'à' HH:mm", { locale: fr }) : null;
+        parts.push(`Ouvert ${openCount} fois${lastOpen ? ` (dernier le ${lastOpen})` : ''}`);
       }
       if (clickCount > 0) parts.push(`Cliqué ${clickCount} fois`);
 
@@ -318,6 +344,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           opened_at: email.opened_at,
           last_opened_at: email.last_opened_at,
           clicked_at: email.clicked_at,
+          opens: opensByEvent[email.id] || [],
         },
       });
     });
@@ -518,7 +545,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 
     // Sort by date (most recent first)
     return deduped.sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [interactions, candidatures, stageEnrollments, emailEvents, inboxEmails, activityLogs, talentEntries]);
+  }, [interactions, candidatures, stageEnrollments, emailEvents, inboxEmails, activityLogs, talentEntries, opensByEvent]);
 
   // Group activities by date period
   const groupedActivities = useMemo(() => {
@@ -661,15 +688,12 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
                                 </Badge>
                               )}
                               {activity.metadata.open_count > 0 && (
-                                <Badge className="text-[10px] bg-purple-50 text-purple-700 border-purple-200" title={
-                                  [
-                                    activity.metadata.opened_at && `1ère ouverture: ${format(new Date(activity.metadata.opened_at), "d MMM HH:mm", { locale: fr })}`,
-                                    activity.metadata.last_opened_at && activity.metadata.open_count > 1 && `Dernière: ${format(new Date(activity.metadata.last_opened_at), "d MMM HH:mm", { locale: fr })}`,
-                                  ].filter(Boolean).join(' · ')
-                                }>
-                                  <Eye className="h-2.5 w-2.5 mr-1" />
-                                  {activity.metadata.open_count}x ouvert
-                                </Badge>
+                                <EmailOpensBadge
+                                  openCount={activity.metadata.open_count}
+                                  opens={activity.metadata.opens || []}
+                                  firstOpen={activity.metadata.opened_at}
+                                  lastOpen={activity.metadata.last_opened_at}
+                                />
                               )}
                               {activity.metadata.click_count > 0 && (
                                 <Badge className="text-[10px] bg-indigo-50 text-indigo-700 border-indigo-200" title={
@@ -707,3 +731,54 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 };
 
 export default ContactActivityTimeline;
+
+function EmailOpensBadge({
+  openCount,
+  opens,
+  firstOpen,
+  lastOpen,
+}: {
+  openCount: number;
+  opens: string[];
+  firstOpen?: string | null;
+  lastOpen?: string | null;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  // Merge fallback timestamps if no detailed history is available
+  const list = opens.length > 0
+    ? [...opens].sort((a, b) => new Date(b).getTime() - new Date(a).getTime())
+    : [lastOpen, firstOpen].filter(Boolean) as string[];
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
+        className="inline-flex items-center gap-1 rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-medium text-purple-700 hover:bg-purple-100 transition-colors"
+      >
+        <Eye className="h-2.5 w-2.5" />
+        {openCount}x ouvert
+        <span className="opacity-60">{expanded ? '▲' : '▼'}</span>
+      </button>
+      {expanded && (
+        <div className="basis-full mt-1 rounded-md border border-purple-100 bg-purple-50/40 px-2.5 py-2 text-[11px] text-purple-900">
+          {list.length === 0 ? (
+            <div className="italic text-purple-700/70">Aucun détail d'ouverture disponible.</div>
+          ) : (
+            <ul className="space-y-0.5">
+              {list.map((iso, i) => (
+                <li key={`${iso}-${i}`} className="flex items-center gap-1.5">
+                  <span className="inline-block h-1 w-1 rounded-full bg-purple-500" />
+                  <span>
+                    {format(new Date(iso), "EEEE d MMM yyyy 'à' HH:mm", { locale: fr })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+

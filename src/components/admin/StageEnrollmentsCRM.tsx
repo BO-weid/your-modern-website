@@ -337,6 +337,12 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
                       </TableCell>
                       <TableCell>
                         {formatPrice(enrollment.amount_paid_cents)}
+                        {enrollment.promo_code && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Code {enrollment.promo_code}
+                            {enrollment.promo_discount_cents ? ` (-${formatPrice(enrollment.promo_discount_cents)})` : ''}
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell>
                         {enrollment.invoice_url ? (

@@ -15,6 +15,7 @@
 */
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 type Pilier = {
   titre: string;
@@ -25,19 +26,13 @@ type Pilier = {
   note?: string;
   /** Lien partenaire discret (Paideia pour la philo). */
   chip?: { label: string; href: string };
+  /** Pilier accompagnement : petits boutons « features » orange. */
+  features?: string[];
+  /** Bouton d'appel vers la page dédiée (révélé au survol). */
+  cta?: { label: string; href: string };
 };
 
 const PILIERS: Pilier[] = [
-  {
-    titre: "Réussir vos dissertations en ESH, HGG et philo",
-    essence:
-      "Fiches de méthode, définitions, références et corrigés en ESH, HGG et philosophie",
-    detail:
-      "Tout ce qu'il faut pour bâtir une dissertation solide : les définitions et les références qui comptent, et des corrigés écrits par des professeurs expérimentés. En philosophie, un accès à Paideia pour cartonner sur le thème de l'année",
-    note: "Ici, pas d'anciens étudiants qui ont passé les cours de leurs profs à ChatGPT pour faire des générateurs de plans ! Nous croyons que l'expérience d'années d'enseignement est ce qui fait la qualité d'un contenu, et qu'une bonne maîtrise de peu fait mieux qu'un saupoudrage de beaucoup.",
-    chip: { label: "En partenariat avec Paideia", href: "https://institut-paideia.fr/" },
-    image: "/ascension/brand/pilier-connaissance.jpg",
-  },
   {
     titre: "Des cours de maths en direct le week-end",
     essence:
@@ -48,22 +43,40 @@ const PILIERS: Pilier[] = [
     image: "/ascension/brand/pilier-maths.jpg",
   },
   {
-    titre: "Des sujets travaillés en cours en ESH et HGG",
+    titre: "Des sujets corrigés en direct en ESH/HGG",
     essence:
-      "Tous les quinze jours, un sujet préparé, corrigé en direct et sur lequel vous posez toutes vos questions",
+      "L'autre week-end : un sujet d'ESH ou de HGG préparé seul, puis repris avec vous en visioconférence",
     detail:
       "Le rendez-vous qui fait réellement progresser : un sujet donné à l'avance, votre plan préparé, puis corrigé en direct, en ESH comme en HGG, avec les astuces et conseils réutilisables sur tout sujet similaire.",
     note: "Envie de vous entraîner davantage ? Déposez des plans sur votre espace WeiD Ascension : ils sont repris individuellement par nos professeurs en moins de 24 heures (hors week-end)",
     image: "/ascension/brand/pilier-corrections.jpg",
   },
   {
-    titre: "Une prépa en ligne, mais pas à distance",
+    titre: "Toutes vos fiches en ESH/HGG, philo et anglais",
     essence:
-      "Du premier jour au concours, WeiD Ascension vous accompagne",
+      "Fiches de méthode, définitions et références prêtes, flashcards déjà créées, et le Daily English pour l'anglais",
     detail:
-      "Le programme Ascension n'est pas une bibliothèque de contenus : du plan de travail initial aux séminaires intensifs bi-annuels, nous vous disons quoi faire, et comment le faire, pour réussir vos concours",
-    note: "Une ligne directe pour poser vos questions, des points mensuels avec un professeur de prépa alumni d'HEC, et une communauté d'étudiants avec qui partager fiches et conseils.",
-
+      "Tout est déjà là, rien à reconstruire : les définitions et références qui comptent, des corrigés écrits par des professeurs expérimentés, des flashcards prêtes à réviser, et le Daily English chaque jour pour l'anglais. En philosophie, le thème de l'année traité en profondeur par Timothée Gautier et Antoine Desjonquères, agrégés, professeurs en classe préparatoire à Franklin et à Stanislas",
+    note: "Ici, pas d'anciens étudiants qui ont passé les cours de leurs profs à ChatGPT pour faire des générateurs de plans ! Nous croyons que l'expérience d'années d'enseignement est ce qui fait la qualité d'un contenu, et qu'une bonne maîtrise de peu fait mieux qu'un saupoudrage de beaucoup.",
+    chip: { label: "En partenariat avec Paideia", href: "https://institut-paideia.fr/" },
+    image: "/ascension/brand/pilier-connaissance.jpg",
+  },
+  {
+    titre: "Un accompagnement en ligne, mais jamais à distance",
+    essence:
+      "Un point mensuel en tête-à-tête, une hotline pour vos questions et une communauté qui avance avec vous — du premier jour au concours",
+    detail:
+      "Le programme Ascension n'est pas une bibliothèque de contenus : du plan de travail initial aux séminaires intensifs, un accompagnement humain vous dit quoi faire, et comment le faire, pour réussir vos concours",
+    features: [
+      "Point mensuel",
+      "Hotline WhatsApp",
+      "Communauté d'étudiants",
+      "Trois bilans avec les parents",
+    ],
+    cta: {
+      label: "Découvrir notre accompagnement",
+      href: "/notre-offre/accompagnement",
+    },
     image: "/ascension/brand/pilier-communaute.jpg",
   },
 ];
@@ -161,6 +174,31 @@ export function PiliersInteractifs() {
                     <p className="mt-5 max-w-sm -rotate-1 font-[family-name:var(--font-caveat)] text-2xl leading-tight text-orange-light">
                       {p.note}
                     </p>
+                  )}
+
+                  {/* Pilier accompagnement : « features » en petits boutons
+                      orange + bouton d'appel vers la page dédiée. */}
+                  {p.features && (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {p.features.map((f) => (
+                        <span
+                          key={f}
+                          className="rounded-full border border-orange-light/40 bg-orange/10 px-3 py-1 text-xs font-semibold text-orange-light"
+                        >
+                          {f}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {p.cta && (
+                    <Link
+                      to={p.cta.href}
+                      onClick={(e) => e.stopPropagation()}
+                      className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-orange px-4 py-2 text-xs font-semibold text-navy transition-colors hover:bg-orange-light"
+                    >
+                      {p.cta.label}
+                      <span aria-hidden="true">→</span>
+                    </Link>
                   )}
                 </div>
               </div>

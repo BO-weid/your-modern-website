@@ -7,6 +7,8 @@
 //
 // Les autres niveaux (Post-Bac, inconnus, vides…) restent inchangés.
 
+import type { NiveauBucket } from '@/lib/niveau';
+
 export type NiveauActuel = {
   /** Niveau initial tel qu'enregistré (chaîne brute conservée). */
   initial: string | null;
@@ -25,8 +27,57 @@ function schoolYear(d: Date): number {
   return d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
 }
 
+/**
+ * Libellé de l'année scolaire d'une date, ex. "2025/2026".
+ * Bascule au 1er septembre : juillet 2026 → "2025/2026", septembre 2026 → "2026/2027".
+ * Sert aux formulaires brochure pour ancrer le niveau déclaré à l'année en cours
+ * (un « Terminale » saisi en juillet ≠ un « Terminale » saisi à la rentrée suivante).
+ */
+export function schoolYearLabel(now: Date = new Date()): string {
+  const y = schoolYear(now);
+  return `${y}/${y + 1}`;
+}
+
 function schoolYearsElapsed(entree: Date, now: Date): number {
   return Math.max(0, schoolYear(now) - schoolYear(entree));
+}
+
+// Chaîne de promotion sur les buckets normalisés (normalizeNiveau).
+const BUCKET_CHAIN: NiveauBucket[] = ['seconde_avant', 'premiere', 'terminale', 'post_bac'];
+
+export interface NiveauInstantT {
+  /** Bucket recalculé à l'instant T. */
+  bucket: NiveauBucket;
+  /** True si le niveau affiché diffère du niveau déclaré (≥ 1 rentrée passée). */
+  promu: boolean;
+  /** Nombre de rentrées écoulées depuis la déclaration. */
+  annees: number;
+}
+
+/**
+ * Niveau à l'INSTANT T à partir du niveau déclaré (bucket normalisé) et de
+ * l'année scolaire de déclaration (`contacts.classe_annee`, ex. 2025 = 2025/2026,
+ * estampillée par trigger en base à chaque écriture de classe).
+ *
+ * Chaque rentrée écoulée depuis la déclaration avance d'un cran :
+ * Seconde → Première → Terminale → Post-Bac (capé).
+ * Sans ancre (`classeAnnee` null : ligne historique non backfillée, migration
+ * pas encore appliquée…) → niveau déclaré inchangé, pas de promotion.
+ */
+export function promoteNiveauBucket(
+  bucket: NiveauBucket,
+  classeAnnee: number | null | undefined,
+  now: Date = new Date(),
+): NiveauInstantT {
+  if (bucket === 'inconnu' || classeAnnee == null) {
+    return { bucket, promu: false, annees: 0 };
+  }
+  const annees = Math.max(0, schoolYear(now) - classeAnnee);
+  if (annees === 0) return { bucket, promu: false, annees: 0 };
+  const idx = BUCKET_CHAIN.indexOf(bucket);
+  if (idx < 0) return { bucket, promu: false, annees };
+  const next = BUCKET_CHAIN[Math.min(BUCKET_CHAIN.length - 1, idx + annees)];
+  return { bucket: next, promu: next !== bucket, annees };
 }
 
 /** Normalise un libellé de niveau brut vers un label canonique de la chaîne de promotion. */

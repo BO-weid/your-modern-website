@@ -496,6 +496,31 @@ const handler = async (req: Request): Promise<Response> => {
           console.error("Error creating interaction:", interactionError);
         }
       }
+
+      // Ascension : crée le dossier du pipe (colonne Brochure) dès la demande de
+      // brochure ou de rappel — pour qu'il entre dans le tunnel et sorte des listes
+      // prépa sans intervention manuelle. Isolé (try/catch) : ne doit jamais casser
+      // l'envoi de la brochure. ignoreDuplicates : on ne réinitialise pas un lead
+      // déjà plus loin dans le pipe (RDV, plan…).
+      if (contactId && data.program === "ascension-prepa-2a") {
+        try {
+          const isRappel = (data.comments || "").toUpperCase().includes("DEMANDE DE RAPPEL");
+          const { error: dossierError } = await supabase
+            .from("ascension_dossiers")
+            .upsert(
+              {
+                contact_id: contactId,
+                stage: "brochure",
+                source_entry: isRappel ? "rappel" : "brochure",
+                profil: data.profil || null,
+              },
+              { onConflict: "contact_id", ignoreDuplicates: true },
+            );
+          if (dossierError) console.error("Error creating ascension dossier:", dossierError);
+        } catch (e) {
+          console.error("Ascension dossier upsert failed:", e);
+        }
+      }
     } else {
       console.log("School Talents lead — skipping Prepa CRM (contacts/interactions) insertion");
     }
@@ -786,23 +811,22 @@ const handler = async (req: Request): Promise<Response> => {
       emailContent = emailContent.replace(/\{\{downloadUrl\}\}/g, downloadUrl || '');
     } else {
       if (isAscension) {
-        emailSubject = "Votre brochure Ascension";
+        emailSubject = "Votre programme Ascension";
         emailContent = `
-          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 14px;">
-            Merci de l&rsquo;intérêt que vous portez à Ascension. Vous trouverez dans la brochure ci-jointe&nbsp;:
-          </p>
-          <ul style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:15.5px; line-height:1.6; color:#3a3a3a; margin:0 0 22px; padding-left:22px;">
-            <li style="margin-bottom:7px;"><strong style="color:#0e2336;">Notre conviction</strong> &mdash; la connaissance avant l&rsquo;éloquence</li>
-            <li style="margin-bottom:7px;"><strong style="color:#0e2336;">La méthode</strong> &mdash; accompagnement, pratique, efficacité</li>
-            <li style="margin-bottom:7px;"><strong style="color:#0e2336;">Votre rythme de travail</strong> &mdash; du rendez-vous quotidien aux deux séminaires en présentiel</li>
-            <li style="margin-bottom:7px;"><strong style="color:#0e2336;">L&rsquo;équipe</strong> qui vous accompagne, matière par matière</li>
-            <li><strong style="color:#0e2336;">Comment nous rejoindre</strong>, étape par étape</li>
-          </ul>
           <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
-            Que vous soyez carré ou cube, Ascension prolonge en ligne la pédagogie de WeiD pour votre deuxième année&nbsp;: les ressources, l&rsquo;entraînement et l&rsquo;accompagnement pour gagner des places au concours.
+            Merci de votre intérêt pour Ascension. Vous trouverez ci-joint le programme détaillé.
+          </p>
+          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
+            Ascension est le nouveau programme de WeiD&nbsp;: un accompagnement complémentaire, en plus de votre classe préparatoire, pour consolider les éléments de méthode et vous entraîner très régulièrement sur les matières clés &mdash; afin de gagner les points qui vous séparent de l&rsquo;école que vous visez.
+          </p>
+          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
+            Concrètement&nbsp;: des cours en direct le week-end sur des sujets de concours&nbsp;; des stages en présentiel pour travailler les sujets et un concours blanc&nbsp;; et, pour ne jamais vous laisser seul, des ressources en ligne, un plan de travail et un rendez-vous d&rsquo;étape chaque mois.
+          </p>
+          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
+            Un premier pas, tout de suite&nbsp;: répondez simplement à cet email en joignant votre <strong style="color:#0e2336;">plan de travail d&rsquo;une semaine</strong> &mdash; les matières, les créneaux, le temps passé (une photo, même manuscrite, suffit). Nous le regardons et nous vous dirons, précisément, ce que nous améliorerions pour aller chercher les points qui vous manquent.
           </p>
           <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 24px;">
-            Le plus simple, c&rsquo;est d&rsquo;en parler. Réservons un échange&nbsp;: nous faisons le point sur votre objectif d&rsquo;école, votre niveau actuel, et la façon dont Ascension peut vous y mener.
+            Vous préférez en parler de vive voix&nbsp;? Nous vous offrons <strong style="color:#0e2336;">un rendez-vous gratuit de 45&nbsp;minutes</strong>&nbsp;: faire le point sur votre année de prépa qui s&rsquo;achève, et voir ensemble comment aborder au mieux les concours.
           </p>
           <!-- Entretien card : RDV avec Bénédicte (lemcal) -->
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 30px; background:#0e2336; border-radius:14px;">
@@ -819,7 +843,7 @@ const handler = async (req: Request): Promise<Response> => {
                       <div style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:12px; color:#b9c2cd; margin-top:2px;">benedicte.ourbak@weid.one</div>
                     </td>
                     <td align="right" valign="middle">
-                      <a href="https://app.lemcal.com/@benedicteourbak-weid/entretien-weid-ascen" style="display:inline-block; background:#e77e23; color:#0e2336 !important; padding:11px 20px; text-decoration:none; border-radius:999px; font-weight:600; font-size:13px; font-family:'Inter',Helvetica,Arial,sans-serif; white-space:nowrap;">Prendre RDV &rarr;</a>
+                      <a href="https://app.lemcal.com/@benedicteourbak-weid/entretien-weid-ascen" style="display:inline-block; background:#e77e23; color:#0e2336 !important; padding:11px 20px; text-decoration:none; border-radius:999px; font-weight:600; font-size:13px; font-family:'Inter',Helvetica,Arial,sans-serif; white-space:nowrap;">Prendre rendez-vous &rarr;</a>
                     </td>
                   </tr>
                 </table>

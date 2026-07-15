@@ -15,6 +15,7 @@
 
 import { useState } from "react";
 import { requestBrochure, type Profil } from "@/lib/ascension/brochure";
+import { trackAscensionLead } from "@/lib/ascension/tracking";
 
 // PDF brochure transitoire servi statiquement (public/apercu/…).
 const BROCHURE_PDF = "/ascension/apercu/brochure-ascension.pdf";
@@ -57,7 +58,7 @@ export function BrochureForm() {
       return;
     }
     if (!consent) {
-      setError("Merci d'accepter de recevoir la brochure par email.");
+      setError("Merci d'accepter de recevoir le programme par email.");
       setStatus("error");
       return;
     }
@@ -79,6 +80,9 @@ export function BrochureForm() {
       // visiteur garde sa brochure.
       console.error("[brochure] CRM (best effort) :", err);
     }
+    // Conversion Meta : le formulaire est complété, quel que soit le sort de
+    // l'appel CRM (même logique best effort que ci-dessus).
+    trackAscensionLead("brochure");
     setStatus("success");
   }
 
@@ -88,18 +92,30 @@ export function BrochureForm() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-orange/10 text-2xl text-orange-deep">
           &#10003;
         </div>
-        <h3 className="mt-4 text-xl">Votre brochure est prête</h3>
+        <h3 className="mt-4 text-xl">Votre programme est prêt</h3>
         <p className="mt-2 text-sm leading-relaxed text-navy/70">
-          Téléchargez-la ci-dessous. On revient vers vous très vite pour faire
-          connaissance.
+          Téléchargez-le ci-dessous.
         </p>
         <a
           href={BROCHURE_PDF}
           download
           className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-orange px-6 py-3 text-sm font-semibold text-navy transition-colors hover:bg-orange-light"
         >
-          Télécharger la brochure (PDF)
+          Télécharger le programme (PDF)
         </a>
+        <div className="mt-6 rounded-xl border border-orange/25 bg-orange/[0.06] p-4 text-left">
+          <p className="text-base font-semibold text-navy">
+            Envoyez votre plan par mail
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-navy/75">
+            Vous allez recevoir un email de notre équipe. Répondez-y en joignant
+            votre{" "}
+            <strong className="font-semibold text-navy">
+              plan de travail d&apos;une semaine
+            </strong>{" "}
+            — nous vous dirons, concrètement, ce que nous améliorerions.
+          </p>
+        </div>
         <p className="mt-4">
           <button
             type="button"
@@ -230,8 +246,8 @@ export function BrochureForm() {
           className="mt-0.5 h-4 w-4 flex-none accent-orange"
         />
         <span>
-          J&apos;accepte que WeiD utilise ces informations pour m&apos;envoyer la
-          brochure et me recontacter au sujet d&apos;Ascension. Désinscription
+          J&apos;accepte que WeiD utilise ces informations pour m&apos;envoyer le
+          programme et me recontacter au sujet d&apos;Ascension. Désinscription
           possible à tout moment. Vos données sont traitées conformément à notre{" "}
           <a
             href="/politique-de-confidentialite"
@@ -256,7 +272,7 @@ export function BrochureForm() {
         disabled={disabled}
         className="w-full rounded-full bg-orange px-6 py-3 text-sm font-semibold text-navy transition-colors hover:bg-orange-light disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {disabled ? "Envoi en cours…" : "Recevoir la brochure"}
+        {disabled ? "Envoi en cours…" : "Recevoir le programme"}
       </button>
     </form>
   );

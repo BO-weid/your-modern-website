@@ -14,6 +14,7 @@ interface CheckoutRequest {
   stageId: string;
   pricingType?: PricingType; // optionnel : 'member' (WeiD) | 'external'. Absent = tarif unique
   paymentPlan?: PaymentPlan; // 'full' (défaut) | 'deposit' (30% maintenant + 70% à J-30)
+  promoCode?: string; // optionnel : code promo partenaire (ex. HODEA10)
   contactInfo: {
     firstName: string;
     lastName: string;
@@ -48,7 +49,7 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { stageId, pricingType, paymentPlan, contactInfo, successUrl, cancelUrl }: CheckoutRequest = await req.json();
+    const { stageId, pricingType, paymentPlan, promoCode, contactInfo, successUrl, cancelUrl }: CheckoutRequest = await req.json();
 
     const effectivePaymentPlan: PaymentPlan = paymentPlan === "deposit" ? "deposit" : "full";
 
@@ -83,13 +84,35 @@ serve(async (req) => {
       ? (pricingType === "member" ? "member" : "external")
       : null; // pas de double tarif → pricing_type null en DB
 
-    const totalAmountCents: number = effectivePricingType === "member"
+    const listPriceCents: number = effectivePricingType === "member"
       ? stage.price_cents_member
       : stage.price_cents;
 
-    if (!totalAmountCents) {
+    if (!listPriceCents) {
       throw new Error("Stage price is not configured");
     }
+
+    // ── Code promo partenaire ───────────────────────────────────────────────
+    // Validé côté serveur via la RPC (active + fenêtre de validité) : le prix
+    // envoyé à Stripe est toujours recalculé ici, jamais fourni par le client.
+    let promo: { code: string; discount_percent: number; partner_name: string | null } | null = null;
+    if (promoCode && promoCode.trim()) {
+      const { data: promoRows, error: promoError } = await supabase
+        .rpc("validate_promo_code", { p_code: promoCode.trim() });
+      if (promoError) {
+        console.error("Promo code validation error:", promoError);
+        throw new Error("Erreur lors de la validation du code promo");
+      }
+      promo = promoRows?.[0] ?? null;
+      if (!promo) {
+        throw new Error("Code promo invalide ou expiré");
+      }
+    }
+
+    const promoDiscountCents = promo
+      ? Math.round(listPriceCents * (promo.discount_percent / 100))
+      : 0;
+    const totalAmountCents = listPriceCents - promoDiscountCents;
 
     // ── Plan de paiement ────────────────────────────────────────────────────
     // Le plan "deposit" n'est proposé que si le stage a une start_date connue
@@ -178,10 +201,22 @@ serve(async (req) => {
 
     // ── Line items ──────────────────────────────────────────────────────────
     // Plan full  → price_id Stripe réutilisable (stocké sur la table stages)
+    //              sauf code promo : price_data inline au montant remisé
     // Plan deposit → price_data inline (montant adhoc = 30 % du total)
     let lineItems: Stripe.Checkout.SessionCreateParams.LineItem[];
 
-    if (effectivePaymentPlan === "full") {
+    if (effectivePaymentPlan === "full" && promo) {
+      lineItems = [
+        {
+          quantity: 1,
+          price_data: {
+            currency: "eur",
+            unit_amount: totalAmountCents,
+            product: productId,
+          },
+        },
+      ];
+    } else if (effectivePaymentPlan === "full") {
       const priceField = effectivePricingType === "member" ? "stripe_price_id_member" : "stripe_price_id";
       let priceId: string | null = (stage as any)[priceField] ?? null;
 
@@ -235,6 +270,8 @@ serve(async (req) => {
         balance_due_date: balanceDueDate,
         balance_status: initialBalanceStatus,
         stripe_customer_id: customerId,
+        promo_code: promo?.code ?? null,
+        promo_discount_cents: promo ? promoDiscountCents : null,
       })
       .select()
       .single();
@@ -251,13 +288,15 @@ serve(async (req) => {
         ? "Tarif étudiant externe"
         : null;
 
-    const invoiceDescription = effectivePaymentPlan === "deposit"
+    const promoLabel = promo ? ` — Code promo ${promo.code} (-${promo.discount_percent}%)` : "";
+
+    const invoiceDescription = (effectivePaymentPlan === "deposit"
       ? (tierLabel
           ? `Acompte 30% — ${stage.title} (${tierLabel})`
           : `Acompte 30% — ${stage.title}`)
       : (tierLabel
           ? `Inscription - ${stage.title} (${tierLabel})`
-          : `Inscription - ${stage.title}`);
+          : `Inscription - ${stage.title}`)) + promoLabel;
 
     // ── Metadata partagé (session + PI + invoice) ───────────────────────────
     const sharedMetadata: Record<string, string> = {
@@ -268,6 +307,11 @@ serve(async (req) => {
       payment_plan: effectivePaymentPlan,
       total_amount_cents: String(totalAmountCents),
     };
+    if (promo) {
+      sharedMetadata.promo_code = promo.code;
+      sharedMetadata.promo_discount_cents = String(promoDiscountCents);
+      sharedMetadata.list_price_cents = String(listPriceCents);
+    }
     if (effectivePaymentPlan === "deposit") {
       sharedMetadata.deposit_amount_cents = String(depositAmountCents);
       sharedMetadata.balance_amount_cents = String(balanceAmountCents);
@@ -319,6 +363,8 @@ serve(async (req) => {
         enrollmentId: enrollment.id,
         paymentPlan: effectivePaymentPlan,
         totalAmountCents,
+        promoCode: promo?.code ?? null,
+        promoDiscountCents: promo ? promoDiscountCents : null,
         depositAmountCents: effectivePaymentPlan === "deposit" ? depositAmountCents : null,
         balanceAmountCents: effectivePaymentPlan === "deposit" ? balanceAmountCents : null,
         balanceDueDate,

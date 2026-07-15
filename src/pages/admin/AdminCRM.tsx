@@ -1,5 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
+import AscensionPipe from '@/components/admin/AscensionPipe';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,6 +47,8 @@ import {
   type DerivedContactStatus,
 } from '@/lib/contactDerivedStatus';
 import { computeContactPriority } from '@/lib/contactPriority';
+import { normalizeNiveau } from '@/lib/niveau';
+import { promoteNiveauBucket } from '@/lib/niveauActuel';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 import { computeHeatScore, type HeatResult, type HeatSignalInput } from '@/lib/heatScore';
 import { classifyContact, classifyPrepaTrack, classifyCandidatureYear, UNIVERSE_LABELS, PREPA_TRACK_LABELS, CANDIDATURE_YEAR_LABELS, type Universe, type PrepaTrack, type CandidatureYear } from '@/lib/contactUniverse';
@@ -107,6 +111,17 @@ const upcomingJPODates = [
 
 // Inner component rendered INSIDE AdminLayout (and thus inside ContactProfileProvider)
 const AdminCRMInner = () => {
+  // Onglet actif piloté par l'URL (?tab=priorite|brochures|…) — permet aux
+  // cartes du dashboard de pointer directement le bon onglet.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || 'tous';
+  const handleTabChange = useCallback((v: string) => {
+    setSearchParams(prev => {
+      const p = new URLSearchParams(prev);
+      p.set('tab', v);
+      return p;
+    }, { replace: true });
+  }, [setSearchParams]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterUniverse, setFilterUniverse] = useState<string>('all');
@@ -126,6 +141,17 @@ const AdminCRMInner = () => {
   const [addContactOpen, setAddContactOpen] = useState(false);
 
   const queryClient = useQueryClient();
+
+  // Contacts basculés dans le pipe Ascension → masqués des listes de travail prépa
+  // (Priorité Parcoursup, Brochures). Ils vivent dans l'onglet CRM prépa → Ascension.
+  const { data: ascensionContactIdSet } = useQuery({
+    queryKey: ['ascension-dossier-contact-ids'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('ascension_dossiers' as never).select('contact_id');
+      if (error) throw error;
+      return new Set(((data ?? []) as Array<{ contact_id: string }>).map((d) => d.contact_id));
+    },
+  });
 
   // Fetch all contacts with related data — paginated to bypass the 1000-row Supabase cap
   const { data: contacts, isLoading: contactsLoading, error: contactsError } = useQuery({
@@ -436,6 +462,7 @@ const AdminCRMInner = () => {
       // Badge Univers (toujours en premier, pour audit visuel rapide)
       const universeBadgeCls: Record<Universe, string> = {
         prepa: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40',
+        ascension: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
         talents: 'bg-orange-500/15 text-orange-300 border-orange-500/40',
         stage: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
         autre: 'bg-slate-500/15 text-slate-300 border-slate-500/40',
@@ -447,6 +474,10 @@ const AdminCRMInner = () => {
       });
 
       // Badges d'origine (signaux)
+      const natureLead = (c.nature_lead || '').toLowerCase();
+      if (src === 'chatbot' || src.startsWith('chatbot') || natureLead.startsWith('chatbot')) {
+        badges.push({ key: 'chatbot', label: '🤖 Chatbot', cls: 'bg-purple-500/10 text-purple-400 border-purple-500/30' });
+      }
       if (src.includes('brochure') || brochures.length > 0) {
         badges.push({ key: 'brochure', label: '📘 Brochure', cls: 'bg-blue-500/10 text-blue-400 border-blue-500/30' });
       }
@@ -582,7 +613,9 @@ const AdminCRMInner = () => {
       if (!c.contact_id) return;
       const isComplete = c.submitted_at !== null && c.status !== 'en_cours';
       if (isComplete) complete.add(c.contact_id);
-      else partial.add(c.contact_id);
+      // Une candidature ABANDONNÉE n'est plus « non terminée » : elle ne doit
+      // plus déclencher le badge 📝 ni la raison de priorité partial_candidature.
+      else if (c.status !== 'abandonne') partial.add(c.contact_id);
     });
     complete.forEach((id) => partial.delete(id));
     return partial;
@@ -707,6 +740,11 @@ const AdminCRMInner = () => {
         brochureManualToFollow: !!fu?.manual_to_follow,
         brochureCallStatus: fu?.call_status || null,
         priorityDismissedAt: c.priority_dismissed_at ? new Date(c.priority_dismissed_at) : null,
+        // Garde-fou funnel : Seconde/Première À L'INSTANT T = vivier 2027+, pas
+        // du Parcoursup — n'entre que sur étoile manuelle ou candidature.
+        // Niveau promu via l'ancre classe_annee (une Première 2025/2026 devient
+        // Terminale à la rentrée 2026 et entre alors dans les cibles).
+        niveauBucket: promoteNiveauBucket(normalizeNiveau(c.classe), c.classe_annee ?? null).bucket,
       });
       m.set(c.id, result);
     });
@@ -742,7 +780,7 @@ const AdminCRMInner = () => {
     const partialCandDate = new Map<string, Date>();
     (candidatures || []).forEach((c: any) => {
       if (!c.contact_id) return;
-      if (c.submitted_at === null || c.status === 'en_cours') {
+      if ((c.submitted_at === null || c.status === 'en_cours') && c.status !== 'abandonne') {
         const d = c.created_at ? new Date(c.created_at) : null;
         if (d) {
           const prev = partialCandDate.get(c.contact_id);
@@ -844,7 +882,9 @@ const AdminCRMInner = () => {
   // Liste des contacts pour l'onglet « Priorité Parcoursup » (toutes années),
   // triée du plus CHAUD au plus froid (score de chaleur = récence × intensité).
   const priorityContacts = useMemo(() => {
+    const ascSet = ascensionContactIdSet ?? new Set<string>();
     const filtered = (contacts || []).filter((c: any) => {
+      if (ascSet.has(c.id)) return false;
       const p = priorityMap.get(c.id);
       if (!p?.isPriority) return false;
       if (priorityReasonFilter !== 'all' && !p.reasonCodes.includes(priorityReasonFilter)) return false;
@@ -856,7 +896,7 @@ const AdminCRMInner = () => {
       const sb = heatScoreByContact.get(b.id)?.score ?? 0;
       return sb - sa;
     });
-  }, [contacts, priorityMap, priorityReasonFilter, searchTerm, heatScoreByContact]);
+  }, [contacts, priorityMap, priorityReasonFilter, searchTerm, heatScoreByContact, ascensionContactIdSet]);
 
   // Statut d'appel « effectif » d'un contact dans la liste Priorité — MÊME logique
   // que le résumé de PriorityLeadsTable (Perdu prime, puis Gagné, puis statut d'appel)
@@ -868,23 +908,43 @@ const AdminCRMInner = () => {
     return cs; // pending | no_answer | follow_up | qualified | called
   }, [followUpsByContact, completeCandidatureContactIds, householdWinsByContact]);
 
+  // Rang de tri par statut d'appel : le travail ACTIF remonte en haut
+  // (à appeler / sans réponse / à relancer / qualifié), puis Gagné, puis Perdu
+  // tout en bas. À l'intérieur d'un même rang, on trie par chaleur décroissante.
+  const priorityStatusRank = useCallback((contactId: string): number => {
+    const b = priorityCallBucket(contactId);
+    if (b === 'lost') return 3; // Perdu — tout en bas
+    if (b === 'won') return 2;  // Gagné — juste au-dessus
+    return 0;                   // pending / no_answer / follow_up / qualified / called
+  }, [priorityCallBucket]);
+
   // Liste effectivement AFFICHÉE : on applique en plus le filtre statut d'appel et
-  // le filtre filière. Les compteurs du résumé restent calculés sur `priorityContacts`
-  // (liste complète) pour qu'on garde la vue d'ensemble même en filtrant.
+  // le filtre filière, puis on TRIE par statut (actif en haut, perdu/gagné en bas)
+  // et par chaleur au sein de chaque groupe. Les compteurs du résumé restent
+  // calculés sur `priorityContacts` (liste complète) pour garder la vue d'ensemble.
   const priorityContactsFiltered = useMemo(() => {
-    return priorityContacts.filter((c: any) => {
-      if (priorityCallFilter !== 'all' && priorityCallBucket(c.id) !== priorityCallFilter) return false;
-      if (priorityTrackFilter !== 'all') {
-        const track = contactSignals.get(c.id)?.prepaTrack ?? null;
-        if (track !== priorityTrackFilter) return false;
-      }
-      if (priorityYearFilter !== 'all') {
-        const year = contactSignals.get(c.id)?.candidatureYear ?? null;
-        if (year !== priorityYearFilter) return false;
-      }
-      return true;
-    });
-  }, [priorityContacts, priorityCallFilter, priorityTrackFilter, priorityYearFilter, priorityCallBucket, contactSignals]);
+    return priorityContacts
+      .filter((c: any) => {
+        if (priorityCallFilter !== 'all' && priorityCallBucket(c.id) !== priorityCallFilter) return false;
+        if (priorityTrackFilter !== 'all') {
+          const track = contactSignals.get(c.id)?.prepaTrack ?? null;
+          if (track !== priorityTrackFilter) return false;
+        }
+        if (priorityYearFilter !== 'all') {
+          const year = contactSignals.get(c.id)?.candidatureYear ?? null;
+          if (year !== priorityYearFilter) return false;
+        }
+        return true;
+      })
+      .sort((a: any, b: any) => {
+        const ra = priorityStatusRank(a.id);
+        const rb = priorityStatusRank(b.id);
+        if (ra !== rb) return ra - rb;
+        const ha = heatScoreByContact.get(a.id)?.score ?? 0;
+        const hb = heatScoreByContact.get(b.id)?.score ?? 0;
+        return hb - ha;
+      });
+  }, [priorityContacts, priorityCallFilter, priorityTrackFilter, priorityYearFilter, priorityCallBucket, priorityStatusRank, contactSignals, heatScoreByContact]);
 
 
   // Update contact status mutation with activity logging
@@ -1025,6 +1085,7 @@ const AdminCRMInner = () => {
           <NiveauBadge
             contactId={contact.id}
             classe={contact.classe}
+            classeAnnee={contact.classe_annee}
             inferenceTexts={[contact.notes]}
           />
         </div>
@@ -1106,7 +1167,7 @@ const AdminCRMInner = () => {
       {/* KPI Dashboard */}
       <CRMDashboard onContactClick={handleOpenProfile} />
 
-      <Tabs defaultValue="tous" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <TabsList className="bg-[hsl(220,20%,14%)] p-1 flex-wrap">
             <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
@@ -1116,6 +1177,10 @@ const AdminCRMInner = () => {
             <TabsTrigger value="priorite" className="data-[state=active]:bg-amber-500 data-[state=active]:text-white">
               <Star className="h-4 w-4 mr-2" />
               Priorité Parcoursup ({priorityContacts.length})
+            </TabsTrigger>
+            <TabsTrigger value="ascension" className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white">
+              <GraduationCap className="h-4 w-4 mr-2" />
+              Ascension
             </TabsTrigger>
             <TabsTrigger value="brochures" className="data-[state=active]:bg-primary">
               <BookOpen className="h-4 w-4 mr-2" />
@@ -1179,6 +1244,11 @@ const AdminCRMInner = () => {
           </div>
         </div>
 
+        {/* Pipe Ascension */}
+        <TabsContent value="ascension">
+          <AscensionPipe />
+        </TabsContent>
+
         {/* Priorité Parcoursup */}
         <TabsContent value="priorite">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4 flex-wrap">
@@ -1201,8 +1271,6 @@ const AdminCRMInner = () => {
                 <SelectItem value="past_jpo">JPO passée sans suite</SelectItem>
                 <SelectItem value="partial_candidature">Candidature non terminée</SelectItem>
                 <SelectItem value="won_candidature">Candidature gagnée</SelectItem>
-                <SelectItem value="hot_no_jpo">Brochure chaud sans JPO</SelectItem>
-                <SelectItem value="brochure_follow">Brochure « à suivre »</SelectItem>
               </SelectContent>
             </Select>
             <Select value={priorityCallFilter} onValueChange={setPriorityCallFilter}>

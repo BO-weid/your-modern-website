@@ -504,7 +504,10 @@ const StageSummerSchool = () => {
       </section>
 
       {/* TARIFS */}
-      <section id="inscription" className="py-20 bg-[#1a2744]">
+      {/* Pas d'id="inscription" ici : une URL externe (ex. pub Meta) se terminant
+          par #inscription ferait scroller le visiteur directement sur les tarifs
+          au chargement. On garde l'atterrissage en haut de page. */}
+      <section className="py-20 bg-[#1a2744]">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Réservez la place de votre enfant</h2>
           <div className="inline-block bg-[#c87533] text-white rounded-full px-6 py-2 text-sm font-semibold mb-12">

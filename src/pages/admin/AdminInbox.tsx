@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { useInboxEmails, useUpdateInboxEmail, useDeleteInboxEmail, InboxEmail } from '@/hooks/useInboxEmails';
 import { useGmailConnection } from '@/hooks/useGmailConnection';
@@ -866,7 +867,7 @@ const AdminInbox = () => {
                   <div className="prose prose-invert prose-sm max-w-none">
                     {selectedEmail.body_html ? (
                       <div
-                        dangerouslySetInnerHTML={{ __html: selectedEmail.body_html }}
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(selectedEmail.body_html, { FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'], FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover'] }) }}
                         className="bg-white text-black p-4 rounded-lg"
                       />
                     ) : (

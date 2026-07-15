@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, RotateCcw, ChevronDown, ArrowRight, Check } from 'lucide-react';
+import { MessageCircle, X, Send, ChevronDown, ArrowRight, Check } from 'lucide-react';
 import { marked } from 'marked';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -94,6 +95,18 @@ const ERROR_MESSAGE =
 
 function uid(): string {
   return Math.random().toString(36).slice(2);
+}
+
+// Identifiant de session stable (par onglet) — regroupe les échanges d'un visiteur côté admin.
+const SID_KEY = 'weid-chat-sid';
+function getSessionId(): string {
+  try {
+    let sid = sessionStorage.getItem(SID_KEY);
+    if (!sid) { sid = uid() + uid(); sessionStorage.setItem(SID_KEY, sid); }
+    return sid;
+  } catch {
+    return 'anon';
+  }
 }
 
 function parseMarkdown(text: string): string {
@@ -277,10 +290,8 @@ function LeadCard({
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/lead`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const { error } = await supabase.functions.invoke('weid-lead', {
+        body: {
           first_name:    firstName.trim(),
           last_name:     lastName.trim(),
           email:         email.trim(),
@@ -288,10 +299,10 @@ function LeadCard({
           lead_type:     'email',
           brochure_type: brochureType,
           context_note:  contextNote,
-        }),
+          session_id:    getSessionId(),
+        },
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+      if (error) throw new Error(error.message || 'Erreur serveur');
       onSuccess(firstName.trim());
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Une erreur est survenue.');
@@ -472,22 +483,16 @@ export function ChatWidget() {
     setIsLoading(true);
 
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const { data, error } = await supabase.functions.invoke<{ answer: string }>('weid-chat', {
+        body: {
           question: text,
           history: buildHistory(),
-        }),
-        signal: AbortSignal.timeout(30_000),
+          session_id: getSessionId(),
+        },
       });
 
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: ERROR_MESSAGE }));
-        throw new Error(err.error || `HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
+      if (error) throw new Error(error.message || ERROR_MESSAGE);
+      if (!data?.answer) throw new Error(ERROR_MESSAGE);
 
       const { text: cleanText, actions, leadType } = parseResponse(data.answer);
 
@@ -596,9 +601,6 @@ export function ChatWidget() {
                   <span className="text-xs text-foreground/50">En ligne</span>
                 </div>
               </div>
-              <span className="text-xs text-foreground/40 tabular-nums">
-                {userCount}/{MAX_USER_MESSAGES}
-              </span>
               <button
                 onClick={() => setIsOpen(false)}
                 className="hidden sm:flex w-7 h-7 items-center justify-center rounded-lg hover:bg-foreground/10 text-foreground/50 hover:text-foreground transition-colors"
@@ -728,17 +730,6 @@ export function ChatWidget() {
                 </div>
               )}
 
-              {!isLimited && messages.length > 1 && (
-                <div className="px-4 pb-2.5 flex justify-center">
-                  <button
-                    onClick={resetSession}
-                    className="flex items-center gap-1 text-[11px] text-foreground/30 hover:text-foreground/60 transition-colors"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    Réinitialiser la conversation
-                  </button>
-                </div>
-              )}
             </div>
           </motion.div>
         )}
