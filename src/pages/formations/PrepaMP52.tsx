@@ -248,13 +248,13 @@ const PrepaMP52 = () => {
         </div>
       </section>
 
-      {/* Section Professeurs */}
-      <ProfessorCards 
-        filiere="prepa-mpsi"
-        title="professeurs MP"
-        subtitle="Des professeurs d'excellence qui connaissent parfaitement les attentes des jurys des concours les plus prestigieux."
-        maxCards={3}
-        priorityNames={['Philippe Gallic', 'Paulette Laigroz', 'Daniel Saadoun']}
+      {/* Section Professeurs — équipe pédagogique complète de la classe MP */}
+      <ProfessorCards
+        filiere="mp"
+        title="professeurs en MP"
+        subtitle="L'équipe pédagogique complète de la classe MP : des professeurs d'excellence qui connaissent parfaitement les attentes des jurys des concours les plus prestigieux."
+        maxCards={12}
+        priorityNames={[]}
       />
 
       {/* Profil des candidats */}
