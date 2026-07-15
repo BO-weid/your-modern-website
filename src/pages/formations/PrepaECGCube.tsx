@@ -305,6 +305,12 @@ const PrepaECGCube = () => {
                     </span>
                   </li>
                 </ul>
+                <p>
+                  Vous hésitez encore&nbsp;? Lisez notre{' '}
+                  <Link to="/blog/prepa-cube-ecg-khube" className="text-primary font-semibold hover:underline">
+                    guide complet de la prépa cube en ECG
+                  </Link>.
+                </p>
               </div>
             </motion.div>
 

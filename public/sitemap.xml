@@ -725,6 +725,16 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://weid.education/blog/prepa-5-2-mp-guide-complet</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/blog/prepa-cube-ecg-khube</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://weid.education/blog/emploi-du-temps-type-prepa-mpsi</loc>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>

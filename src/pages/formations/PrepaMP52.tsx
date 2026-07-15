@@ -169,8 +169,11 @@ const PrepaMP52 = () => {
                 <p className="text-lg text-muted-foreground leading-relaxed mb-4">
                   C'est une <strong className="text-foreground">stratégie gagnante</strong> : avec un an de plus de maturité et de préparation, les 5/2 obtiennent souvent des résultats <strong className="text-foreground">nettement supérieurs</strong> à leur première tentative. L'année supplémentaire permet de consolider les acquis, combler les lacunes et affiner sa méthode de travail.
                 </p>
-                <p className="text-lg text-muted-foreground leading-relaxed">
+                <p className="text-lg text-muted-foreground leading-relaxed mb-4">
                   Cette année décisive permet de viser les écoles les plus prestigieuses : <strong className="text-foreground">Polytechnique (X), les ENS, Mines Paris, Centrale Paris, ESPCI, Ponts ParisTech</strong> et bien d'autres encore.
+                </p>
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  Pour tout comprendre avant de vous décider, consultez notre <Link to="/blog/prepa-5-2-mp-guide-complet" className="text-primary font-semibold hover:underline">guide complet de la prépa 5/2 en MP</Link>.
                 </p>
               </div>
             </motion.div>
