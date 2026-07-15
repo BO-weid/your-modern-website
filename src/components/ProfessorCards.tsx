@@ -8,7 +8,7 @@ const professorEstablishments: Record<string, string> = {
   'Pierre Rizkallah': 'Ginette',
   'Philippe Gallic': 'Henri IV',
   'Catherine Velay': 'Louis Le Grand',
-  'Daniel Sadoun': 'Saint-Louis',
+  'Daniel Saadoun': 'Saint-Louis',
   'Axel Delmotte': 'WeiD',
   'Samy Sissaid': 'Polytechnique',
 };
@@ -17,18 +17,32 @@ const professorCVShort: Record<string, string> = {
   'Philippe Gallic': 'Plus de 20 ans d\'enseignement en CPGE au lycée Henri IV.',
   'Catherine Velay': 'Professeur agrégée de physique, ancienne enseignante à Louis Le Grand.',
   'Pierre Rizkallah': 'Professeur de chimie, ancien enseignant au lycée Sainte-Geneviève (Ginette).',
-  'Daniel Sadoun': 'Professeur agrégé de lettres, ancien enseignant au lycée Saint-Louis.',
+  'Daniel Saadoun': 'Professeur agrégé de lettres, ancien enseignant au lycée Saint-Louis.',
   'Axel Delmotte': 'Professeur de mathématiques, co-fondateur de WeiD.',
   'Samy Sissaid': 'Diplômé de l\'École Polytechnique, professeur de sciences de l\'ingénieur.',
 };
 
 interface ProfessorCardsProps {
-  filiere?: 'prepa-scientifique' | 'prepa-ecg' | 'mpsi' | 'pcsi' | 'school-talents' | 'prepa-mpsi';
+  filiere?: 'prepa-scientifique' | 'prepa-ecg' | 'mpsi' | 'pcsi' | 'mp' | 'school-talents' | 'prepa-mpsi';
   title?: string;
   subtitle?: string;
   maxCards?: number;
   priorityNames?: string[];
 }
+
+// Ordre d'affichage des disciplines pour les équipes de classe
+const subjectRank = (subject: string | null) => {
+  const s = (subject || '').toLowerCase();
+  if (s.startsWith('math')) return 0;
+  if (s.includes('td/tp')) return 2;
+  if (s.startsWith('physique')) return 1;
+  if (s.startsWith('chimie')) return 3;
+  if (s.startsWith('lettres') || s.includes('philo')) return 4;
+  if (s.includes('ingénieur')) return 5;
+  if (s.startsWith('informatique')) return 6;
+  if (s.startsWith('anglais') || s.includes('lv1')) return 7;
+  return 8;
+};
 
 const ProfessorCards = ({
   filiere = 'prepa-scientifique',
@@ -41,8 +55,11 @@ const ProfessorCards = ({
 
   const featuredProfessors = (() => {
     if (!professors) return [];
-    const priority = professors.filter(p => priorityNames.includes(p.name));
-    const others = professors.filter(p => !priorityNames.includes(p.name));
+    const bySubject = [...professors].sort(
+      (a, b) => subjectRank(a.subject) - subjectRank(b.subject) || (a.sort_order ?? 0) - (b.sort_order ?? 0)
+    );
+    const priority = bySubject.filter(p => priorityNames.includes(p.name));
+    const others = bySubject.filter(p => !priorityNames.includes(p.name));
     return [...priority, ...others].slice(0, maxCards);
   })();
 

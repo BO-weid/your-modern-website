@@ -160,7 +160,7 @@ const PrepaMPSIDediee = () => {
       </section>
 
       {/* Professeurs — très tôt dans la page */}
-      <ProfessorCards title="professeurs MPSI" />
+      <ProfessorCards filiere="mpsi" title="professeurs en MPSI" subtitle="L'équipe pédagogique complète de la classe MPSI : des professeurs d'excellence issus des meilleures classes préparatoires parisiennes." maxCards={12} priorityNames={[]} />
 
       {/* Programme */}
       <section className="py-20">

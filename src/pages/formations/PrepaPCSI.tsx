@@ -159,7 +159,7 @@ const PrepaPCSI = () => {
       </section>
 
       {/* Professeurs — très tôt dans la page */}
-      <ProfessorCards title="professeurs PCSI" subtitle="Des professeurs d'excellence issus des meilleures classes préparatoires parisiennes. Profils détaillés à venir." />
+      <ProfessorCards filiere="pcsi" title="professeurs en PCSI" subtitle="L'équipe pédagogique complète de la classe PCSI : des professeurs d'excellence issus des meilleures classes préparatoires parisiennes." maxCards={12} priorityNames={[]} />
 
       {/* Programme */}
       <section className="py-20">

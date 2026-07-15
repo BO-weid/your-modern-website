@@ -178,7 +178,7 @@ const professorEstablishments: Record<string, string> = {
   'Pierre Rizkallah': 'Ginette',
   'Philippe Gallic': 'Henri IV',
   'Catherine Velay': 'Louis Le Grand',
-  'Daniel Sadoun': 'Saint-Louis',
+  'Daniel Saadoun': 'Saint-Louis',
   'Axel Delmotte': 'WeiD',
   'Samy Sissaid': 'Polytechnique'
 };
@@ -273,15 +273,30 @@ const PrepaMPSI = () => {
   const {
     data: professors,
     isLoading: isLoadingProfessors
-  } = useProfessors('prepa-scientifique');
+  } = useProfessors('prepa-mpsi');
 
-  // Réordonner pour mettre Philippe Gallic et Catherine Velay en premier
+  // Figures de proue du corps professoral scientifique, triées par discipline
   const featuredProfessors = (() => {
     if (!professors) return [];
-    const priorityNames = ['Philippe Gallic', 'Catherine Velay'];
-    const priority = professors.filter(p => priorityNames.includes(p.name));
-    const others = professors.filter(p => !priorityNames.includes(p.name));
-    return [...priority, ...others].slice(0, 4);
+    const rank = (subject: string | null) => {
+      const s = (subject || '').toLowerCase();
+      if (s.startsWith('math')) return 0;
+      if (s.includes('td/tp')) return 2;
+      if (s.startsWith('physique')) return 1;
+      if (s.startsWith('chimie')) return 3;
+      if (s.startsWith('lettres') || s.includes('philo')) return 4;
+      if (s.includes('ingénieur')) return 5;
+      if (s.startsWith('informatique')) return 6;
+      if (s.startsWith('anglais') || s.includes('lv1')) return 7;
+      return 8;
+    };
+    const bySubject = [...professors].sort(
+      (a, b) => rank(a.subject) - rank(b.subject) || (a.sort_order ?? 0) - (b.sort_order ?? 0)
+    );
+    const priorityNames = ['Philippe Gallic', 'Paulette Laigroz', 'Pierre Rizkallah', 'Daniel Saadoun'];
+    const priority = bySubject.filter(p => priorityNames.includes(p.name));
+    const others = bySubject.filter(p => !priorityNames.includes(p.name));
+    return [...priority, ...others].slice(0, 8);
   })();
 
   const mpsiFaqItems = useMemo(() => [
