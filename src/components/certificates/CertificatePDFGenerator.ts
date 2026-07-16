@@ -75,9 +75,9 @@ export const buildCertificateHTML = (d: CertificateData): string => {
 <meta charset="utf-8">
 <title>Certificat</title>
 <style>
-  @page { size: A4; margin: 14mm 16mm; }
+  @page { size: A4; margin: 0; }
   html, body { margin: 0; padding: 0; }
-  body { font-family: 'Times New Roman', Georgia, serif; color: #0f172a; font-size: 11px; line-height: 1.55; }
+  body { padding: 14mm 16mm; box-sizing: border-box; font-family: 'Times New Roman', Georgia, serif; color: #0f172a; font-size: 11px; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   p { margin: 8px 0; }
 </style>
 </head>
@@ -156,6 +156,9 @@ export const generateCertificatePDF = async (data: CertificateData): Promise<voi
   doc.write(html);
   doc.close();
 
+  const previousTitle = document.title;
+  document.title = filename;
+
   await new Promise<void>((resolve) => {
     const triggerPrint = () => {
       try {
@@ -167,6 +170,7 @@ export const generateCertificatePDF = async (data: CertificateData): Promise<voi
       }
       setTimeout(() => {
         if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        document.title = previousTitle;
         resolve();
       }, 1500);
     };
