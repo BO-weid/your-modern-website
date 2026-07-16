@@ -300,6 +300,7 @@ export type Database = {
           title: string
           validated_at: string | null
           validated_by: string | null
+          validation_comment: string | null
           week_of: string
         }
         Insert: {
@@ -315,6 +316,7 @@ export type Database = {
           title: string
           validated_at?: string | null
           validated_by?: string | null
+          validation_comment?: string | null
           week_of: string
         }
         Update: {
@@ -330,6 +332,7 @@ export type Database = {
           title?: string
           validated_at?: string | null
           validated_by?: string | null
+          validation_comment?: string | null
           week_of?: string
         }
         Relationships: [
