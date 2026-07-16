@@ -97,6 +97,7 @@ const WeidPrepaThankYou = lazy(() => import("./pages/landing/WeidPrepaThankYou")
 const AdminLandingPageStats = lazy(() => import("./pages/admin/AdminLandingPageStats"));
 const AdminPublicite = lazy(() => import("./pages/admin/AdminPublicite"));
 const AdminInscriptionsFinales = lazy(() => import("./pages/admin/AdminInscriptionsFinales"));
+const AdminCertificatsScolarite = lazy(() => import("./pages/admin/AdminCertificatsScolarite"));
 const AdminGestionClasses = lazy(() => import("./pages/admin/AdminGestionClasses"));
 const AdminCRMTalents = lazy(() => import("./pages/admin/AdminCRMTalents"));
 
@@ -254,6 +255,7 @@ const AppContent = () => {
         <Route path="/admin/landing-pages/:id/stats" element={<AdminLandingPageStats />} />
         <Route path="/admin/publicite" element={<AdminPublicite />} />
         <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
+        <Route path="/admin/certificats-scolarite" element={<AdminCertificatsScolarite />} />
         <Route path="/admin/gestion-classes" element={<AdminGestionClasses />} />
         <Route path="/admin/crm-talents" element={<AdminCRMTalents />} />
         <Route path="/admin/summer-camp" element={<AdminSummerCamp />} />

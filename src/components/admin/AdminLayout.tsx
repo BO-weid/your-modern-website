@@ -8,6 +8,7 @@ import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import {
   LayoutDashboard,
+  FileSignature,
   FileText,
   Users,
   GraduationCap,
@@ -79,6 +80,7 @@ const navGroups: NavGroup[] = [
       { name: 'Aide à la décision', href: '/admin/aide-decision-khube', icon: Scale },
       { name: 'Test de maths', href: '/admin/test-maths', icon: Calculator },
       { name: 'Inscriptions finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
+      { name: "Certificats d'inscription", href: '/admin/certificats-scolarite', icon: FileSignature },
       { name: 'Gestion des classes', href: '/admin/gestion-classes', icon: GraduationCap },
       { name: 'Boîte de réception', href: '/admin/inbox', icon: Inbox },
     ],
