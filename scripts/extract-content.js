@@ -18,6 +18,8 @@ const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const SRC_DIR = path.join(PROJECT_ROOT, 'src');
 const OUTPUT_FILE = path.join(PROJECT_ROOT, 'connaissances-weid.md');
+// Connaissances officielles absentes du code du site, maintenues à la main
+const MANUAL_FILE = path.join(PROJECT_ROOT, 'docs', 'connaissances-manuelles.md');
 
 // Sous-dossiers à ignorer (pas du contenu destiné aux visiteurs)
 const SKIP_DIRS = new Set([
@@ -320,6 +322,22 @@ function main() {
       lines.push(`- ${str}`);
     }
     lines.push('');
+  }
+
+  // ── Connaissances manuelles ─────────────────────────────────────────────────
+  // Contenu de docs/connaissances-manuelles.md recopié tel quel (sections `##`),
+  // sans son titre `#` ni ses lignes de citation `>`.
+  if (fs.existsSync(MANUAL_FILE)) {
+    const manual = fs
+      .readFileSync(MANUAL_FILE, 'utf-8')
+      .split('\n')
+      .filter(line => !line.startsWith('# ') && !line.startsWith('>'))
+      .join('\n')
+      .trim();
+    if (manual) {
+      lines.push(manual);
+      lines.push('');
+    }
   }
 
   fs.writeFileSync(OUTPUT_FILE, lines.join('\n'), 'utf-8');

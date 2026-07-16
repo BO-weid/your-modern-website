@@ -3108,3 +3108,11 @@ Simon Chaussende et David Colle, les deux fondateurs de WeiD sont véritablement
 - Étudiante (2025)
 - Programme : prepa-ecg
 - « Parmi les rencontres marquantes de mon année de cube chez WeiD, celle avec Monsieur Saadoun a été déterminante. C'est un enseignant passionné, profondément investi dans la réussite de ses étudiants, qui ne se contente pas de "faire cours", mais qui accompagne, motive et pousse chacun à se dépasser. »
+
+## FAQ — Y a-t-il cours le samedi matin ? (emploi du temps, week-end)
+
+Non, il n'y a pas de cours le samedi matin. Aucune formation de WeiD Education (enseignement supérieur privé) — Prépa ECG, Prépa MPSI, WeiD School Talents — n'a de cours le samedi matin : les cours ont lieu en semaine.
+
+Seule exception, très ponctuelle : quelques interrogations orales (khôlles) ou calls peuvent parfois être programmés le samedi matin pour certaines filières. Ces créneaux restent très rares et représentent un volume horaire minime.
+
+En résumé : le samedi matin n'est pas un créneau de cours chez WeiD ; seuls, exceptionnellement, quelques oraux ou calls peuvent s'y tenir.
