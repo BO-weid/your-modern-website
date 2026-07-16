@@ -45,6 +45,7 @@ import AddCandidatureDialog from '@/components/admin/AddCandidatureDialog';
 import { MathTestTab } from '@/components/math-test/MathTestTab';
 import { useReviewsByCandidature, type ProfessorReview } from '@/hooks/useProfessorReviews';
 import { useInboxEmails, type InboxEmail } from '@/hooks/useInboxEmails';
+import { useCandidatureColumnPrefs } from '@/hooks/useCandidatureColumnPrefs';
 
 // Inline component for professor reviews in admin panel
 const ProfessorReviewsPanel = ({ candidatureId }: { candidatureId: string }) => {
@@ -249,8 +250,6 @@ const programLabels: Record<string, string> = {
   'Non spécifié': 'Programme non spécifié',
 };
 
-type CustomColumn = { id: string; label: string; color: string };
-
 const CUSTOM_COLUMN_COLOR = 'bg-slate-500/20 text-slate-300';
 
 
@@ -272,59 +271,25 @@ const AdminCandidatures = () => {
     },
   });
   const [notes, setNotes] = useState('');
-  const [visibleStatuses, setVisibleStatuses] = useState<string[]>(() => {
-    const saved = localStorage.getItem('candidatures-visible-statuses');
-    return saved ? JSON.parse(saved) : defaultVisibleStatuses;
-  });
 
-  // Column order state - persisted to localStorage
-  const [columnOrder, setColumnOrder] = useState<string[]>(() => {
-    const saved = localStorage.getItem('candidatures-column-order');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return [];
-      }
-    }
-    return [];
-  });
+  // Column preferences (visibility, order, renames, custom columns and their
+  // assignments) — persisted per user in user_ui_preferences so they survive
+  // across sessions, browsers and devices.
+  const {
+    visibleStatuses,
+    setVisibleStatuses,
+    columnOrder,
+    setColumnOrder,
+    columnLabels,
+    setColumnLabels,
+    customColumns,
+    setCustomColumns,
+    customAssignments,
+    setCustomAssignments,
+  } = useCandidatureColumnPrefs(defaultVisibleStatuses);
 
-
-  // Custom labels per status (column rename) - persisted to localStorage
-  const [columnLabels, setColumnLabels] = useState<Record<string, string>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('candidatures-column-labels') || '{}');
-    } catch {
-      return {};
-    }
-  });
   const [renamingColumn, setRenamingColumn] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
-
-  // Custom user-created columns (persisted)
-  const [customColumns, setCustomColumns] = useState<CustomColumn[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('candidatures-custom-columns') || '[]');
-    } catch {
-      return [];
-    }
-  });
-  useEffect(() => {
-    localStorage.setItem('candidatures-custom-columns', JSON.stringify(customColumns));
-  }, [customColumns]);
-
-  // Local assignments: candidatureId -> customColumnId (custom columns don't exist in DB)
-  const [customAssignments, setCustomAssignments] = useState<Record<string, string>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('candidatures-custom-assignments') || '{}');
-    } catch {
-      return {};
-    }
-  });
-  useEffect(() => {
-    localStorage.setItem('candidatures-custom-assignments', JSON.stringify(customAssignments));
-  }, [customAssignments]);
 
   const assignToCustomColumn = (candidatureId: string, columnId: string | null) => {
     setCustomAssignments(prev => {
@@ -354,7 +319,6 @@ const AdminCandidatures = () => {
       const trimmed = label.trim();
       if (!trimmed) delete next[id];
       else next[id] = trimmed;
-      localStorage.setItem('candidatures-column-labels', JSON.stringify(next));
       return next;
     });
   };
@@ -376,7 +340,6 @@ const AdminCandidatures = () => {
     setColumnLabels(prev => {
       const next = { ...prev };
       delete next[id];
-      localStorage.setItem('candidatures-column-labels', JSON.stringify(next));
       return next;
     });
     setCustomAssignments(prev => {
@@ -438,18 +401,6 @@ const AdminCandidatures = () => {
   const [datePreset, setDatePreset] = useState<DatePreset>('7days');
   const [dateFrom, setDateFrom] = useState<Date>(() => startOfDay(subDays(new Date(), 7)));
   const [dateTo, setDateTo] = useState<Date>(() => endOfDay(new Date()));
-
-  // Save visible statuses to localStorage
-  useEffect(() => {
-    localStorage.setItem('candidatures-visible-statuses', JSON.stringify(visibleStatuses));
-  }, [visibleStatuses]);
-
-  // Save column order to localStorage
-  useEffect(() => {
-    if (columnOrder.length > 0) {
-      localStorage.setItem('candidatures-column-order', JSON.stringify(columnOrder));
-    }
-  }, [columnOrder]);
 
   // Update dates when preset changes
   const handleDatePresetChange = (preset: DatePreset) => {
