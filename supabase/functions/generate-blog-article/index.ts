@@ -42,7 +42,7 @@ Tu rédiges un article de blog complet, en français, factuel, utile et engagean
 
 Règles de rédaction :
 - content_markdown : Markdown propre. Un seul titre H1 (#) en tête, des sections en H2 (##) et H3 (###), des listes à puces, du gras pour les points clés, et au moins un tableau Markdown quand c'est pertinent.
-- Termine par une section "## Questions fréquentes" avec 3 à 5 questions (### Question) et leurs réponses — format idéal pour le référencement et la citation par les LLM.
+- Termine par une section \"## Questions fréquentes\" avec 3 à 5 questions (### Question) et leurs réponses — format idéal pour le référencement et la citation par les LLM.
 - 900 à 1500 mots. Ton clair, précis, jamais survendeur. Pas d'inventions de chiffres précis non vérifiables ; rester prudent et général sur les statistiques.
 - excerpt : 1-2 phrases d'accroche. meta_title : ≤ 60 caractères. meta_description : ≤ 155 caractères.
 - slug : kebab-case sans accents, basé sur le slug suggéré.`;
@@ -77,6 +77,7 @@ const handler = async (req: Request): Promise<Response> => {
     const body = await req.json();
     proposalId = body?.proposal_id;
     if (!proposalId) throw new Error("Missing proposal_id");
+    const comment = typeof body?.comment === "string" ? body.comment.trim().slice(0, 2000) : "";
 
     const { data: proposal, error: pErr } = await supabase
       .from("blog_topic_proposals")
@@ -89,7 +90,12 @@ const handler = async (req: Request): Promise<Response> => {
     // Mark validated.
     await supabase
       .from("blog_topic_proposals")
-      .update({ status: "validated", validated_at: new Date().toISOString(), validated_by: userId })
+      .update({
+        status: "validated",
+        validated_at: new Date().toISOString(),
+        validated_by: userId,
+        validation_comment: comment || null,
+      })
       .eq("id", proposalId);
 
     // Generate the article.
@@ -101,14 +107,17 @@ Requête / question cible : ${proposal.target_query}
 Angle / justification : ${proposal.rationale}
 Slug suggéré : ${proposal.suggested_slug}
 Formations associées : ${(proposal.formation_tags ?? []).join(", ") || "(aucune)"}
-
+${comment ? `\nConsignes de l'équipe WeiD pour cet article (à respecter en priorité) :\n${comment}\n` : ""}
 Réponds via le schéma JSON imposé.`;
 
+    // maxTokens 8000 (down from 16000): a 1500-word article needs ~3-4k output
+    // tokens, and Anthropic's rate limiter reserves max_tokens per request —
+    // 16k reservations made concurrent validations trip the org TPM limit.
     const article = await generateJSON<Article>({
       system: SYSTEM,
       prompt,
       schema: ARTICLE_SCHEMA,
-      maxTokens: 16000,
+      maxTokens: 8000,
     });
 
     // Ensure unique slug.
