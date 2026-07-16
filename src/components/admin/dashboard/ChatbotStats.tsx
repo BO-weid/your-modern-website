@@ -104,11 +104,14 @@ export default function ChatbotStats({ rows, loading }: { rows: Row[]; loading?:
     return { conversations, questions, leads, rate };
   }, [filtered]);
 
-  // Répartition par thème (calculée localement, thème vide → "Autre")
+  // Répartition par thème — on N'AFFICHE QUE les vrais thèmes : on exclut les
+  // conversations non classées (thème vide) ET la catégorie "Autre", pour ne pas
+  // fausser le camembert (les anciennes non classées tombaient toutes dans "Autre").
   const themeData = useMemo(() => {
     const m = new Map<string, number>();
     filtered.forEach((r) => {
-      const t = (r.theme && r.theme.trim()) || 'Autre';
+      const t = (r.theme && r.theme.trim()) || '';
+      if (!t || t === 'Autre') return;
       m.set(t, (m.get(t) ?? 0) + 1);
     });
     return Array.from(m.entries())
@@ -172,7 +175,9 @@ export default function ChatbotStats({ rows, loading }: { rows: Row[]; loading?:
           {loading ? (
             <p className="text-muted-foreground text-sm py-8 text-center">Chargement…</p>
           ) : total === 0 ? (
-            <p className="text-muted-foreground text-sm py-8 text-center">Aucune discussion sur cette période.</p>
+            <p className="text-muted-foreground text-sm py-8 text-center">
+              Aucune conversation classée sur cette période (hors « Autre »). Utilisez « Classer les anciennes » pour classer l'historique.
+            </p>
           ) : (
             <div className="flex flex-col sm:flex-row items-center gap-6">
               <div className="relative w-[180px] h-[180px] flex-shrink-0">
@@ -191,7 +196,7 @@ export default function ChatbotStats({ rows, loading }: { rows: Row[]; loading?:
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-2xl font-semibold text-foreground">{total}</span>
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wide">questions</span>
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wide">classées</span>
                 </div>
               </div>
               <ul className="flex-1 w-full space-y-1.5">
