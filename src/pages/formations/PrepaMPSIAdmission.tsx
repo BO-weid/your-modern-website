@@ -5,6 +5,7 @@ import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { Button } from '@/components/ui/button';
 import { FileText, Users, Calculator, MessageSquare, CheckCircle, ArrowRight, Calendar, BookOpen, Euro, ShieldCheck, Clock, GraduationCap, Building, UserCheck, FileCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -80,6 +81,12 @@ const lecturesRecommandees = [
 ];
 
 const PrepaMPSIAdmission = () => {
+  useDocumentHead({
+    title: "Admission en prépa scientifique (hors Parcoursup) | WeiD Education",
+    description: "Rejoignez la prépa scientifique WeiD (MPSI/PCSI) à Paris 16e : admission hors Parcoursup, processus en 5 étapes, transparent et bienveillant. Candidature gratuite et directe.",
+    canonicalUrl: "https://weid.education/formations/prepa-scientifique/admission",
+  });
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />

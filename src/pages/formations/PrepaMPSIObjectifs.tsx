@@ -5,6 +5,7 @@ import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { Button } from '@/components/ui/button';
 import { Star, Brain, Building2, TrendingUp, Zap, GraduationCap, Target, ArrowRight, CheckCircle, Lightbulb, Atom } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -86,6 +87,12 @@ const concours = [
 ];
 
 const PrepaMPSIObjectifs = () => {
+  useDocumentHead({
+    title: "Objectifs & écoles cibles — prépa scientifique | WeiD Education",
+    description: "Les grandes écoles d'ingénieurs visées par la prépa scientifique WeiD (MPSI/PCSI) : X-ENS, Centrale-Supélec, Mines-Ponts, CCINP. Découvrez nos concours et écoles cibles.",
+    canonicalUrl: "https://weid.education/formations/prepa-scientifique/objectifs",
+  });
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />

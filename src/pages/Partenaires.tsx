@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { Handshake, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
 
 // Import partner logos
 import logoZeneduc from "@/assets/partners/logo-zeneduc.png";
@@ -127,6 +128,12 @@ const partners: Partner[] = [
 ];
 
 const Partenaires = () => {
+  useDocumentHead({
+    title: 'Nos partenaires — WeiD Education',
+    description: "Les partenaires de WeiD Education : Université Paris 1 Panthéon-Sorbonne, PUF, Forbes, Article 1 et bien d'autres, au service de la réussite et de l'ouverture de nos étudiants.",
+    canonicalUrl: 'https://weid.education/partenaires',
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />

@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { X } from 'lucide-react';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 // Campus & vie quotidienne
 import campusRunning from '@/assets/campus-running.jpg';
@@ -230,7 +231,13 @@ const Galerie = () => {
   const [selectedCategory, setSelectedCategory] = useState<Category>('all');
   const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
 
-  const filteredImages = selectedCategory === 'all' 
+  useDocumentHead({
+    title: 'Galerie photos — WeiD Education',
+    description: "Découvrez la vie à WeiD en images : campus, salles de classe, vie étudiante, sport, concerts et événements. Plongez dans le quotidien de notre établissement à Paris 16e.",
+    canonicalUrl: 'https://weid.education/galerie',
+  });
+
+  const filteredImages = selectedCategory === 'all'
     ? allImages 
     : allImages.filter(img => img.category === selectedCategory);
 

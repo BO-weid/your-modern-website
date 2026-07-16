@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
 import {
   MapPin,
   Train,
@@ -51,6 +52,12 @@ const fadeUp = {
 };
 
 const Campus = () => {
+  useDocumentHead({
+    title: 'Notre campus à Paris 16e — WeiD Education',
+    description: "Découvrez le campus WeiD à Paris 16e : salles de travail, Agora, cour intérieure et espaces de vie. Un cadre d'excellence et de bienveillance, idéalement desservi.",
+    canonicalUrl: 'https://weid.education/campus',
+  });
+
   // Section "Espaces de travail" — atouts du lieu, fondus en un seul récit
   const workspaceFeatures = [
     { icon: Clock, title: "Ouvert 24h/24, 7j/7", text: "Week-ends et jours fériés inclus : chacun travaille à son rythme, tôt le matin comme tard le soir." },

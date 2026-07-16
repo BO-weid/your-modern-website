@@ -11,6 +11,7 @@ import {
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SAP_INFO, PRICING } from "@/data/sapInfo";
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const NAVY = "#1a2744";
 const ORANGE = "#c87533";
@@ -54,6 +55,12 @@ const faq = [
 ];
 
 export default function CreditImpotAICI() {
+  useDocumentHead({
+    title: 'Crédit d\'impôt immédiat sur les cours particuliers | WeiD Cours Particuliers',
+    description: 'L\'avance immédiate de crédit d\'impôt (AICI) via l\'URSSAF réduit de 50 % le prix de vos cours particuliers à domicile, dès le premier euro. Fonctionnement, éligibilité et plafonds.',
+    canonicalUrl: 'https://weid.education/cours-particuliers/credit-impot',
+  });
+
   return (
     <div className="min-h-screen bg-white">
       <Navbar />

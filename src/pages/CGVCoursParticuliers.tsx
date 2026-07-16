@@ -1,10 +1,18 @@
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SAP_INFO } from "@/data/sapInfo";
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const NAVY = "#1a2744";
 
 export default function CGVCoursParticuliers() {
+  useDocumentHead({
+    title: 'CGV — Cours particuliers | WeiD Education',
+    description: 'Conditions Générales de Vente des prestations de cours particuliers à domicile de WeiD Education : modalités, tarifs, crédit d\'impôt, résiliation et droit applicable.',
+    canonicalUrl: 'https://weid.education/cgv-cours-particuliers',
+    noindex: true,
+  });
+
   return (
     <div className="min-h-screen bg-white">
       <Navbar />

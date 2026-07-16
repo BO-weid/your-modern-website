@@ -2,11 +2,18 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import BrochureRequestForm from '@/components/BrochureRequestForm';
 import { useSearchParams } from 'react-router-dom';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
 const Brochure = () => {
   const [searchParams] = useSearchParams();
   const defaultProgram = searchParams.get('program') || '';
+
+  useDocumentHead({
+    title: 'Télécharger la brochure — WeiD Education',
+    description: "Recevez gratuitement la brochure de WeiD Education : programmes, pédagogie, campus et modalités d'admission de nos prépas ECG, MPSI et School Talents à Paris 16e.",
+    canonicalUrl: 'https://weid.education/brochure',
+  });
 
   return (
     <div className="min-h-screen bg-background">

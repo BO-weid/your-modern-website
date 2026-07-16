@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://weid.education/formations/prepa-ecg/khube</loc>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -103,29 +103,49 @@
     <changefreq>monthly</changefreq>
   </url>
 
-  <!-- Prépa MPSI -->
+  <!-- Prépa scientifique (MPSI / PCSI) -->
   <url>
-    <loc>https://weid.education/formations/prepa-mpsi</loc>
+    <loc>https://weid.education/formations/prepa-scientifique</loc>
     <priority>0.9</priority>
     <changefreq>weekly</changefreq>
   </url>
   <url>
-    <loc>https://weid.education/formations/prepa-mpsi/objectifs</loc>
+    <loc>https://weid.education/formations/prepa-scientifique/mpsi</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/formations/prepa-scientifique/pcsi</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/formations/prepa-scientifique/objectifs</loc>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://weid.education/formations/prepa-mpsi/programme</loc>
+    <loc>https://weid.education/formations/prepa-scientifique/programme</loc>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://weid.education/formations/prepa-mpsi/professeurs</loc>
+    <loc>https://weid.education/formations/prepa-scientifique/programme-officiel</loc>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://weid.education/formations/prepa-mpsi/admission</loc>
+    <loc>https://weid.education/formations/prepa-scientifique/professeurs</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/formations/prepa-scientifique/admission</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/formations/prepa-scientifique/mp-52</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -705,6 +725,16 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://weid.education/blog/prepa-5-2-mp-guide-complet</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/blog/prepa-cube-ecg-khube</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://weid.education/blog/emploi-du-temps-type-prepa-mpsi</loc>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
@@ -957,5 +987,34 @@
     <lastmod>2026-04-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+
+  <!-- Cours particuliers -->
+  <url>
+    <loc>https://weid.education/cours-particuliers</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/cours-particuliers/credit-impot</loc>
+    <priority>0.6</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/cours-particuliers/notre-agrement-sap</loc>
+    <priority>0.6</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/cours-particuliers/demande-de-devis</loc>
+    <priority>0.6</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+
+  <!-- Autres pages -->
+  <url>
+    <loc>https://weid.education/galerie</loc>
+    <priority>0.5</priority>
+    <changefreq>monthly</changefreq>
   </url>
 </urlset>

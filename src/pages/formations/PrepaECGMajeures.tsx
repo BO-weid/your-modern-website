@@ -23,6 +23,7 @@ import {
   CarouselItem,
   type CarouselApi,
 } from "@/components/ui/carousel";
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 // Hero images
 import heroImage1 from '@/assets/travail/hec-presentation.jpg';
@@ -126,6 +127,12 @@ const PrepaECGMajeures = () => {
   const autoplayRef = useRef(
     Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
   );
+
+  useDocumentHead({
+    title: 'Les Majeures WeiD — Prépa ECG | WeiD Education',
+    description: "Tech, Finance, Environnement, Droit, Luxe, Culture : les Majeures WeiD font intervenir des professionnels pour préparer les oraux, découvrir des métiers et affiner votre projet.",
+    canonicalUrl: 'https://weid.education/formations/prepa-ecg/majeures',
+  });
 
   useEffect(() => {
     if (!ciceronsApi) return;

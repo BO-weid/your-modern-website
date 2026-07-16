@@ -22,6 +22,7 @@ import { Navbar } from "@/components/Navbar";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PRICING, PRICING_TIERS, type ProfessorTier } from "@/data/sapInfo";
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const NAVY = "#1a2744";
 const ORANGE = "#c87533";
@@ -234,6 +235,12 @@ export default function DemandeDeDevis() {
     const net = Math.round(brut * (1 - PRICING.creditImpotRate));
     return { brut, net, tierLabel: tier.shortLabel };
   }, [form.tier_souhaite, form.heures_par_semaine]);
+
+  useDocumentHead({
+    title: 'Demande de devis cours particuliers à domicile | WeiD Cours Particuliers',
+    description: 'Recevez un devis personnalisé pour des cours particuliers à domicile à Paris. Estimation immédiate du tarif net après crédit d\'impôt de 50 % selon le niveau et le volume horaire.',
+    canonicalUrl: 'https://weid.education/cours-particuliers/demande-de-devis',
+  });
 
   const onSubmit = async (submissionData: FormState) => {
     console.log("[DEVIS] VALID - calling supabase.functions.invoke with:", submissionData);

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SAP_INFO } from "@/data/sapInfo";
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const NAVY = "#1a2744";
 const ORANGE = "#c87533";
@@ -34,6 +35,12 @@ const cadreLegal = [
 ];
 
 export default function NotreAgrementSAP() {
+  useDocumentHead({
+    title: 'Notre agrément Service à la Personne (SAP) | WeiD Cours Particuliers',
+    description: 'Justificatif officiel de notre déclaration Service à la Personne auprès des services de l\'État. Numéro de déclaration, cadre légal et droit au crédit d\'impôt de 50 %.',
+    canonicalUrl: 'https://weid.education/cours-particuliers/notre-agrement-sap',
+  });
+
   return (
     <div className="min-h-screen bg-white">
       <Navbar />

@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { Quote } from "lucide-react";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
 import campusWorking2 from "@/assets/campus-working-2.jpg";
@@ -32,6 +33,12 @@ import thierryLouzierPhoto from "@/assets/testimonial-thierry-louzier.png";
 import jaimeCarneirosPhoto from "@/assets/testimonial-jaime-carneiro.png";
 
 const NotreHistoire = () => {
+  useDocumentHead({
+    title: 'Notre histoire — WeiD Education',
+    description: "L'histoire de WeiD Education : une rencontre, une philosophie et l'ambition de conjuguer excellence et bienveillance. Découvrez la genèse de notre établissement à Paris.",
+    canonicalUrl: 'https://weid.education/notre-histoire',
+  });
+
   const testimonials = [
     {
       quote: "J'avoue avoir été sceptique lorsque ma fille Romane m'a annoncé vouloir « khûber » dans cette toute nouvelle institution. La différence ici ? Une bienveillance des professeurs, avec des encouragements, des conseils, évitant le rabaissement systématique souvent pratiqué dans d'autres établissements. Une présence permanente de l'encadrement avec une réelle écoute des étudiants et une prise en compte de leurs remarques. Chez WeiD, le professeur est un pédagogue, mais aussi un conseiller, un sage au service de ses élèves pour les faire parvenir à un niveau d'excellence et d'épanouissement dans et par le travail. WeiD démontre que pousser à l'excellence et au dépassement de soi tout en étant humain et bienveillant est possible.",

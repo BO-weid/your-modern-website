@@ -33,6 +33,7 @@ import {
 import benedicteOurbak from "@/assets/professors/benedicte-ourbak.png";
 import ambroiseSoubrier from "@/assets/professors/ambroise-soubrier.png";
 import davidColle from "@/assets/david-colle.png";
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const NAVY = "#1a2744";
 const ORANGE = "#c87533";
@@ -200,6 +201,12 @@ export default function CoursParticuliersLanding() {
   const hourlyNet = Math.round(tier.hourlyRate * (1 - PRICING.creditImpotRate));
 
   const tierKeys = Object.keys(PRICING_TIERS) as ProfessorTier[];
+
+  useDocumentHead({
+    title: 'Cours particuliers à domicile à Paris | WeiD Cours Particuliers',
+    description: 'Les professeurs de la prépa WeiD à votre domicile. Soutien scolaire et cours particuliers à Paris, du collège à la prépa. Crédit d\'impôt 50 % via notre agrément Service à la Personne.',
+    canonicalUrl: 'https://weid.education/cours-particuliers',
+  });
 
   return (
     <div className="min-h-screen bg-white">

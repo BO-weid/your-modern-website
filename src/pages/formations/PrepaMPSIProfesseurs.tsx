@@ -8,6 +8,7 @@ import { JPOBanner } from "@/components/JPOBanner";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { Skeleton } from "@/components/ui/skeleton";
 import heroImage from "@/assets/reunion-professeurs.png";
 import danielSaadounPhoto from "@/assets/professors/daniel-saadoun.jpg";
@@ -44,6 +45,12 @@ const professorPhotoOverrides: Record<string, string> = {
 
 const PrepaMPSIProfesseurs = () => {
   const { data: professors, isLoading } = useProfessors('prepa-mpsi');
+
+  useDocumentHead({
+    title: "Professeurs de la prépa scientifique | WeiD Education",
+    description: "Rencontrez l'équipe pédagogique de la prépa scientifique WeiD (MPSI/PCSI) à Paris 16e : des professeurs passionnés et expérimentés en maths, physique, informatique et lettres.",
+    canonicalUrl: "https://weid.education/formations/prepa-scientifique/professeurs",
+  });
 
   // Group professors by subject
   const groupedProfessors = professors?.reduce((acc, prof) => {

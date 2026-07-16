@@ -16,6 +16,7 @@ import {
   khubeMathsAppro, khubeMathsAppli, KHUBE_MAX_EFFECTIF,
 } from '@/data/khubeStats';
 import { orderByName, KHUBE_ORDER } from '@/lib/studentOrder';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 // Trajectoires d'admissibilité 2026 (texte officiel « Khûbe sur-mesure » : S, R, M)
 const trajectoires2026 = [
@@ -93,9 +94,42 @@ const temoignagesKhube = [
   },
 ];
 
+const cubeStructuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://weid.education" },
+      { "@type": "ListItem", "position": 2, "name": "Prépa ECG", "item": "https://weid.education/formations/prepa-ecg" },
+      { "@type": "ListItem", "position": 3, "name": "Prépa Cube (khûbe)", "item": "https://weid.education/formations/prepa-ecg/khube" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": "Cube ECG — troisième année de prépa ECG",
+    "alternateName": ["Prépa Cube", "Cube ECG", "Khûbe ECG", "Khube"],
+    "description": "Troisième année de classe préparatoire ECG (cube ou khûbe) sur-mesure : cours en classe étoile ou consolidation matière par matière, effectif réduit, pour repasser les concours BCE et intégrer HEC, ESSEC, ESCP.",
+    "url": "https://weid.education/formations/prepa-ecg/khube",
+    "provider": {
+      "@type": "EducationalOrganization",
+      "name": "WeiD Education — Enseignement supérieur privé",
+      "url": "https://weid.education"
+    }
+  }
+];
+
 const PrepaECGCube = () => {
   const { data: khubeResults, isLoading } = useKhubeResults(true);
   const orderedKhubes = orderByName(khubeResults ?? [], KHUBE_ORDER);
+
+  useDocumentHead({
+    title: 'Prépa Cube ECG (khûbe) : une 3e année sur-mesure | WeiD Education, prépa privée',
+    description: "Cuber en prépa ECG : WeiD Education, prépa privée à Paris, propose une cube (khûbe) sur-mesure — cours étoile ou consolidation matière par matière pour intégrer le Top 3 (HEC, ESSEC, ESCP). +7 pts en maths.",
+    canonicalUrl: 'https://weid.education/formations/prepa-ecg/khube',
+    keywords: 'prépa cube, cube ECG, cube prépa HEC, khûbe ECG, khube, cuber en prépa, redoubler prépa ECG, troisième année prépa ECG, prépa privée Paris',
+    structuredData: cubeStructuredData,
+  });
 
   const scrollToId = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -111,7 +145,7 @@ const PrepaECGCube = () => {
         <div className="absolute inset-0">
           <img
             src={khubeSurMesureHero}
-            alt="Accompagnement sur-mesure en classe de khûbe chez WeiD"
+            alt="Accompagnement sur-mesure en prépa cube (khûbe) ECG chez WeiD Education, prépa privée à Paris"
             className="w-full h-full object-cover"
           />
           <div
@@ -134,6 +168,12 @@ const PrepaECGCube = () => {
               <ArrowRight className="w-4 h-4 rotate-180" />
               Retour à la Prépa ECG
             </Link>
+
+            <div className="mb-6">
+              <p className="inline-flex items-center gap-2 bg-primary/15 text-primary px-4 py-2 rounded-full text-sm font-medium">
+                Prépa Cube ECG — 3ᵉ année de prépa
+              </p>
+            </div>
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-foreground mb-6">
               Une khûbe <span className="text-gradient">sur-mesure</span>
@@ -265,6 +305,12 @@ const PrepaECGCube = () => {
                     </span>
                   </li>
                 </ul>
+                <p>
+                  Vous hésitez encore&nbsp;? Lisez notre{' '}
+                  <Link to="/blog/prepa-cube-ecg-khube" className="text-primary font-semibold hover:underline">
+                    guide complet de la prépa cube en ECG
+                  </Link>.
+                </p>
               </div>
             </motion.div>
 

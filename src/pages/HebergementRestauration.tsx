@@ -5,6 +5,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
 import { CTASection } from '@/components/CTASection';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import accueilHebergement from '@/assets/accueil-hebergement.jpg';
 import etudiantsEnsemble from '@/assets/weid-students-group.jpg';
 import etudiantsConvivialite from '@/assets/gallery/etudiants-terrasse-jeux.jpg';
@@ -19,6 +20,12 @@ const fadeUp = {
 };
 
 const HebergementRestauration = () => {
+  useDocumentHead({
+    title: 'Hébergement & restauration — WeiD Education',
+    description: "Logement étudiant près du campus WeiD (Paris 16e) et restauration : résidences partenaires, foyers, réseau de propriétaires et cantine digitale. Tout pour bien vivre sa prépa.",
+    canonicalUrl: 'https://weid.education/hebergement-restauration',
+  });
+
   const housingOptions = [
     {
       icon: Building2,

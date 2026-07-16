@@ -1,7 +1,15 @@
 import { motion } from 'framer-motion';
 import { Shield, Database, Lock, Eye, UserCheck, Mail } from 'lucide-react';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const PolitiqueConfidentialite = () => {
+  useDocumentHead({
+    title: 'Politique de confidentialité | WeiD Education',
+    description: 'Comment WeiD Education collecte, utilise et protège vos données personnelles, conformément au RGPD. Vos droits et nos engagements en matière de confidentialité.',
+    canonicalUrl: 'https://weid.education/politique-confidentialite',
+    noindex: true,
+  });
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}

@@ -1,7 +1,15 @@
 import { motion } from 'framer-motion';
 import { Scale, Building2, Mail, Globe, Phone } from 'lucide-react';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const MentionsLegales = () => {
+  useDocumentHead({
+    title: 'Mentions légales | WeiD Education',
+    description: 'Informations légales du site weid.education : éditeur WeiD Education SAS, directeur de publication, hébergement et propriété intellectuelle.',
+    canonicalUrl: 'https://weid.education/mentions-legales',
+    noindex: true,
+  });
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}

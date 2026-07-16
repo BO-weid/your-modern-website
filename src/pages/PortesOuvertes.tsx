@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEventDates, EventDate } from '@/hooks/useEventDates';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import heroImage from '@/assets/jpo-conference.jpg';
 
 
@@ -65,6 +66,12 @@ const PortesOuvertes = () => {
   const [selectedPrograms, setSelectedPrograms] = useState<string[]>([]);
 
   const { data: eventDates, isLoading: isLoadingDates } = useEventDates();
+
+  useDocumentHead({
+    title: 'Portes ouvertes et JPO — WeiD Education',
+    description: "Inscrivez-vous aux journées portes ouvertes, réunions d'information et webinaires de WeiD Education. Rencontrez nos équipes et découvrez nos prépas ECG, MPSI et School Talents à Paris.",
+    canonicalUrl: 'https://weid.education/portes-ouvertes',
+  });
 
   // Helper to check if a date is in the future or today
   const isDateAvailable = (dateString: string) => {
