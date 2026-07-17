@@ -1,17 +1,24 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Loader2, ArrowLeft, Calendar, MapPin, Clock, Shield, CreditCard } from 'lucide-react';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { Loader2, ArrowLeft, Calendar, MapPin, Clock, Shield, CreditCard, BadgePercent } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { StageCheckoutButton } from '@/components/StageCheckoutButton';
+import { StageCheckoutButton, promoDiscountForPrice } from '@/components/StageCheckoutButton';
+import type { AppliedPromo } from '@/components/StageCheckoutButton';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 
+const formatEuros = (cents: number) =>
+  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(cents / 100);
+
 const StagePayment = () => {
   const { slug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const promoCodeParam = searchParams.get('code');
   const [stage, setStage] = useState<Tables<'stages'> | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,6 +49,21 @@ const StagePayment = () => {
 
     fetchStage();
   }, [slug]);
+
+  // Code promo passé dans l'URL (?code=WEID100) : validé côté serveur pour ce
+  // stage, puis pré-appliqué au checkout. Un code invalide est ignoré en silence.
+  useEffect(() => {
+    if (!stage || !promoCodeParam) return;
+    let cancelled = false;
+    supabase
+      .rpc('validate_promo_code', { p_code: promoCodeParam, p_stage_slug: stage.slug ?? undefined })
+      .then(({ data }) => {
+        if (!cancelled) setAppliedPromo(data?.[0] ?? null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [stage, promoCodeParam]);
 
   if (isLoading) {
     return (
@@ -74,6 +96,12 @@ const StagePayment = () => {
   }
 
   const hasDualPricing = stage.price_cents_member != null && stage.price_cents != null;
+  const promoDiscountCents = appliedPromo && stage.price_cents != null
+    ? promoDiscountForPrice(appliedPromo, stage.price_cents)
+    : 0;
+  const discountedPriceCents = stage.price_cents != null
+    ? stage.price_cents - promoDiscountCents
+    : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -90,6 +118,28 @@ const StagePayment = () => {
               Finalisez votre inscription au stage en procédant au paiement sécurisé.
             </p>
           </div>
+
+          {/* Bandeau remise (lien interne ?code=...) */}
+          {appliedPromo && promoDiscountCents > 0 && stage.price_cents != null && (
+            <div className="rounded-xl border-2 border-primary bg-primary/5 p-5 text-center space-y-2">
+              <p className="inline-flex items-center gap-2 font-semibold text-primary">
+                <BadgePercent className="w-5 h-5" />
+                Tarif préférentiel {appliedPromo.partner_name ?? ''}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Remise de <strong className="text-foreground">{formatEuros(promoDiscountCents)}</strong> appliquée
+                automatiquement avec le code <strong className="text-foreground">{appliedPromo.code}</strong>.
+              </p>
+              <p>
+                <span className="text-lg text-muted-foreground line-through mr-3">
+                  {formatEuros(stage.price_cents)}
+                </span>
+                <span className="text-2xl font-bold text-primary">
+                  {formatEuros(discountedPriceCents!)}
+                </span>
+              </p>
+            </div>
+          )}
 
           {/* Stage Summary */}
           <Card>
@@ -141,9 +191,20 @@ const StagePayment = () => {
               ) : stage.price_cents ? (
                 <div className="border-t pt-4 flex justify-between items-center">
                   <span className="text-sm font-medium">Tarif</span>
-                  <span className="text-xl font-bold text-primary">
-                    {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(stage.price_cents / 100)}
-                  </span>
+                  {promoDiscountCents > 0 ? (
+                    <span>
+                      <span className="text-sm text-muted-foreground line-through mr-2">
+                        {formatEuros(stage.price_cents)}
+                      </span>
+                      <span className="text-xl font-bold text-primary">
+                        {formatEuros(discountedPriceCents!)}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="text-xl font-bold text-primary">
+                      {formatEuros(stage.price_cents)}
+                    </span>
+                  )}
                 </div>
               ) : null}
             </CardContent>
@@ -154,6 +215,7 @@ const StagePayment = () => {
             <StageCheckoutButton
               stage={stage}
               label="Procéder au paiement"
+              initialPromo={appliedPromo}
             />
             <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
               <Shield className="w-3.5 h-3.5" />

@@ -4046,9 +4046,11 @@ export type Database = {
           code: string
           created_at: string
           description: string | null
-          discount_percent: number
+          discount_amount_cents: number | null
+          discount_percent: number | null
           id: string
           partner_name: string | null
+          stage_slug: string | null
           updated_at: string
           valid_from: string | null
           valid_until: string | null
@@ -4058,9 +4060,11 @@ export type Database = {
           code: string
           created_at?: string
           description?: string | null
-          discount_percent: number
+          discount_amount_cents?: number | null
+          discount_percent?: number | null
           id?: string
           partner_name?: string | null
+          stage_slug?: string | null
           updated_at?: string
           valid_from?: string | null
           valid_until?: string | null
@@ -4070,9 +4074,11 @@ export type Database = {
           code?: string
           created_at?: string
           description?: string | null
-          discount_percent?: number
+          discount_amount_cents?: number | null
+          discount_percent?: number | null
           id?: string
           partner_name?: string | null
+          stage_slug?: string | null
           updated_at?: string
           valid_from?: string | null
           valid_until?: string | null
@@ -5038,10 +5044,12 @@ export type Database = {
         Returns: undefined
       }
       validate_promo_code: {
-        Args: { p_code: string }
+        Args: { p_code: string; p_stage_slug?: string }
         Returns: {
           code: string
-          discount_percent: number
+          discount_percent: number | null
+          discount_amount_cents: number | null
+          stage_slug: string | null
           partner_name: string
         }[]
       }

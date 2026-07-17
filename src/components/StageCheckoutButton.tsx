@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -13,11 +13,19 @@ import type { Tables } from '@/integrations/supabase/types';
 type PricingType = 'member' | 'external';
 type PaymentPlan = 'full' | 'deposit';
 
-interface AppliedPromo {
+export interface AppliedPromo {
   code: string;
-  discount_percent: number;
+  discount_percent: number | null;
+  discount_amount_cents: number | null;
+  stage_slug: string | null;
   partner_name: string | null;
 }
+
+/** Remise en centimes pour un prix donné (pourcentage ou montant fixe). */
+export const promoDiscountForPrice = (promo: AppliedPromo, priceCents: number) =>
+  promo.discount_amount_cents != null
+    ? Math.min(promo.discount_amount_cents, priceCents)
+    : Math.round(priceCents * ((promo.discount_percent ?? 0) / 100));
 
 // Nombre de jours avant le stage où le solde est prélevé
 const BALANCE_DUE_DAYS_BEFORE_START = 30;
@@ -30,6 +38,8 @@ interface StageCheckoutButtonProps {
   variant?: 'default' | 'outline';
   /** Permet de forcer le libellé du bouton principal. */
   label?: string;
+  /** Code promo déjà validé en amont (ex. lien interne ?code=WEID100), pré-appliqué. */
+  initialPromo?: AppliedPromo | null;
 }
 
 const formatEuros = (cents: number) =>
@@ -52,7 +62,7 @@ const formatDateFR = (iso: string | Date) => {
   return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
 };
 
-export const StageCheckoutButton = ({ stage, variant = 'default', label }: StageCheckoutButtonProps) => {
+export const StageCheckoutButton = ({ stage, variant = 'default', label, initialPromo }: StageCheckoutButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [pricingType, setPricingType] = useState<PricingType>('external');
@@ -64,8 +74,14 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
     phone: '',
   });
   const [promoInput, setPromoInput] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(initialPromo ?? null);
   const [isCheckingPromo, setIsCheckingPromo] = useState(false);
+
+  // Le promo issu du lien (?code=...) est validé de façon asynchrone par la
+  // page parente : on le synchronise quand il arrive après le premier rendu.
+  useEffect(() => {
+    if (initialPromo) setAppliedPromo(initialPromo);
+  }, [initialPromo]);
 
   // ── Meta Pixel: InitiateCheckout à l'ouverture du dialog ─────────
   const handleDialogOpen = (open: boolean) => {
@@ -102,7 +118,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
 
   // Remise du code promo (le montant définitif est recalculé côté serveur)
   const promoDiscountCents = appliedPromo && appliedPriceCents != null
-    ? Math.round(appliedPriceCents * (appliedPromo.discount_percent / 100))
+    ? promoDiscountForPrice(appliedPromo, appliedPriceCents)
     : 0;
   const finalPriceCents = appliedPriceCents != null
     ? appliedPriceCents - promoDiscountCents
@@ -114,16 +130,23 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
 
     setIsCheckingPromo(true);
     try {
-      const { data, error } = await supabase.rpc('validate_promo_code', { p_code: code });
+      const { data, error } = await supabase.rpc('validate_promo_code', {
+        p_code: code,
+        p_stage_slug: stage.slug ?? undefined,
+      });
       if (error) throw error;
 
       const promo = data?.[0];
       if (!promo) {
-        toast.error('Code promo invalide ou expiré');
+        toast.error('Code promo invalide, expiré ou non valable pour ce stage');
         return;
       }
       setAppliedPromo(promo);
-      toast.success(`Code ${promo.code} appliqué : -${promo.discount_percent}%`);
+      toast.success(
+        `Code ${promo.code} appliqué : ${promo.discount_amount_cents != null
+          ? `-${formatEurosPrecise(promo.discount_amount_cents)}`
+          : `-${promo.discount_percent}%`}`
+      );
     } catch (error) {
       console.error('Promo code validation error:', error);
       toast.error('Impossible de vérifier le code promo. Veuillez réessayer.');
@@ -351,10 +374,12 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
                   <div className="flex items-center gap-2 text-sm">
                     <Tag className="w-4 h-4 text-green-600" />
                     <span>
-                      Code <strong>{appliedPromo.code}</strong> appliqué : -{appliedPromo.discount_percent}%
-                      {promoDiscountCents > 0 && (
-                        <span className="text-muted-foreground"> ({formatEurosPrecise(promoDiscountCents)})</span>
-                      )}
+                      Code <strong>{appliedPromo.code}</strong> appliqué :{' '}
+                      {appliedPromo.discount_amount_cents != null
+                        ? `-${formatEurosPrecise(promoDiscountCents)}`
+                        : <>-{appliedPromo.discount_percent}%{promoDiscountCents > 0 && (
+                            <span className="text-muted-foreground"> ({formatEurosPrecise(promoDiscountCents)})</span>
+                          )}</>}
                     </span>
                   </div>
                   <Button

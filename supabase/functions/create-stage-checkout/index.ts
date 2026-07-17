@@ -14,7 +14,7 @@ interface CheckoutRequest {
   stageId: string;
   pricingType?: PricingType; // optionnel : 'member' (WeiD) | 'external'. Absent = tarif unique
   paymentPlan?: PaymentPlan; // 'full' (défaut) | 'deposit' (30% maintenant + 70% à J-30)
-  promoCode?: string; // optionnel : code promo partenaire (ex. HODEA10)
+  promoCode?: string; // optionnel : code promo partenaire (ex. HODEA10) ou interne (ex. WEID100)
   contactInfo: {
     firstName: string;
     lastName: string;
@@ -92,25 +92,37 @@ serve(async (req) => {
       throw new Error("Stage price is not configured");
     }
 
-    // ── Code promo partenaire ───────────────────────────────────────────────
-    // Validé côté serveur via la RPC (active + fenêtre de validité) : le prix
-    // envoyé à Stripe est toujours recalculé ici, jamais fourni par le client.
-    let promo: { code: string; discount_percent: number; partner_name: string | null } | null = null;
+    // ── Code promo partenaire / interne ─────────────────────────────────────
+    // Validé côté serveur via la RPC (active + fenêtre de validité + restriction
+    // éventuelle à un stage) : le prix envoyé à Stripe est toujours recalculé
+    // ici, jamais fourni par le client.
+    let promo: {
+      code: string;
+      discount_percent: number | null;
+      discount_amount_cents: number | null;
+      stage_slug: string | null;
+      partner_name: string | null;
+    } | null = null;
     if (promoCode && promoCode.trim()) {
       const { data: promoRows, error: promoError } = await supabase
-        .rpc("validate_promo_code", { p_code: promoCode.trim() });
+        .rpc("validate_promo_code", { p_code: promoCode.trim(), p_stage_slug: stage.slug });
       if (promoError) {
         console.error("Promo code validation error:", promoError);
         throw new Error("Erreur lors de la validation du code promo");
       }
       promo = promoRows?.[0] ?? null;
       if (!promo) {
-        throw new Error("Code promo invalide ou expiré");
+        throw new Error("Code promo invalide, expiré ou non valable pour ce stage");
+      }
+      if (promo.stage_slug && promo.stage_slug !== stage.slug) {
+        throw new Error("Code promo non valable pour ce stage");
       }
     }
 
     const promoDiscountCents = promo
-      ? Math.round(listPriceCents * (promo.discount_percent / 100))
+      ? (promo.discount_amount_cents != null
+          ? Math.min(promo.discount_amount_cents, listPriceCents)
+          : Math.round(listPriceCents * ((promo.discount_percent ?? 0) / 100)))
       : 0;
     const totalAmountCents = listPriceCents - promoDiscountCents;
 
@@ -288,7 +300,12 @@ serve(async (req) => {
         ? "Tarif étudiant externe"
         : null;
 
-    const promoLabel = promo ? ` — Code promo ${promo.code} (-${promo.discount_percent}%)` : "";
+    const promoDiscountLabel = promo
+      ? (promo.discount_amount_cents != null
+          ? `-${(promoDiscountCents / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €`
+          : `-${promo.discount_percent}%`)
+      : "";
+    const promoLabel = promo ? ` — Code promo ${promo.code} (${promoDiscountLabel})` : "";
 
     const invoiceDescription = (effectivePaymentPlan === "deposit"
       ? (tierLabel
