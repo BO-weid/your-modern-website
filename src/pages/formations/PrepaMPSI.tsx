@@ -48,7 +48,8 @@ import logoE3aPolytech from '@/assets/ecoles/logo-e3a-polytech.png';
 import { useMemo } from 'react';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { generateCourseSchema, prepaMPSICourse, generateBreadcrumbSchema, generateFAQSchema } from '@/lib/schemas';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';;
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { ProfessorSilhouette } from '@/components/ProfessorCards';
 const stats = [{
   value: '24',
   label: 'étudiants maximum par classe',
@@ -660,8 +661,16 @@ const PrepaMPSI = () => {
                       {professorEstablishments[professor.name] && <div className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-md">
                           {professorEstablishments[professor.name]}
                         </div>}
-                      {professor.photo_url ? <img src={professor.photo_url} alt={professor.name} className="w-16 h-16 rounded-full object-cover mx-auto mb-3 group-hover:scale-105 transition-transform" /> : <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
-                          <GraduationCap className="w-8 h-8 text-primary" />
+                      {professor.photo_url ? <>
+                          <img src={professor.photo_url} alt={professor.name} onError={e => {
+                            e.currentTarget.style.display = 'none';
+                            (e.currentTarget.nextElementSibling as HTMLElement | null)?.classList.replace('hidden', 'flex');
+                          }} className="w-16 h-16 rounded-full object-cover mx-auto mb-3 group-hover:scale-105 transition-transform" />
+                          <div className="w-16 h-16 rounded-full bg-white/10 hidden items-end justify-center overflow-hidden mx-auto mb-3 group-hover:scale-105 transition-transform">
+                            <ProfessorSilhouette className="w-12 h-12" />
+                          </div>
+                        </> : <div className="w-16 h-16 rounded-full bg-white/10 flex items-end justify-center overflow-hidden mx-auto mb-3 group-hover:scale-105 transition-transform">
+                          <ProfessorSilhouette className="w-12 h-12" />
                         </div>}
                       <h4 className="font-semibold text-white text-sm">{professor.name}</h4>
                       <p className="text-xs text-primary">{professor.subject}</p>

@@ -198,11 +198,22 @@ const PrepaMPSIProfesseurs = () => {
                           className="bg-navy-deep rounded-2xl p-6 hover:bg-navy-deep/90 transition-all duration-300 hover:shadow-lg group"
                         >
                           {(professorPhotoOverrides[professor.name] || professor.photo_url) ? (
-                            <img 
-                              src={professorPhotoOverrides[professor.name] || professor.photo_url} 
-                              alt={professor.name}
-                              className="w-16 h-16 rounded-full object-cover mb-4 group-hover:scale-105 transition-transform"
-                            />
+                            <>
+                              <img
+                                src={professorPhotoOverrides[professor.name] || professor.photo_url}
+                                alt={professor.name}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                  (e.currentTarget.nextElementSibling as HTMLElement | null)?.classList.replace('hidden', 'flex');
+                                }}
+                                className="w-16 h-16 rounded-full object-cover mb-4 group-hover:scale-105 transition-transform"
+                              />
+                              <div className="w-16 h-16 rounded-full bg-white/10 hidden items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                                <span className="text-2xl font-serif font-bold text-white">
+                                  {professor.name.split(' ').map(n => n[0]).join('')}
+                                </span>
+                              </div>
+                            </>
                           ) : (
                             <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
                               <span className="text-2xl font-serif font-bold text-white">

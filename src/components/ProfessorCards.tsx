@@ -1,8 +1,37 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { GraduationCap, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
+
+// Silhouette affichée quand un professeur n'a pas de photo (ou que l'image ne charge pas)
+export const ProfessorSilhouette = ({ className = 'w-full h-full' }: { className?: string }) => (
+  <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
+    <circle cx="50" cy="38" r="17" className="fill-white/15" />
+    <path d="M50 60c-17 0-29 9.5-31 24.5V100h62V84.5C79 69.5 67 60 50 60z" className="fill-white/15" />
+  </svg>
+);
+
+// Photo avec repli automatique sur la silhouette si l'image est absente ou cassée
+const ProfessorPhoto = ({ photoUrl, name }: { photoUrl: string | null; name: string }) => {
+  const [broken, setBroken] = useState(false);
+  if (!photoUrl || broken) {
+    return (
+      <div className="w-full h-full flex items-end justify-center overflow-hidden">
+        <ProfessorSilhouette className="w-28 h-28 -mb-1" />
+      </div>
+    );
+  }
+  return (
+    <img
+      src={photoUrl}
+      alt={name}
+      onError={() => setBroken(true)}
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+    />
+  );
+};
 
 // Anciens établissements : badge + ligne « Ancien professeur à … »
 const professorEstablishments: Record<string, string> = {
@@ -121,17 +150,7 @@ const ProfessorCards = ({
                       {professorEstablishments[professor.name] || professorCurrentEstablishments[professor.name]}
                     </div>
                   )}
-                  {professor.photo_url ? (
-                    <img
-                      src={professor.photo_url}
-                      alt={professor.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center">
-                      <GraduationCap className="w-10 h-10 text-primary" />
-                    </div>
-                  )}
+                  <ProfessorPhoto photoUrl={professor.photo_url} name={professor.name} />
                 </div>
 
                 {/* Info */}
