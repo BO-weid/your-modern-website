@@ -11,6 +11,7 @@ import { JPOBanner } from '@/components/JPOBanner';
 import BrochureCTA from '@/components/BrochureCTA';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 import ProfessorCards from '@/components/ProfessorCards';
+import { LabAnnouncementSection } from '@/components/LabAnnouncementSection';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 import etudiantsClasseHero from '@/assets/etudiants-classe-hero.jpg';
 import coursEncadrement from '@/assets/travail/cours-encadrement.jpg';
@@ -386,6 +387,9 @@ const PrepaMP52 = () => {
           </div>
         </div>
       </section>
+
+      {/* Laboratoire — nouveau à la rentrée 2026 */}
+      <LabAnnouncementSection />
 
       {/* CTA Brochure discret */}
       <BrochureCTA variant="inline" text="Télécharger notre brochure complète" />

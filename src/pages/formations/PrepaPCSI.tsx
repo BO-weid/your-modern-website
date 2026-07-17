@@ -12,6 +12,7 @@ import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
 import RepartitionHoraire from '@/components/RepartitionHoraire';
+import { LabAnnouncementSection } from '@/components/LabAnnouncementSection';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const PrepaPCSI = () => {
@@ -52,6 +53,7 @@ const PrepaPCSI = () => {
     "Encadrement personnalisé et suivi individuel",
     "Colles hebdomadaires dans toutes les matières",
     "Concours blancs réguliers en conditions réelles",
+    "Laboratoire sur place pour les manipulations et les TIPE (dès la rentrée 2026)",
     "Préparation spécifique aux concours (CCINP, Mines-Ponts, Centrale, X-ENS)",
     "Accès aux écoles d'ingénieurs les plus prestigieuses",
   ];
@@ -164,6 +166,9 @@ const PrepaPCSI = () => {
           </div>
         </div>
       </section>
+
+      {/* Laboratoire — nouveau à la rentrée 2026 */}
+      <LabAnnouncementSection />
 
       {/* Professeurs — très tôt dans la page */}
       <ProfessorCards filiere="pcsi" title="professeurs en PCSI" subtitle="L'équipe pédagogique complète de la classe PCSI : des professeurs d'excellence issus des meilleures classes préparatoires parisiennes." maxCards={12} priorityNames={[]} />

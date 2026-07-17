@@ -15,6 +15,7 @@ import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { RankingTable } from '@/components/RankingTable';
 import { SeriousYearSection } from '@/components/SeriousYearSection';
 import { WhyChooseWeidSection } from '@/components/WhyChooseWeidSection';
+import { LabAnnouncementSection } from '@/components/LabAnnouncementSection';
 import { Button } from '@/components/ui/button';
 import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -1209,6 +1210,9 @@ const PrepaMPSI = () => {
           <TPPhotoCarousel />
         </div>
       </section>
+
+      {/* Laboratoire — nouveau à la rentrée 2026 */}
+      <LabAnnouncementSection compact />
 
       {/* Nos filières - Organigramme */}
       <ParcoursOrganigramme />

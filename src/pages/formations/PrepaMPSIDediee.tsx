@@ -11,6 +11,7 @@ import { JPOBanner } from '@/components/JPOBanner';
 import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
 import RepartitionHoraire from '@/components/RepartitionHoraire';
 import ProfessorCards from '@/components/ProfessorCards';
+import { LabAnnouncementSection } from '@/components/LabAnnouncementSection';
 import BrochureCTA from '@/components/BrochureCTA';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
@@ -346,6 +347,9 @@ const PrepaMPSIDediee = () => {
           </div>
         </div>
       </section>
+
+      {/* Laboratoire — nouveau à la rentrée 2026 */}
+      <LabAnnouncementSection />
 
       {/* CTA Brochure discret */}
       <BrochureCTA variant="inline" text="Télécharger notre brochure complète" />
