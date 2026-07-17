@@ -4,6 +4,7 @@ import { GraduationCap, ArrowRight } from 'lucide-react';
 import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
 
+// Anciens établissements : badge + ligne « Ancien professeur à … »
 const professorEstablishments: Record<string, string> = {
   'Pierre Rizkallah': 'Ginette',
   'Philippe Gallic': 'Henri IV',
@@ -13,6 +14,15 @@ const professorEstablishments: Record<string, string> = {
   'Samy Sissaid': 'Polytechnique',
 };
 
+// Établissements actuels : badge uniquement (le poste est en cours)
+const professorCurrentEstablishments: Record<string, string> = {
+  'Stéphane Gonnord': 'Lycée du Parc',
+  'Thomas Pochart': 'Polytechnique',
+  'Sophie Donné': 'Stanislas',
+  'Hervé Affriat': 'Stanislas',
+  'Nicolas Schaeffer': 'ENS Rennes',
+};
+
 const professorCVShort: Record<string, string> = {
   'Philippe Gallic': 'Plus de 20 ans d\'enseignement en CPGE au lycée Henri IV.',
   'Catherine Velay': 'Professeur agrégée de physique, ancienne enseignante à Louis Le Grand.',
@@ -20,6 +30,14 @@ const professorCVShort: Record<string, string> = {
   'Daniel Saadoun': 'Professeur agrégé de lettres, ancien enseignant au lycée Saint-Louis.',
   'Axel Delmotte': 'Professeur de mathématiques, co-fondateur de WeiD.',
   'Samy Sissaid': 'Diplômé de l\'École Polytechnique, professeur de sciences de l\'ingénieur.',
+  'Nicolas Schaeffer': 'Docteur et agrégé de mathématiques (ENS Rennes), auteur d\'un manuel de référence pour la MPSI.',
+  'Emmanuel Treilleux': 'Professeur de mathématiques en classe préparatoire scientifique.',
+  'Anatole Bauduin': 'Professeur agrégé de physique.',
+  'Hervé Affriat': 'Encadre les TP de physique et le TIPE, également au lycée Stanislas.',
+  'Thomas Pochart': 'Polytechnicien (X2019), doctorant en physique. Enseigne également à Henri IV.',
+  'Stéphane Gonnord': 'Professeur au lycée du Parc, auteur de manuels de référence.',
+  'Sophie Donné': 'Professeure d\'anglais en prépa MP au lycée Stanislas.',
+  'Wenqi Shu-Quartier-dit-Maire': 'Professeure agrégée en sciences industrielles de l\'ingénieur.',
 };
 
 interface ProfessorCardsProps {
@@ -98,9 +116,9 @@ const ProfessorCards = ({
               >
                 {/* Photo */}
                 <div className="relative h-40 bg-navy-deep flex items-center justify-center">
-                  {professorEstablishments[professor.name] && (
+                  {(professorEstablishments[professor.name] || professorCurrentEstablishments[professor.name]) && (
                     <div className="absolute top-3 right-3 bg-primary text-primary-foreground text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-md z-10">
-                      {professorEstablishments[professor.name]}
+                      {professorEstablishments[professor.name] || professorCurrentEstablishments[professor.name]}
                     </div>
                   )}
                   {professor.photo_url ? (
