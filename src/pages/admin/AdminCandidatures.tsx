@@ -690,9 +690,27 @@ const AdminCandidatures = () => {
         .eq('id', id);
       if (error) throw error;
     },
+    // Optimistic : la carte reste dans la colonne cible pendant l'aller-retour
+    // Supabase, sinon le drag & drop semble « annulé » le temps du refetch.
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: ['admin-candidatures'] });
+      const previous = queryClient.getQueryData<any[]>(['admin-candidatures']);
+      queryClient.setQueryData<any[]>(['admin-candidatures'], old =>
+        old?.map(c => (c.id === id ? { ...c, status } : c))
+      );
+      return { previous };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['admin-candidatures'], context.previous);
+      }
+      toast({ title: 'Erreur lors de la mise à jour du statut', variant: 'destructive' });
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
       toast({ title: 'Statut mis à jour' });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
     },
   });
 
@@ -1304,7 +1322,13 @@ const AdminCandidatures = () => {
   const handleColumnDragEnd = useCallback((result: DropResult) => {
     const { destination, source, type } = result;
 
-    if (!destination || (destination.index === source.index)) {
+    // Ne comparer les index qu'au sein d'un même droppable : déposer la 1ère
+    // carte d'une colonne (index 0) dans une colonne vide (index 0) est un
+    // vrai déplacement, pas un no-op.
+    if (!destination) {
+      return;
+    }
+    if (destination.droppableId === source.droppableId && destination.index === source.index) {
       return;
     }
 
@@ -1316,6 +1340,11 @@ const AdminCandidatures = () => {
     }
     
     if (type === 'CARD') {
+      // Pas de réordonnancement intra-colonne (tri par date) : ignorer un drop
+      // dans la colonne d'origine plutôt que de re-poser le même statut.
+      if (destination.droppableId === source.droppableId) {
+        return;
+      }
       const candidatureId = result.draggableId.replace('card-', '');
       const newStatus = destination.droppableId.replace('column-', '');
       if (newStatus === 'ascension') {
