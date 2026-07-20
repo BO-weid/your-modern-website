@@ -35,7 +35,7 @@ export const Footer = () => {
             <Link to="/" className="group flex items-center gap-3 mb-6">
               <img 
                 src={weidLogoWhite} 
-                alt="WeiD Logo" 
+                alt="WeiD — Enseignement supérieur privé"
                 className="h-10 w-10 transition-transform duration-300 group-hover:scale-110"
               />
               <span className="hidden md:inline text-2xl font-serif font-bold text-foreground transition-colors duration-300 group-hover:text-primary group-hover:drop-shadow-[0_0_12px_rgba(224,121,43,0.3)]">
@@ -43,7 +43,7 @@ export const Footer = () => {
               </span>
             </Link>
             <p className="text-foreground/60 mb-6 max-w-sm">
-              Établissement d'enseignement supérieur. 
+              Établissement d'enseignement supérieur privé.
               Une éducation académiquement ambitieuse, humainement respectueuse, socialement responsable.
             </p>
             <div className="flex items-center gap-2 text-foreground/60 mb-2">
@@ -113,7 +113,7 @@ export const Footer = () => {
         {/* Bottom Bar */}
         <div className="border-t border-border/50 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-foreground/50 text-sm">
-            © {new Date().getFullYear()} WeiD Education. Tous droits réservés.
+            © {new Date().getFullYear()} WeiD Education, établissement d'enseignement supérieur privé. Tous droits réservés.
           </p>
           <div className="flex flex-wrap justify-center gap-6 text-sm">
             <Link to="/mentions-legales" className="text-foreground/50 hover:text-primary transition-colors">

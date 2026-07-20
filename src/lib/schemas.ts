@@ -12,11 +12,12 @@ const LOGO_URL = `${SITE_URL}/images/logo-weid.png`;
 export const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "EducationalOrganization",
-  "name": "WeiD Education",
+  "name": "WeiD Education — Établissement d'enseignement supérieur privé",
   "alternateName": "WeiD",
+  "legalName": "WEID SAS",
   "url": SITE_URL,
   "logo": LOGO_URL,
-  "description": "WeiD Education est un groupe d'enseignement supérieur français spécialisé dans les classes préparatoires aux grandes écoles (CPGE) avec les plus petits effectifs de Paris : 28 étudiants maximum par classe. Prépa ECG, Prépa MPSI et programme School Talents pour sportifs de haut niveau.",
+  "description": "WeiD Education est un groupe d'enseignement supérieur privé français spécialisé dans les classes préparatoires aux grandes écoles (CPGE) avec les plus petits effectifs de Paris : 28 étudiants maximum par classe. Prépa ECG, Prépa MPSI et programme School Talents pour sportifs de haut niveau.",
   "foundingDate": "2020",
   "address": {
     "@type": "PostalAddress",
@@ -61,12 +62,13 @@ export const organizationSchema = {
 export const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "WeiD Education",
+  "name": "WeiD Education — Enseignement supérieur privé",
   "url": SITE_URL,
-  "description": "Classes préparatoires aux grandes écoles : Prépa ECG, Prépa MPSI, School Talents. Paris, France.",
+  "description": "Classes préparatoires privées aux grandes écoles : Prépa ECG, Prépa MPSI, School Talents. Paris, France.",
   "publisher": {
     "@type": "EducationalOrganization",
-    "name": "WeiD Education",
+    "name": "WeiD Education — Établissement d'enseignement supérieur privé",
+    "legalName": "WEID SAS",
     "url": SITE_URL
   }
 };

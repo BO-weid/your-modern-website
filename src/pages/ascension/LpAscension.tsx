@@ -277,7 +277,7 @@ function ProfsCarousel() {
 }
 
 export default function LandingAscension() {
-  usePageTitle("WeiD Ascension — Réussir votre deuxième année d'ECG");
+  usePageTitle("WeiD Ascension, prépa privée en ligne — Réussir votre deuxième année d'ECG");
 
   // Meta : arrivée sur la landing du trafic payant (ViewContent, une fois).
   useEffect(() => {

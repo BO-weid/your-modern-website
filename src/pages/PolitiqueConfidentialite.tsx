@@ -65,7 +65,7 @@ const PolitiqueConfidentialite = () => {
               </div>
               <div className="bg-card border border-border rounded-xl p-6">
                 <p className="text-foreground/80">
-                  Le responsable du traitement des données personnelles est <strong>WeiD Education SAS</strong>, 67 avenue Raymond Poincaré, 75116 Paris.
+                  Le responsable du traitement des données personnelles est <strong>WEID SAS (WeiD Education), établissement d'enseignement supérieur privé</strong>, 67 avenue Raymond Poincaré, 75116 Paris.
                 </p>
               </div>
             </motion.div>

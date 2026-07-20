@@ -109,7 +109,7 @@ La propriété de connaissances s'est substituée à la propriété de titres et
 
 const FAQ = () => {
   useDocumentHead({
-    title: 'FAQ \u2014 Questions Fr\u00e9quentes | WeiD Education',
+    title: 'FAQ \u2014 Questions Fr\u00e9quentes | WeiD Education, pr\u00e9pa priv\u00e9e',
     description: 'Retrouvez les r\u00e9ponses aux questions fr\u00e9quentes sur les classes pr\u00e9paratoires WeiD Education : admissions, tarifs, programmes, m\u00e9thodes p\u00e9dagogiques et r\u00e9sultats.',
     canonicalUrl: 'https://weid.education/faq',
   });

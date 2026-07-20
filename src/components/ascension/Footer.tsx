@@ -24,7 +24,7 @@ export function Footer() {
           </p>
           <p className="mt-4 text-xs text-cream/40">
             {/* Rappel : Ascension est édité par la société WeiD (facturation Stripe). */}
-            WeiD Education : une éducation académiquement ambitieuse, humainement respectueuse, socialement responsable.
+            WeiD Education, établissement d'enseignement supérieur privé : une éducation académiquement ambitieuse, humainement respectueuse, socialement responsable.
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export function Footer() {
 
       <div className="border-t border-cream/10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-6 py-6 text-xs text-cream/50">
-          <span>© {new Date().getFullYear()} WeiD Ascension — Société WeiD.</span>
+          <span>© {new Date().getFullYear()} WeiD Ascension — WEID SAS, établissement d'enseignement supérieur privé.</span>
           <Link
             to="/mentions-legales"
             className="underline-offset-4 hover:text-cream hover:underline"

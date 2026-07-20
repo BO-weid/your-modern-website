@@ -20,8 +20,8 @@ import { useMemo } from 'react';
 
 const Index = () => {
   useDocumentHead({
-    title: 'WeiD Education — Classes Préparatoires d\'Excellence à Paris',
-    description: 'WeiD Education : classes préparatoires aux grandes écoles (CPGE) à Paris. Prépa ECG, Prépa MPSI et programme School Talents pour sportifs de haut niveau.',
+    title: 'WeiD Education, prépa privée — Classes Préparatoires d\'Excellence à Paris',
+    description: 'WeiD Education, établissement d\'enseignement supérieur privé : classes préparatoires aux grandes écoles (CPGE) à Paris. Prépa ECG, Prépa MPSI et programme School Talents pour sportifs de haut niveau.',
     canonicalUrl: 'https://weid.education/',
   });
 

@@ -94,10 +94,10 @@ const LandingPageThankYou = () => {
 
   useEffect(() => {
     if (page) {
-      document.title = `Merci ! - ${page.hero_title || page.title || 'WeiD'}`;
+      document.title = `Merci ! - ${page.hero_title || page.title || 'WeiD, prépa privée'}`;
     }
     return () => {
-      document.title = "WeiD - Établissement d'enseignement supérieur";
+      document.title = "WeiD - Établissement d'enseignement supérieur privé";
     };
   }, [page]);
 

@@ -267,7 +267,7 @@ const SchoolTalents = () => {
   const { data: testimonials = [] } = useTalentsTestimonials();
 
   useDocumentHead({
-    title: 'School Talents Paris \u2014 Programme pour Sportifs de Haut Niveau | WeiD Education',
+    title: 'School Talents Paris \u2014 Programme pour Sportifs de Haut Niveau | WeiD Education, \u00e9tablissement priv\u00e9',
     description: 'School Talents : programme d\'excellence pour sportifs de haut niveau \u00e0 Paris, en classes de 28 \u00e9tudiants maximum. Conciliez sport de haut niveau et pr\u00e9paration aux grandes \u00e9coles avec un accompagnement personnalis\u00e9.',
     canonicalUrl: 'https://weid.education/formations/school-talents',
   });

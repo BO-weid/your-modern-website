@@ -12,8 +12,9 @@ const STAGES_BASE = `${BASE_URL}/formations/prepa-ecg/stages`;
 
 const PROVIDER = {
   '@type': 'EducationalOrganization',
-  name: 'WeiD Education',
+  name: "WeiD Education — Établissement d'enseignement supérieur privé",
   alternateName: ['WeiD Prépa', 'Wade'],
+  legalName: 'WEID SAS',
   url: BASE_URL,
 };
 
@@ -32,7 +33,7 @@ const COMMON_KEYWORDS =
 /** SEO par slug de stage. */
 export const STAGE_SEO: Record<string, StageSeo> = {
   'summer-camp': {
-    title: 'Summer Camp Maths & Sport WeiD (Wade) — Stage de pré-rentrée prépa à Blois',
+    title: 'Summer Camp Maths & Sport WeiD (Wade), prépa privée — Stage de pré-rentrée prépa à Blois',
     description:
       "Le Summer Camp WeiD : stage intensif de mathématiques et de sport à Blois pour préparer son entrée en classe préparatoire. Cours de maths le matin, tennis ou aventure l'après-midi, hébergement sur place. Du 22 au 29 août 2026.",
     keywords:
@@ -67,7 +68,7 @@ export const STAGE_SEO: Record<string, StageSeo> = {
   },
 
   'pre-rentree': {
-    title: 'Stage de Pré-rentrée Maths WeiD (Wade) — De la terminale à la prépa',
+    title: 'Stage de Pré-rentrée Maths WeiD (Wade), prépa privée — De la terminale à la prépa',
     description:
       "Stage de pré-rentrée en mathématiques (distanciel) pour passer de la terminale à la classe préparatoire. 7 séances du 10 au 20 août 2026, encadrées par les professeurs de WeiD Prépa. Maths appliquées et approfondies.",
     keywords:
@@ -98,7 +99,7 @@ export const STAGE_SEO: Record<string, StageSeo> = {
   },
 
   'maths-appliquees-2a': {
-    title: 'Stage Maths Appliquées 2e année WeiD (Wade) — Pré-rentrée prépa ECG',
+    title: 'Stage Maths Appliquées 2e année WeiD (Wade), prépa privée — Pré-rentrée prépa ECG',
     description:
       "Stage de pré-rentrée en mathématiques appliquées pour les étudiants passant en 2e année de prépa ECG. 15 heures en présentiel à Paris, du 25 au 29 août 2026, en effectifs réduits.",
     keywords:
@@ -128,7 +129,7 @@ export const STAGE_SEO: Record<string, StageSeo> = {
   },
 
   'weid-ascension': {
-    title: 'WeiD Ascension (Wade) — Accompagnement annuel en maths pour la prépa ECG',
+    title: 'WeiD Ascension (Wade), prépa privée — Accompagnement annuel en maths pour la prépa ECG',
     description:
       "WeiD Ascension : accompagnement hebdomadaire en mathématiques, en petits groupes, pour les étudiants de 2e année et khûbes de prépa ECG qui visent l'excellence. Présentiel ou distanciel.",
     keywords:
@@ -146,7 +147,7 @@ export const STAGE_SEO: Record<string, StageSeo> = {
   },
 
   'suivi-annuel': {
-    title: 'Suivi Annuel WeiD (Wade) — Préparer la prépa dès le lycée',
+    title: 'Suivi Annuel WeiD (Wade), prépa privée — Préparer la prépa dès le lycée',
     description:
       "Programme de suivi annuel personnalisé pour les lycéens (Première et Terminale) souhaitant intégrer une classe préparatoire et arriver préparés dès le premier jour.",
     keywords:
@@ -166,7 +167,7 @@ export const STAGE_SEO: Record<string, StageSeo> = {
 
 /** SEO de la page liste des stages. */
 export const STAGES_INDEX_SEO: StageSeo = {
-  title: 'Stages & Pré-rentrée Prépa ECG — WeiD (Wade) | Summer Camp, Maths',
+  title: 'Stages & Pré-rentrée Prépa ECG — WeiD (Wade), prépa privée | Summer Camp, Maths',
   description:
     "Découvrez les stages WeiD : Summer Camp Maths & Sport, stage de pré-rentrée en mathématiques, maths appliquées 2e année et accompagnement annuel. Des programmes intensifs pour réussir en classe préparatoire.",
   keywords:
@@ -176,10 +177,10 @@ export const STAGES_INDEX_SEO: StageSeo = {
   structuredData: {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Stages WeiD — Prépa ECG',
+    name: 'Stages WeiD — Prépa privée ECG',
     description: 'Liste des stages et programmes complémentaires WeiD pour la classe préparatoire ECG.',
     url: STAGES_BASE,
-    isPartOf: { '@type': 'WebSite', name: 'WeiD Education', url: BASE_URL },
+    isPartOf: { '@type': 'WebSite', name: 'WeiD Education — Enseignement supérieur privé', url: BASE_URL },
   },
 };
 
@@ -199,7 +200,7 @@ export function buildStageSeoFromDb(stage: {
 }): StageSeo {
   const slug = stage.slug ?? '';
   const canonicalUrl = `${STAGES_BASE}/${slug}`;
-  const title = `${stage.title ?? 'Stage WeiD'} — WeiD (Wade) Prépa ECG`;
+  const title = `${stage.title ?? 'Stage WeiD'} — WeiD (Wade), prépa privée ECG`;
   const description =
     stage.description?.slice(0, 300) ??
     stage.subtitle ??

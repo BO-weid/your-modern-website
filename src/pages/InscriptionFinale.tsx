@@ -222,7 +222,7 @@ const InscriptionFinale = () => {
   if (submitted) {
     return (
       <>
-        <SEOHead title="Inscription finalisée | WeiD" description="Inscription finalisée avec succès" />
+        <SEOHead title="Inscription finalisée | WeiD, prépa privée" description="Inscription finalisée avec succès" />
         <div className="min-h-screen bg-gradient-to-b from-[hsl(220,25%,6%)] to-[hsl(220,20%,10%)] flex items-center justify-center p-4">
           <Card className="max-w-lg w-full bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
             <CardContent className="pt-8 pb-8 text-center">
@@ -242,7 +242,7 @@ const InscriptionFinale = () => {
 
   return (
     <>
-      <SEOHead title="Finaliser mon inscription | WeiD" description="Finalisez votre inscription en classe préparatoire WeiD" />
+      <SEOHead title="Finaliser mon inscription | WeiD, prépa privée" description="Finalisez votre inscription en classe préparatoire WeiD" />
       <div className="min-h-screen bg-gradient-to-b from-[hsl(220,25%,6%)] to-[hsl(220,20%,10%)] py-12 px-4">
         <div className="max-w-3xl mx-auto">
           {/* Header */}

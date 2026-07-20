@@ -19,7 +19,7 @@ interface DocumentHeadOptions {
 const STRUCTURED_DATA_ID = 'page-structured-data';
 
 const DEFAULT_OG_IMAGE = 'https://weid.education/images/og-weid-education.png';
-const DEFAULT_SITE_NAME = 'WeiD Education';
+const DEFAULT_SITE_NAME = 'WeiD Education — Enseignement supérieur privé';
 const DEFAULT_LOCALE = 'fr_FR';
 
 function setMetaTag(attr: string, key: string, content: string) {

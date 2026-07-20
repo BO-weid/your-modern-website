@@ -43,7 +43,7 @@ const JPOConfirmation = () => {
   return (
     <>
       <SEOHead
-        title="Confirmation JPO — WeiD"
+        title="Confirmation JPO — WeiD, prépa privée"
         description="Confirmation de votre présence à la Journée Portes Ouvertes WeiD."
       />
       <main className="min-h-[70vh] flex items-center justify-center px-4 py-20">

@@ -53,7 +53,7 @@ const SummerCampInscription = () => {
   });
 
   useEffect(() => {
-    document.title = "Inscription — Summer Camp WeiD";
+    document.title = "Inscription — Summer Camp WeiD, prépa privée";
   }, []);
 
   const update = (k: keyof typeof form, v: string) =>

@@ -223,7 +223,7 @@ const TeamCard = ({ member, index }: { member: TeamMember; index: number }) => (
 
 const Actionnaires = () => {
   useEffect(() => {
-    document.title = "Actionnaires | WeiD Education";
+    document.title = "Actionnaires | WeiD Education, prépa privée";
   }, []);
 
   return (

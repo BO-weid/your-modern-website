@@ -68,7 +68,7 @@ const PrepaECG = () => {
   ]), []);
 
   useDocumentHead({
-    title: 'Prépa ECG Paris — Classe Préparatoire ECG | WeiD Education',
+    title: 'Prépa ECG Paris — Classe Préparatoire ECG | WeiD Education, prépa privée',
     description: 'Prépa ECG à Paris en classes de 28 étudiants maximum : la prépa économique et commerciale avec les plus petits effectifs de Paris. Programme, accompagnement personnalisé et résultats pour intégrer HEC, ESSEC, ESCP.',
     canonicalUrl: 'https://weid.education/formations/prepa-ecg',
   });

@@ -108,7 +108,7 @@ const BlogPost = () => {
   }, [post]);
 
   useDocumentHead({
-    title: post?.meta_title || (post?.title ? post.title + ' | WeiD Education' : 'Blog | WeiD Education'),
+    title: post?.meta_title || (post?.title ? post.title + ' | WeiD Education, prépa privée' : 'Blog | WeiD Education, prépa privée'),
     description: post?.meta_description || post?.excerpt || "Découvrez nos articles sur les classes préparatoires et l'orientation post-bac.",
     canonicalUrl: 'https://weid.education/blog/' + (post?.slug || ''),
     ogImage: post?.featured_image || undefined,

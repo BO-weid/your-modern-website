@@ -44,14 +44,14 @@ const LandingPage = () => {
   // Set page title and meta
   useEffect(() => {
     if (page) {
-      document.title = page.meta_title || page.hero_title || page.title || 'WeiD';
+      document.title = page.meta_title || page.hero_title || page.title || 'WeiD, prépa privée';
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc && page.meta_description) {
         metaDesc.setAttribute('content', page.meta_description);
       }
     }
     return () => {
-      document.title = 'WeiD - Établissement d\'enseignement supérieur';
+      document.title = 'WeiD - Établissement d\'enseignement supérieur privé';
     };
   }, [page]);
 

@@ -16,7 +16,7 @@ import { Section, CTAButton } from "@/components/ascension/ui";
 */
 
 export default function Connexion() {
-  usePageTitle("Espace éducatif — WeiD Ascension");
+  usePageTitle("Espace éducatif — WeiD Ascension, prépa privée en ligne");
   return (
     <Section tone="navy">
       <div className="mx-auto grid max-w-4xl gap-10 md:grid-cols-2">

@@ -12,10 +12,11 @@ import { Section, SectionHeading } from "@/components/ascension/ui";
 */
 
 const editeur = [
-  "WeiD Education SAS — Société par Actions Simplifiée",
+  "WEID SAS (nom commercial : WeiD Education) — Société par Actions Simplifiée",
+  "Établissement d'enseignement supérieur privé",
   "Date de création : 8 juin 2022",
   "SIREN : 914 277 355",
-  "SIRET : 914 277 355 00022",
+  "SIRET : 914 277 355 00048",
   "RCS Paris B 914 277 355",
   "N° TVA intracommunautaire : FR34 914 277 355",
   "Code NAF : 8542Z — Enseignement supérieur",
@@ -30,6 +31,8 @@ const coordonnees = [
 
 const hebergeur = [
   "Vercel Inc.",
+  "440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis",
+  "Site web : vercel.com",
 ];
 
 const propriete = [
@@ -68,14 +71,14 @@ function Prose({ paragraphs }: { paragraphs: string[] }) {
 }
 
 export default function MentionsLegales() {
-  usePageTitle("Mentions légales — WeiD Ascension");
+  usePageTitle("Mentions légales — WeiD Ascension, prépa privée en ligne");
   return (
     <>
       <Section tone="navy">
         <SectionHeading
           eyebrow="Informations légales"
           title="Mentions légales"
-          subtitle="Informations légales relatives au site WeiD Ascension, un programme édité par la société WeiD Education."
+          subtitle="Informations légales relatives au site WeiD Ascension, un programme édité par WeiD Education, établissement d'enseignement supérieur privé."
         />
       </Section>
 

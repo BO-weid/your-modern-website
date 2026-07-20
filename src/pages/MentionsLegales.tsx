@@ -51,7 +51,10 @@ const MentionsLegales = () => {
               </div>
               <div className="bg-card border border-border rounded-xl p-6 space-y-3">
                 <p className="text-foreground/80">
-                  <strong>WeiD Education SAS</strong>
+                  <strong>WEID SAS (nom commercial : WeiD Education)</strong>
+                </p>
+                <p className="text-foreground/70">
+                  Établissement d'enseignement supérieur privé
                 </p>
                 <p className="text-foreground/70">
                   Société par Actions Simplifiée (SAS)
@@ -63,7 +66,7 @@ const MentionsLegales = () => {
                   SIREN : 914 277 355
                 </p>
                 <p className="text-foreground/70">
-                  SIRET : 914 277 355 00022
+                  SIRET : 914 277 355 00048
                 </p>
                 <p className="text-foreground/70">
                   RCS Paris B 914 277 355
@@ -119,7 +122,10 @@ const MentionsLegales = () => {
               <h2 className="text-2xl font-serif font-bold text-foreground mb-4">Hébergement</h2>
               <div className="bg-card border border-border rounded-xl p-6 space-y-2">
                 <p className="text-foreground/80">
-                  <strong>Lovable</strong>
+                  <strong>Lovable Labs Incorporated</strong>
+                </p>
+                <p className="text-foreground/70">
+                  Représentant en Europe : Lovable Labs AB, Regeringsgatan 25, 111 53 Stockholm, Suède
                 </p>
                 <p className="text-foreground/70">
                   Site web : lovable.dev

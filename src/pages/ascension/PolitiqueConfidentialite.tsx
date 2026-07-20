@@ -79,7 +79,7 @@ function Prose({ paragraphs }: { paragraphs: string[] }) {
 }
 
 export default function PolitiqueConfidentialite() {
-  usePageTitle("Politique de confidentialité — WeiD Ascension");
+  usePageTitle("Politique de confidentialité — WeiD Ascension, prépa privée en ligne");
   return (
     <>
       <Section tone="navy">

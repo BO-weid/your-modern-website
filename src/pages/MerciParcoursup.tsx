@@ -27,7 +27,7 @@ const MerciParcoursup = () => {
   return (
     <>
       <SEOHead
-        title={`${titles[reponse] || "Merci"} · WeiD`}
+        title={`${titles[reponse] || "Merci"} · WeiD, prépa privée`}
         description="Merci pour votre réponse. L'équipe WeiD revient vers vous."
       />
       <main className="min-h-[70vh] flex items-center justify-center px-4 py-20">

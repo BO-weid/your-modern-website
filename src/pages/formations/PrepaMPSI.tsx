@@ -198,7 +198,7 @@ const tpPhotos = [
 
 const TPPhotoCarousel = () => {
   useDocumentHead({
-    title: 'Prépa Scientifique Paris — MPSI & PCSI | WeiD Éducation',
+    title: 'Prépa Scientifique Paris — MPSI & PCSI | WeiD Education, prépa privée',
     description: 'Prépa scientifique à Paris en classes de 24 étudiants maximum : MPSI vers MP et PCSI vers PSI/PC. Formation d\'excellence et accompagnement personnalisé pour intégrer Polytechnique, Centrale, Mines.',
     canonicalUrl: 'https://weid.education/formations/prepa-scientifique',
   });
