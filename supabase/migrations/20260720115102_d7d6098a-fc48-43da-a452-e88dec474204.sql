@@ -1,0 +1,4 @@
+UPDATE public.professors
+SET title = 'Professeure agrégée de lettres modernes',
+    bio = 'Normalienne (Ulm), titulaire d''un doctorat en études latines, agrégée de lettres modernes, Juliette de Dieuleveult a travaillé en cabinets ministériels (Recherche, Agriculture et Économie) comme responsable des discours du Ministre et en marketing chez L''Oréal. Docteur en études latines et théologie, elle est chercheuse en littérature patristique, spécialiste de saint Augustin. Outre ses publications scientifiques, elle a récemment fait paraître un Saint Augustin autrement  aux éditions Parole & Silence.'
+WHERE id = '19b76008-a1b8-4750-add8-a65013827c5b';
