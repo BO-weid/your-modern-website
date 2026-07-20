@@ -3564,6 +3564,48 @@ export type Database = {
         }
         Relationships: []
       }
+      math_test_config_backup_20260717: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          is_active: boolean | null
+          program: string | null
+          pts_correct: number | null
+          pts_incorrect: number | null
+          pts_vide: number | null
+          question_number: number | null
+          reponse_correcte: string | null
+          updated_at: string | null
+          version: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          program?: string | null
+          pts_correct?: number | null
+          pts_incorrect?: number | null
+          pts_vide?: number | null
+          question_number?: number | null
+          reponse_correcte?: string | null
+          updated_at?: string | null
+          version?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          program?: string | null
+          pts_correct?: number | null
+          pts_incorrect?: number | null
+          pts_vide?: number | null
+          question_number?: number | null
+          reponse_correcte?: string | null
+          updated_at?: string | null
+          version?: number | null
+        }
+        Relationships: []
+      }
       math_test_inscriptions: {
         Row: {
           candidature_id: string | null
@@ -5047,10 +5089,10 @@ export type Database = {
         Args: { p_code: string; p_stage_slug?: string }
         Returns: {
           code: string
-          discount_percent: number | null
-          discount_amount_cents: number | null
-          stage_slug: string | null
+          discount_amount_cents: number
+          discount_percent: number
           partner_name: string
+          stage_slug: string
         }[]
       }
     }
