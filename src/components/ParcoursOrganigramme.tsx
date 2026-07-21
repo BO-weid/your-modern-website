@@ -19,6 +19,7 @@ const ParcoursOrganigramme = () => {
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Chaque filière de 1re année offre deux options en 2e année.
             Toutes mènent aux mêmes grandes écoles d'excellence.
+            La filière PSI, accessible depuis la MPSI comme depuis la PCSI, ouvrira chez WeiD à la rentrée 2028.
           </p>
         </motion.div>
 
@@ -38,17 +39,30 @@ const ParcoursOrganigramme = () => {
                 <div className="text-sm text-white/70 mt-1">Maths, Physique, Sciences de l'Ingénieur</div>
               </div>
 
-              {/* Arrow straight */}
-              <div className="relative w-full max-w-xs h-12 flex items-center justify-center">
-                <div className="absolute left-1/2 top-0 w-0.5 h-full bg-border" />
+              {/* Arrow split */}
+              <div className="relative w-full max-w-xs h-16 flex items-center justify-center">
+                <div className="absolute left-1/2 top-0 w-0.5 h-4 bg-border" />
+                <div className="absolute top-4 left-[25%] right-[25%] h-0.5 bg-border" />
+                <div className="absolute left-[25%] top-4 w-0.5 h-12 bg-border" />
+                <div className="absolute right-[25%] top-4 w-0.5 h-12 bg-border" />
               </div>
 
-              {/* MP only */}
-              <div className="w-full max-w-xs">
-                <div className="bg-primary/10 border-2 border-primary rounded-xl px-6 py-4 text-center">
-                  <div className="text-xl font-serif font-bold text-primary">MP</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">MP*</div>
-                  <div className="text-xs text-muted-foreground mt-2">Option SI ou option Informatique</div>
+              {/* Options */}
+              <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
+                <div className="text-center">
+                  <div className="text-xs text-muted-foreground mb-2 font-medium">Option Info ou SI</div>
+                  <div className="bg-primary/10 border-2 border-primary rounded-xl px-4 py-3">
+                    <div className="text-lg font-serif font-bold text-primary">MP</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">MP*</div>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="text-xs text-muted-foreground mb-2 font-medium">Option SI</div>
+                  <div className="bg-primary/10 border-2 border-primary border-dashed rounded-xl px-4 py-3">
+                    <div className="text-lg font-serif font-bold text-primary">PSI</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">PSI*</div>
+                    <div className="mt-1 inline-block bg-primary text-primary-foreground text-[9px] font-semibold px-2 py-0.5 rounded-full">Rentrée 2028</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -74,9 +88,10 @@ const ParcoursOrganigramme = () => {
               <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
                 <div className="text-center">
                   <div className="text-xs text-muted-foreground mb-2 font-medium">Option SI</div>
-                  <div className="bg-primary/10 border-2 border-primary rounded-xl px-4 py-3">
+                  <div className="bg-primary/10 border-2 border-primary border-dashed rounded-xl px-4 py-3">
                     <div className="text-lg font-serif font-bold text-primary">PSI</div>
                     <div className="text-[10px] text-muted-foreground mt-0.5">PSI*</div>
+                    <div className="mt-1 inline-block bg-primary text-primary-foreground text-[9px] font-semibold px-2 py-0.5 rounded-full">Rentrée 2028</div>
                   </div>
                 </div>
                 <div className="text-center">
@@ -89,6 +104,13 @@ const ParcoursOrganigramme = () => {
               </div>
             </div>
           </div>
+
+          {/* PSI 2028 note */}
+          <p className="mt-8 text-center text-sm text-muted-foreground max-w-2xl mx-auto">
+            <strong className="text-foreground">Filière PSI :</strong> ouverture chez WeiD à la rentrée 2028.
+            Elle concernera les étudiants qui entrent en MPSI ou en PCSI en septembre 2027,
+            et sera accessible depuis les deux filières de 1re année (option SI).
+          </p>
 
           {/* Common destination */}
           <motion.div

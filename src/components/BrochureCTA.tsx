@@ -46,7 +46,7 @@ const BrochureCTA = ({ variant = 'inline', text, program = 'prepa-scientifique' 
 
   if (variant === 'card') {
     const items = [
-      'Programme détaillé des filières MPSI, PCSI, MP, PSI et PC',
+      'Programme détaillé des filières MPSI, PCSI, MP, PC et PSI (dès 2028)',
       'Profils et parcours de nos professeurs d\'excellence',
       'Débouchés et résultats aux concours',
       'Modalités d\'admission et frais de scolarité',

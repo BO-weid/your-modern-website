@@ -91,8 +91,9 @@ const PrepaPCSI = () => {
               pour les élèves passionnés par les sciences expérimentales et les sciences de l'ingénieur.
             </p>
             <p className="text-lg text-muted-foreground leading-relaxed mb-8 max-w-3xl mx-auto">
-              En 2e année, deux options s'offrent à vous : <strong className="text-foreground">option SI vers PSI/PSI*</strong> ou <strong className="text-foreground">option Chimie vers PC/PC*</strong>.
+              En 2e année, deux options s'offrent à vous : <strong className="text-foreground">option Chimie vers PC/PC*</strong> ou <strong className="text-foreground">option SI vers PSI/PSI*</strong>.
               Les deux mènent aux mêmes grandes écoles d'excellence.
+              La filière PSI ouvrira chez WeiD à la <strong className="text-foreground">rentrée 2028</strong> : elle concernera les étudiants qui entrent en PCSI (ou en MPSI) en septembre 2027.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
@@ -140,7 +141,7 @@ const PrepaPCSI = () => {
               {
                 icon: Cog,
                 title: "Deux options en 2e année",
-                description: "Option SI vers PSI/PSI* : accent sur les sciences de l'ingénieur. Option Chimie vers PC/PC* : approfondissement en chimie et physique."
+                description: "Option Chimie vers PC/PC* : approfondissement en chimie et physique. Option SI vers PSI/PSI* : accent sur les sciences de l'ingénieur — filière ouverte chez WeiD à partir de la rentrée 2028."
               },
               {
                 icon: Target,

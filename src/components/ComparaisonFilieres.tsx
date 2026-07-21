@@ -14,13 +14,14 @@ const matieres = [
 
 const filieres = [
   {
-    nom: "MPSI → MP",
+    nom: "MPSI → MP / PSI",
     slug: "mpsi",
     url: "/formations/prepa-scientifique/mpsi",
-    description: "Dominante mathématiques et physique théorique. En 2e année, la filière MP offre le choix entre option SI et option Informatique.",
+    description: "Dominante mathématiques et physique théorique. En 2e année, la MPSI mène à la filière MP (option SI ou Informatique) et, à partir de la rentrée 2028, à la filière PSI (option SI).",
     points: [
       "12h de mathématiques par semaine",
       "En 2e année : filière MP avec option SI ou option Informatique",
+      "Filière PSI accessible dès la rentrée 2028 (étudiants entrant en MPSI en septembre 2027)",
       "Accès à tous les concours : ENS, Polytechnique, Centrale, Mines-Ponts",
       "Idéale pour les profils attirés par l'abstraction"
     ]
@@ -29,10 +30,11 @@ const filieres = [
     nom: "PCSI → PSI / PC",
     slug: "pcsi",
     url: "/formations/prepa-scientifique/pcsi",
-    description: "Équilibre entre physique, chimie et sciences de l'ingénieur. En 2e année : option SI vers PSI/PSI* ou option Chimie vers PC/PC*.",
+    description: "Équilibre entre physique, chimie et sciences de l'ingénieur. En 2e année : option Chimie vers PC/PC* ou, à partir de la rentrée 2028, option SI vers PSI/PSI*.",
     points: [
       "Physique-Chimie renforcée (12h)",
-      "2 options en 2e année : PSI (SI) ou PC (chimie)",
+      "2 options en 2e année : PC (chimie) ou PSI (SI)",
+      "Filière PSI ouverte chez WeiD à la rentrée 2028 (étudiants entrant en PCSI en septembre 2027)",
       "Accès aux mêmes grandes écoles : ENS, Polytechnique, Centrale, Mines-Ponts",
       "Approche expérimentale et concrète"
     ]
@@ -53,12 +55,14 @@ const ComparaisonFilieres = () => {
             Choisir sa filière
           </span>
           <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-            MPSI → MP ou PCSI → PSI/PC : quelle filière choisir ?
+            MPSI ou PCSI : quelle filière choisir ?
           </h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
             Les deux filières permettent d'intégrer les mêmes grandes écoles d'ingénieurs
             (Polytechnique, ENS, Centrale-Supélec, Mines-Ponts, etc.).
             La principale différence réside dans l'équilibre entre les matières.
+            La filière PSI, accessible depuis la MPSI comme depuis la PCSI, ouvrira chez WeiD à la rentrée 2028
+            (premiers concernés : les étudiants entrant en 1re année en septembre 2027).
           </p>
         </motion.div>
 
@@ -73,8 +77,8 @@ const ComparaisonFilieres = () => {
           <div className="bg-background rounded-2xl shadow-lg overflow-hidden border border-border">
             <div className="grid grid-cols-3 bg-navy-deep text-white">
               <div className="px-6 py-4 font-semibold">Matière</div>
-              <div className="px-6 py-4 font-semibold text-center">Scientifique</div>
-              <div className="px-6 py-4 font-semibold text-center bg-white/5">PCSI → PSI/PC</div>
+              <div className="px-6 py-4 font-semibold text-center">MPSI</div>
+              <div className="px-6 py-4 font-semibold text-center bg-white/5">PCSI</div>
             </div>
             {matieres.map((m, i) => {
               const Icon = m.icon;

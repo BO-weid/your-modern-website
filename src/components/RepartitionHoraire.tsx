@@ -11,6 +11,7 @@ interface Filiere {
   subjects: Subject[];
   total: string;
   highlight?: boolean;
+  badge?: string;
 }
 
 const filieres: Filiere[] = [
@@ -30,6 +31,7 @@ const filieres: Filiere[] = [
     name: 'PSI',
     total: '26h',
     highlight: true,
+    badge: 'Rentrée 2028',
     subjects: [
       { name: 'Maths', hours: 10, color: 'bg-blue-600' },
       { name: 'Physique', hours: 7.5, color: 'bg-violet-500' },
@@ -78,7 +80,9 @@ const RepartitionHoraire = () => {
             Les heures par matière en <span className="text-primary">2e année</span>
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Comparaison des volumes horaires hebdomadaires pour les quatre filières de deuxième année.
+            Comparaison des volumes horaires hebdomadaires des filières de deuxième année.
+            La filière PSI ouvrira chez WeiD à la rentrée 2028 (étudiants entrant en MPSI ou PCSI en septembre 2027) —
+            elle est accessible depuis la MPSI comme depuis la PCSI.
           </p>
         </motion.div>
 
@@ -139,6 +143,9 @@ const RepartitionHoraire = () => {
                 <div className="mt-2 sm:mt-3 text-center">
                   <div className="text-sm sm:text-lg font-serif font-bold text-foreground">{filiere.name}</div>
                   <div className="text-xs sm:text-sm text-muted-foreground">{filiere.total}</div>
+                  {filiere.badge && (
+                    <div className="mt-1 inline-block bg-primary text-primary-foreground text-[9px] sm:text-[10px] font-semibold px-2 py-0.5 rounded-full">{filiere.badge}</div>
+                  )}
                 </div>
               </div>
             ))}

@@ -190,7 +190,7 @@ const tpPhotos = [
 const TPPhotoCarousel = () => {
   useDocumentHead({
     title: 'Prépa Scientifique Paris — MPSI & PCSI | WeiD Education, prépa privée',
-    description: 'Prépa scientifique à Paris en classes de 24 étudiants maximum : MPSI vers MP et PCSI vers PSI/PC. Formation d\'excellence et accompagnement personnalisé pour intégrer Polytechnique, Centrale, Mines.',
+    description: 'Prépa scientifique à Paris en classes de 24 étudiants maximum : MPSI et PCSI vers MP, PC et PSI (dès 2028). Formation d\'excellence et accompagnement personnalisé pour intégrer Polytechnique, Centrale, Mines.',
     canonicalUrl: 'https://weid.education/formations/prepa-scientifique',
   });
 
@@ -303,7 +303,7 @@ const PrepaMPSI = () => {
     },
     {
       question: "Quelles filières sont proposées en Prépa Scientifique WeiD ?",
-      answer: "WeiD propose les filières MPSI (Mathématiques, Physique et Sciences de l'Ingénieur) et PCSI (Physique, Chimie et Sciences de l'Ingénieur) en première année, puis MP/MP*, PC/PC* et PSI/PSI* en deuxième année."
+      answer: "WeiD propose les filières MPSI (Mathématiques, Physique et Sciences de l'Ingénieur) et PCSI (Physique, Chimie et Sciences de l'Ingénieur) en première année, puis MP/MP* et PC/PC* en deuxième année. La filière PSI/PSI* ouvrira à la rentrée 2028 : accessible depuis la MPSI comme depuis la PCSI, elle concernera les étudiants qui entrent en première année en septembre 2027."
     },
     {
       question: "Où se situe la Prépa Scientifique WeiD Education ?",
@@ -350,13 +350,13 @@ const PrepaMPSI = () => {
               WeiD Prépa <span className="text-primary">Scientifique</span>
             </h1>
             <p className="text-lg md:text-xl text-primary font-semibold mb-4">
-              Filières MPSI → MP et PCSI → PSI/PC
+              Filières MPSI et PCSI → MP, PC et PSI (dès 2028)
             </p>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
               WeiD a rassemblé les professeurs les plus expérimentés pour ses classes prépa scientifiques.
-              Trois filières de 2e année : MP, PSI et PC — toutes mènent aux mêmes grandes écoles.
+              Trois filières de 2e année : MP, PC et PSI (ouverture à la rentrée 2028) — toutes mènent aux mêmes grandes écoles.
             </p>
             
             <div className="flex flex-wrap gap-4">
@@ -556,7 +556,7 @@ const PrepaMPSI = () => {
                 En seulement quelques années, WeiD Prépa s'est imposée comme <strong className="text-white">une des meilleures prépas ECG de France</strong> en valeur ajoutée selon le classement du Figaro Étudiant. Selon <strong className="text-white">Major Prépa</strong>, un média spécialisé, nous sommes également la prépa avec <strong className="text-white">le plus de progression</strong> entre les résultats en terminale et les résultats au concours. Cette réussite exceptionnelle repose sur notre pédagogie unique, notre accompagnement individualisé et l'excellence de notre corps professoral.
               </p>
               <p className="text-slate-300 leading-relaxed mb-8">
-                <strong className="text-white">Ces mêmes principes fondateurs</strong> sont désormais appliqués à notre prépa scientifique Scientifique et PCSI/PSI-PC, avec la même ambition d'excellence.
+                <strong className="text-white">Ces mêmes principes fondateurs</strong> sont désormais appliqués à notre prépa scientifique (MPSI et PCSI), avec la même ambition d'excellence.
               </p>
               <Button className="rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
                 <Link to="/formations/prepa-ecg">
@@ -601,7 +601,7 @@ const PrepaMPSI = () => {
               Les <span className="text-primary">écoles cibles</span>
             </h2>
             <p className="text-section-light-muted">
-              Les filières MPSI → MP et PCSI → PSI/PC ouvrent les portes des mêmes grandes écoles d'ingénieurs françaises, 
+              Les filières MPSI et PCSI — vers MP, PC et PSI (dès 2028) — ouvrent les portes des mêmes grandes écoles d'ingénieurs françaises,
               de Polytechnique aux ENS en passant par Centrale-Supélec et les Mines.
             </p>
           </motion.div>
@@ -1242,7 +1242,10 @@ const PrepaMPSI = () => {
               </h2>
               <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  WeiD propose deux filières en 1re année : <strong className="text-foreground">MPSI</strong> et <strong className="text-foreground">PCSI</strong>. La MPSI mène à la filière <strong className="text-primary">MP</strong> en 2e année (avec option SI ou option Informatique). La PCSI offre deux options : <strong className="text-primary">PSI</strong> (option SI) et <strong className="text-primary">PC</strong> (option Chimie).
+                  WeiD propose deux filières en 1re année : <strong className="text-foreground">MPSI</strong> et <strong className="text-foreground">PCSI</strong>. La MPSI mène à la filière <strong className="text-primary">MP</strong> en 2e année (avec option SI ou option Informatique). La PCSI mène à la filière <strong className="text-primary">PC</strong> (option Chimie).
+                </p>
+                <p>
+                  La filière <strong className="text-primary">PSI</strong> ouvrira chez WeiD à la <strong className="text-foreground">rentrée 2028</strong> : accessible depuis la MPSI comme depuis la PCSI (option SI), elle concernera les étudiants qui entrent en 1re année en septembre 2027.
                 </p>
                 <p>
                   Tous ces parcours permettent d'intégrer les <strong className="text-primary">mêmes grandes écoles</strong> : Polytechnique, ENS, Centrale-Supélec, Mines-Ponts, etc. Le choix dépend de vos goûts et de votre profil scientifique.
@@ -1253,15 +1256,15 @@ const PrepaMPSI = () => {
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
                   <div className="w-12 h-12 rounded-full bg-navy-deep flex items-center justify-center text-white font-bold text-sm">MPSI</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MPSI → MP</h4>
-                    <p className="text-sm text-muted-foreground">Option SI ou option Informatique au sein de la filière MP/MP*</p>
+                    <h4 className="font-semibold text-foreground">MPSI → MP / PSI</h4>
+                    <p className="text-sm text-muted-foreground">Option SI ou option Informatique au sein de la filière MP/MP* · Option SI vers PSI/PSI* dès la rentrée 2028</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
                   <div className="w-12 h-12 rounded-full bg-navy-deep flex items-center justify-center text-white font-bold text-sm">PCSI</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">PCSI → PSI / PC</h4>
-                    <p className="text-sm text-muted-foreground">Option SI vers PSI/PSI* · Option Chimie vers PC/PC*</p>
+                    <h4 className="font-semibold text-foreground">PCSI → PC / PSI</h4>
+                    <p className="text-sm text-muted-foreground">Option Chimie vers PC/PC* · Option SI vers PSI/PSI* dès la rentrée 2028</p>
                   </div>
                 </div>
               </div>

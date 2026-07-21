@@ -22,7 +22,7 @@ const formations = [
   {
     label: 'WeiD Prépa Scientifique',
     href: '/formations/prepa-scientifique',
-    description: 'Classes préparatoires MPSI/MP-PSI et PCSI/PC-PSI à effectifs réduits (24 étudiants par classe)',
+    description: 'Classes préparatoires MPSI et PCSI vers MP, PC et PSI (dès 2028), à effectifs réduits (24 étudiants par classe)',
     subItems: [
       { label: 'Présentation', href: '/formations/prepa-scientifique' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-scientifique/equipe' },

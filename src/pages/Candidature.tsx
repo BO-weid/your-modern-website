@@ -23,7 +23,7 @@ import { PourquoiGratuitCard } from '@/components/admission/PourquoiGratuitCard'
 const programs = [
   { value: 'prepa-ecg', label: 'WeiD Prépa ECG', icon: BookOpen, type: 'prepa' },
   { value: 'prepa-mpsi', label: 'WeiD Prépa MPSI/MP', icon: BookOpen, type: 'prepa' },
-  { value: 'prepa-pcsi', label: 'WeiD Prépa PCSI (PSI/PC)', icon: BookOpen, type: 'prepa' },
+  { value: 'prepa-pcsi', label: 'WeiD Prépa PCSI (PC, PSI dès 2028)', icon: BookOpen, type: 'prepa' },
   { value: 'school-talents', label: 'WeiD School Talents', icon: Sparkles, type: 'talents' },
 ];
 

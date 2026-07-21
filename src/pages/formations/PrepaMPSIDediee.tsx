@@ -92,6 +92,7 @@ const PrepaMPSIDediee = () => {
             </p>
             <p className="text-lg text-muted-foreground leading-relaxed mb-8 max-w-3xl mx-auto">
               En 2e année, la MPSI mène à la filière <strong className="text-foreground">MP/MP*</strong>, avec le choix entre option SI et option Informatique.
+              À partir de la <strong className="text-foreground">rentrée 2028</strong>, elle donnera aussi accès à la filière <strong className="text-foreground">PSI/PSI*</strong> (option SI) — pour les étudiants entrant en MPSI en septembre 2027.
               Elle ouvre l'accès aux mêmes grandes écoles d'excellence que la PCSI.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -139,8 +140,8 @@ const PrepaMPSIDediee = () => {
               },
               {
                 icon: Cog,
-                title: "Vers la filière MP",
-                description: "En 2e année, vous intégrez la filière MP avec le choix entre option SI et option Informatique. Cela reste la même filière MP/MP*."
+                title: "Vers la filière MP — et PSI dès 2028",
+                description: "En 2e année, vous intégrez la filière MP/MP* avec le choix entre option SI et option Informatique. À partir de la rentrée 2028, la filière PSI/PSI* sera aussi accessible depuis la MPSI (option SI)."
               },
               {
                 icon: Target,
