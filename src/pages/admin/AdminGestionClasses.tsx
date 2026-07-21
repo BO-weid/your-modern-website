@@ -17,9 +17,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { Download, Users, GraduationCap, Settings2, Trash2, UserPlus, ArrowRightLeft, Wand2, Plus } from 'lucide-react';
+import { Download, Users, GraduationCap, Settings2, Trash2, UserPlus, ArrowRightLeft, Wand2, Plus, Calculator } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import * as XLSX from 'xlsx';
+import { useMathTestScoresByEmail, mathScoreForEmail, type MathTestScoreSummary } from '@/hooks/useMathTestScoresByEmail';
 
 interface Classe {
   id: string;
@@ -103,6 +104,27 @@ const fillRatioColor = (ratio: number) => {
   return 'bg-blue-500/50';
 };
 
+// Score au test de maths : mêmes seuils de couleur que l'onglet Classement
+const MathScoreCell = ({ score }: { score: MathTestScoreSummary | undefined }) => {
+  if (!score) return <span className="text-muted-foreground">—</span>;
+  const colorClass =
+    score.percent >= 70
+      ? 'border-emerald-500/40 text-emerald-400'
+      : score.percent >= 50
+        ? 'border-amber-500/40 text-amber-400'
+        : 'border-red-500/40 text-red-400';
+  return (
+    <div className="flex items-center gap-1.5 whitespace-nowrap">
+      <span className="text-xs font-mono tabular-nums text-foreground">
+        {score.score_total.toFixed(1)} / {score.score_max.toFixed(1)}
+      </span>
+      <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${colorClass}`}>
+        {score.percent}%
+      </Badge>
+    </div>
+  );
+};
+
 const StatCard = ({ label, value, icon: Icon, color = 'text-foreground' }: { label: string; value: number | string; icon?: any; color?: string }) => (
   <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
     <CardContent className="pt-5 pb-4 flex items-center gap-3">
@@ -154,6 +176,8 @@ const AdminGestionClasses = () => {
     },
   });
 
+  const { data: mathScores } = useMathTestScoresByEmail();
+
   const inscriptionsById = useMemo(() => {
     const map: Record<string, any> = {};
     (inscriptions || []).forEach((i: any) => { map[i.id] = i; });
@@ -194,6 +218,26 @@ const AdminGestionClasses = () => {
       niveau: insc ? (niveauLabels[insc.niveau_inscription] || insc.niveau_inscription) : (sourceLabels[e.source] || ''),
       insc,
     };
+  };
+
+  // Score au test de maths d'un élève, rattaché par email (inscription ou ligne manuelle)
+  const mathScoreForEleve = (e: ClasseEleve): MathTestScoreSummary | undefined => {
+    const insc = e.inscription_id ? inscriptionsById[e.inscription_id] : null;
+    return (
+      mathScoreForEmail(mathScores, insc?.email) ?? mathScoreForEmail(mathScores, e.email)
+    );
+  };
+
+  // Moyenne au test de maths des élèves notés d'une classe (niveau de la future classe)
+  const mathAvgForClasse = (classeId: string) => {
+    const scored = (elevesByClasse[classeId] || [])
+      .map((e) => mathScoreForEleve(e))
+      .filter(Boolean) as MathTestScoreSummary[];
+    if (!scored.length) return null;
+    const avg = scored.reduce((s, x) => s + x.score_total, 0) / scored.length;
+    const max = scored[0].score_max;
+    const pct = max > 0 ? Math.round((avg / max) * 100) : 0;
+    return { avg, max, pct, count: scored.length };
   };
 
   // Khûbe = ajouté comme cube interne, ou inscription finale de niveau cube
@@ -298,6 +342,7 @@ const AdminGestionClasses = () => {
       const count = classeEleves.length;
       const redoublants = classeEleves.filter((e) => e.source === 'redoublant').length;
       const khubes = classeEleves.filter((e) => isKhube(e)).length;
+      const mathStats = mathAvgForClasse(c.id);
       return {
         'Classe': c.nom,
         'Année scolaire': c.annee_scolaire,
@@ -307,6 +352,8 @@ const AdminGestionClasses = () => {
         'dont redoublants': redoublants,
         'Places restantes': c.capacite - count,
         'Remplissage': `${c.capacite ? Math.round((count / c.capacite) * 100) : 0}%`,
+        'Moyenne test de maths': mathStats ? `${mathStats.avg.toFixed(1)} / ${mathStats.max.toFixed(1)} (${mathStats.pct}%)` : '',
+        'Élèves notés au test': mathStats?.count ?? 0,
       };
     });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(synthese), 'Synthèse');
@@ -315,6 +362,7 @@ const AdminGestionClasses = () => {
       const rows = (elevesByClasse[c.id] || []).map((e) => {
         const r = resolveEleve(e);
         const insc = r.insc;
+        const mathScore = mathScoreForEleve(e);
         return {
           'Civilité': insc?.civilite || '',
           'Prénom': r.prenom,
@@ -325,6 +373,8 @@ const AdminGestionClasses = () => {
           'Niveau': r.niveau,
           'Option': r.option,
           'Option maths': r.option_maths,
+          'Test de maths': mathScore ? `${mathScore.score_total.toFixed(1)} / ${mathScore.score_max.toFixed(1)}` : '',
+          'Test de maths (%)': mathScore ? `${mathScore.percent}%` : '',
           'LV1': r.lv1,
           'LV2': r.lv2,
           'Mention Bac': insc?.mention_bac || '',
@@ -462,6 +512,7 @@ const AdminGestionClasses = () => {
                         <TableHead>Programme</TableHead>
                         <TableHead>Niveau</TableHead>
                         <TableHead>Option</TableHead>
+                        <TableHead>Test de maths</TableHead>
                         <TableHead>Suggestion</TableHead>
                         <TableHead className="text-right">Affecter à</TableHead>
                       </TableRow>
@@ -478,6 +529,7 @@ const AdminGestionClasses = () => {
                             <TableCell>{i.programme}</TableCell>
                             <TableCell>{niveauLabels[i.niveau_inscription] || i.niveau_inscription}</TableCell>
                             <TableCell>{i.option_choisie || '—'}</TableCell>
+                            <TableCell><MathScoreCell score={mathScoreForEmail(mathScores, i.email)} /></TableCell>
                             <TableCell>
                               {sugg ? (
                                 <Button variant="outline" size="sm" onClick={() => assignInscription(i.id, sugg.id)} className="gap-1.5 h-7 text-xs">
@@ -509,8 +561,17 @@ const AdminGestionClasses = () => {
             <TabsContent key={c.id} value={c.id}>
               <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
                 <CardHeader className="pb-3 flex flex-row items-center justify-between">
-                  <CardTitle className="text-base text-foreground">
-                    {c.nom} — {(elevesByClasse[c.id] || []).length} / {c.capacite} places
+                  <CardTitle className="text-base text-foreground flex items-center gap-3 flex-wrap">
+                    <span>{c.nom} — {(elevesByClasse[c.id] || []).length} / {c.capacite} places</span>
+                    {(() => {
+                      const stats = mathAvgForClasse(c.id);
+                      return stats ? (
+                        <span className="flex items-center gap-1.5 text-xs font-normal text-sky-400" title="Moyenne au test de maths des élèves notés de la classe">
+                          <Calculator className="h-3.5 w-3.5" />
+                          Test de maths : {stats.avg.toFixed(1)} / {stats.max.toFixed(1)} ({stats.pct} %) · {stats.count} noté{stats.count > 1 ? 's' : ''}
+                        </span>
+                      ) : null;
+                    })()}
                   </CardTitle>
                   <Button size="sm" onClick={() => { setEleveForm(emptyEleveForm); setAddEleveOpen(true); }} className="gap-2">
                     <UserPlus className="h-4 w-4" /> Ajouter un élève
@@ -527,6 +588,7 @@ const AdminGestionClasses = () => {
                           <TableHead>Téléphone</TableHead>
                           <TableHead>LV2</TableHead>
                           <TableHead>Maths</TableHead>
+                          <TableHead>Test de maths</TableHead>
                           <TableHead>Source</TableHead>
                           <TableHead>Commentaire</TableHead>
                           <TableHead className="text-right">Actions</TableHead>
@@ -544,6 +606,7 @@ const AdminGestionClasses = () => {
                               <TableCell className="text-sm">{r.telephone || '—'}</TableCell>
                               <TableCell className="text-sm">{r.lv2 || '—'}</TableCell>
                               <TableCell className="text-sm">{r.option_maths || '—'}</TableCell>
+                              <TableCell><MathScoreCell score={mathScoreForEleve(e)} /></TableCell>
                               <TableCell>
                                 <Badge variant="outline" className={sourceBadgeClass[e.source] || ''}>{sourceLabels[e.source] || e.source}</Badge>
                               </TableCell>
