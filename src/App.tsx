@@ -173,6 +173,8 @@ const AppContent = () => {
                     <Route path="/formations/prepa-scientifique/mpsi" element={<PrepaMPSIDediee />} />
                                 <Route path="/formations/prepa-scientifique/pcsi" element={<PrepaPCSI />} />
                                 <Route path="/formations/prepa-scientifique/mp-52" element={<PrepaMP52 />} />
+                                <Route path="/formations/prepa-scientifique/5-2" element={<Navigate to="/formations/prepa-scientifique/mp-52" replace />} />
+                                <Route path="/formations/prepa-scientifique/cube" element={<Navigate to="/formations/prepa-scientifique/mp-52" replace />} />
                                             <Route path="/formations/prepa-mpsi" element={<Navigate to="/formations/prepa-scientifique" replace />} />
                                                         <Route path="/formations/prepa-mpsi/*" element={<Navigate to="/formations/prepa-scientifique" replace />} />
         <Route path="/formations/weid-school-talents" element={<SchoolTalents />} />

@@ -10,6 +10,7 @@ import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import BrochureCTA from '@/components/BrochureCTA';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
+import { generateFAQSchema } from '@/lib/schemas';
 import ProfessorCards from '@/components/ProfessorCards';
 import { LabAnnouncementSection } from '@/components/LabAnnouncementSection';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
@@ -52,6 +53,31 @@ const profilItems = [
   "Détermination et rigueur dans le travail",
 ];
 
+const faqItems = [
+  {
+    question: "Qu'est-ce qu'une prépa 5/2 en MP ?",
+    answer: "Une 5/2 est un étudiant qui effectue une troisième année de classe préparatoire scientifique en filière MP, après la MPSI puis une première année de MP, pour repasser les concours des grandes écoles d'ingénieurs (Polytechnique, ENS, Mines Paris, Centrale) avec une année de maturité et de préparation supplémentaire."
+  },
+  {
+    question: "Qui peut faire une 5/2 en MP ?",
+    answer: "Tout étudiant ayant effectué deux années de CPGE scientifique en filière MP ou MP*. Chez WeiD Education, nous recherchons des candidats motivés pour viser les écoles du top 5-10, capables d'analyser leurs résultats aux concours passés et déterminés dans leur travail."
+  },
+  {
+    question: "Pourquoi faire une 5/2 en MP ?",
+    answer: "Avec un an de préparation et de maturité en plus, les 5/2 obtiennent souvent des résultats nettement supérieurs à leur première tentative : l'année permet de consolider les acquis, de combler les lacunes et d'affiner sa méthode de travail, notamment aux oraux — souvent le facteur décisif pour les 5/2."
+  },
+  {
+    question: "Comment se déroule l'année de 5/2 chez WeiD Education ?",
+    answer: "Les 5/2 bénéficient d'un effectif très réduit et d'un suivi quasi individuel : diagnostic précis des points faibles, programme de remédiation personnalisé, préparation orale intensive et concours blancs réguliers, au sein d'une classe de MP dynamique et ambitieuse à Paris 16e."
+  },
+  {
+    question: "Quelle différence entre 5/2, cube et khûbe ?",
+    answer: "Aucune sur le principe : « 5/2 » désigne la troisième année de prépa en filière scientifique, tandis que « cube » ou « khûbe » désignent la même année en prépa commerciale ECG. Dans les deux cas, il s'agit de repasser les concours après une année supplémentaire de préparation."
+  },
+];
+
+const faqSchema = generateFAQSchema(faqItems);
+
 const courseSchema = {
   "@context": "https://schema.org",
   "@type": "Course",
@@ -65,6 +91,8 @@ const courseSchema = {
     "url": "https://weid.education"
   }
 };
+
+const pageSchemas = [courseSchema, faqSchema];
 
 const PrepaMP52 = () => {
   useEffect(() => {
@@ -85,11 +113,11 @@ const PrepaMP52 = () => {
   }), []);
 
   useDocumentHead({
-    title: "Prépa 5/2 : classe 5/2 dédiée en MP à Paris | WeiD Education, prépa privée",
-    description: "Faire sa 5/2 (cube) en MP : classe 5/2 dédiée à effectif ultra-réduit chez WeiD Education, prépa privée à Paris 16e. Remédiation sur-mesure et oraux intensifs pour viser X, ENS, Mines Paris et Centrale.",
+    title: "Prépa 5/2 en MP à Paris : classe 5/2 dédiée | WeiD Education, prépa privée",
+    description: "Faire une prépa 5/2 en MP : classe 5/2 dédiée à effectif ultra-réduit chez WeiD Education, prépa privée à Paris 16e. Remédiation sur-mesure et oraux intensifs pour viser X, ENS, Mines Paris et Centrale.",
     canonicalUrl,
-    keywords: "prépa 5/2, classe 5/2, 5/2 MP, 5/2 MP*, cube prépa scientifique, khûbe, cinq demis, redoubler prépa maths spé, troisième année prépa scientifique, prépa privée Paris",
-    structuredData: courseSchema,
+    keywords: "prépa 5/2, prépa 5/2 MP, classe 5/2, 5/2 MP, 5/2 MP*, cube prépa scientifique, khûbe, cinq demis, redoubler prépa maths spé, troisième année prépa scientifique, prépa privée Paris",
+    structuredData: pageSchemas,
   });
 
   return (
@@ -118,7 +146,7 @@ const PrepaMP52 = () => {
               <span className="text-sm font-medium">Classe de 5/2</span>
             </div>
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
-              Classe <span className="text-primary">5/2 en MP</span> — Visez les Meilleures Écoles d'Ingénieurs
+              Prépa <span className="text-primary">5/2 en MP</span> — Visez les Meilleures Écoles d'Ingénieurs
             </h1>
             <p className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-3xl mx-auto">
               Un effectif très réduit pour une année décisive. Un accompagnement sur-mesure par des professeurs experts des concours les plus prestigieux.
@@ -165,7 +193,7 @@ const PrepaMP52 = () => {
             >
               <div className="bg-background rounded-2xl p-8 shadow-sm border border-border">
                 <p className="text-lg text-muted-foreground leading-relaxed mb-4">
-                  Le terme <strong className="text-foreground">« 5/2 »</strong> désigne un étudiant qui effectue une <strong className="text-foreground">3ᵉ année de prépa scientifique</strong> (après MPSI en 1ère année puis MP en 2ème année), pour repasser les concours d'entrée aux Grandes Écoles d'ingénieurs. Faire une prépa 5/2, c'est l'équivalent de « cuber » — les « cubes » ou « khûbes » — en prépa commerciale ECG.
+                  Une <strong className="text-foreground">prépa 5/2 en MP</strong> est une <strong className="text-foreground">troisième année de classe préparatoire scientifique</strong> : après la MPSI en 1ère année puis la MP en 2ème année, l'étudiant refait une année de MP pour repasser les concours d'entrée aux Grandes Écoles d'ingénieurs. Faire une prépa 5/2, c'est l'équivalent de « cuber » — les « cubes » ou « khûbes » — en prépa commerciale ECG.
                 </p>
                 <p className="text-lg text-muted-foreground leading-relaxed mb-4">
                   C'est une <strong className="text-foreground">stratégie gagnante</strong> : avec un an de plus de maturité et de préparation, les 5/2 obtiennent souvent des résultats <strong className="text-foreground">nettement supérieurs</strong> à leur première tentative. L'année supplémentaire permet de consolider les acquis, combler les lacunes et affiner sa méthode de travail.
@@ -317,6 +345,44 @@ const PrepaMP52 = () => {
                 </motion.div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ prépa 5/2 en MP */}
+      <section className="py-20">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+                Questions fréquentes sur la <span className="text-primary">prépa 5/2 en MP</span>
+              </h2>
+            </motion.div>
+
+            <div className="space-y-6">
+              {faqItems.map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.05 }}
+                  className="bg-muted/30 rounded-2xl p-8 border border-border"
+                >
+                  <h3 className="text-xl font-serif font-bold text-foreground mb-3">{item.question}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{item.answer}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            <p className="text-center mt-10 text-lg text-muted-foreground">
+              Pour aller plus loin, consultez notre <Link to="/blog/prepa-5-2-mp-guide-complet" className="text-primary font-semibold hover:underline">guide complet de la prépa 5/2 en MP</Link>.
+            </p>
           </div>
         </div>
       </section>
