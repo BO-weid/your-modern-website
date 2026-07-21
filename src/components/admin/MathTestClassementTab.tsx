@@ -2,13 +2,16 @@
 //
 // Onglet "Classement" du Test de maths : pour chaque filière (ECG, MPSI),
 // classe les candidats par score décroissant et affiche moyenne + médiane.
+// Les candidats ayant déposé un dossier d'inscription finale (CRM) portent un
+// badge "Inscrit" et la moyenne des seuls inscrits donne le niveau attendu de
+// la classe l'année prochaine.
 
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, Users, TrendingUp, ArrowDownUp } from 'lucide-react';
+import { Trophy, Users, TrendingUp, ArrowDownUp, GraduationCap } from 'lucide-react';
 import { computeMathScore } from '@/hooks/useMathTest';
 import { normalizeProgram } from '@/types/mathTest';
 import { buildInscriptionsIndex, resolveEffectiveProgram } from '@/lib/mathTestEffectiveProgram';
@@ -22,6 +25,8 @@ interface RankedCandidate {
   score_max: number;
   percent: number;
   bareme_version: number;
+  /** Dossier d'inscription finale rattaché (CRM), null si le candidat n'est pas inscrit */
+  inscription_finale: { niveau_inscription: string | null; programme: string | null } | null;
   raw: any;
 }
 
@@ -68,10 +73,11 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
         return all;
       };
 
-      const [candidatures, reponses, inscriptions, cfgRes] = await Promise.all([
+      const [candidatures, reponses, inscriptions, inscriptionsFinales, cfgRes] = await Promise.all([
         fetchAll<any>('candidatures', 'id, program, contacts(id, first_name, last_name, email)'),
         fetchAll<any>('math_test_reponses', '*'),
         fetchAll<any>('math_test_inscriptions', 'program, candidature_id, email, updated_at, created_at'),
+        fetchAll<any>('inscriptions_finales', 'contact_id, email, programme, niveau_inscription'),
         supabase.from('math_test_config').select('*'),
       ]);
       if (cfgRes.error) throw cfgRes.error;
@@ -79,6 +85,7 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
         candidatures,
         reponses,
         inscriptions,
+        inscriptionsFinales,
         config: cfgRes.data || [],
       };
     },
@@ -104,6 +111,15 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
 
     const inscriptionsIndex = buildInscriptionsIndex(data.inscriptions as any[]);
 
+    // Index des inscriptions finales (CRM) par contact_id et par email
+    const finalesByContact = new Map<string, any>();
+    const finalesByEmail = new Map<string, any>();
+    for (const f of data.inscriptionsFinales as any[]) {
+      if (f.contact_id) finalesByContact.set(f.contact_id, f);
+      const key = f.email?.trim().toLowerCase();
+      if (key) finalesByEmail.set(key, f);
+    }
+
     const ecg: RankedCandidate[] = [];
     const mpsi: RankedCandidate[] = [];
 
@@ -126,6 +142,11 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
       if (score.score_max <= 0) continue;
 
       const percent = Math.round((score.score_total / score.score_max) * 100);
+      const contactId = (cand as any).contacts?.id ?? null;
+      const finale =
+        (contactId ? finalesByContact.get(contactId) : null) ??
+        (email ? finalesByEmail.get(email.trim().toLowerCase()) : null) ??
+        null;
       const ranked: RankedCandidate = {
         id: cand.id,
         first_name: (cand as any).contacts?.first_name || '',
@@ -135,6 +156,9 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
         score_max: score.score_max,
         percent,
         bareme_version: score.bareme_version,
+        inscription_finale: finale
+          ? { niveau_inscription: finale.niveau_inscription, programme: finale.programme }
+          : null,
         raw: cand,
       };
       if (norm === 'prepa-ecg') ecg.push(ranked);
@@ -192,6 +216,11 @@ function ClassementCard({
   const avgPct = scoreMax > 0 ? Math.round((avg / scoreMax) * 100) : 0;
   const medPct = scoreMax > 0 ? Math.round((med / scoreMax) * 100) : 0;
 
+  // Niveau de la future classe : uniquement les candidats avec inscription finale
+  const inscrits = candidates.filter(c => c.inscription_finale);
+  const avgInscrits = mean(inscrits.map(c => c.score_total));
+  const avgInscritsPct = scoreMax > 0 ? Math.round((avgInscrits / scoreMax) * 100) : 0;
+
   return (
     <Card className="bg-[hsl(220,20%,13%)] border-[hsl(220,20%,20%)]">
       <CardContent className="p-0">
@@ -209,7 +238,7 @@ function ClassementCard({
 
         {/* Stats */}
         {candidates.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[hsl(220,20%,20%)] border-b border-[hsl(220,20%,20%)]">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-px bg-[hsl(220,20%,20%)] border-b border-[hsl(220,20%,20%)]">
             <StatCell
               label="Moyenne"
               value={`${avg.toFixed(1)} / ${scoreMax.toFixed(1)}`}
@@ -233,6 +262,13 @@ function ClassementCard({
               value={`${min.toFixed(1)}`}
               sub={`${Math.round((min / scoreMax) * 100)}%`}
               valueClass="text-red-400"
+            />
+            <StatCell
+              label={`Inscrits (${inscrits.length})`}
+              value={inscrits.length > 0 ? `${avgInscrits.toFixed(1)} / ${scoreMax.toFixed(1)}` : '—'}
+              sub={inscrits.length > 0 ? `moyenne · ${avgInscritsPct}%` : 'aucun inscrit'}
+              icon={<GraduationCap className="h-3.5 w-3.5" />}
+              valueClass="text-sky-400"
             />
           </div>
         ) : (
@@ -267,9 +303,23 @@ function ClassementCard({
 
                 {/* Nom */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">
-                    {c.first_name} {c.last_name}
-                  </p>
+                  <div className="text-sm font-medium text-foreground truncate flex items-center gap-2">
+                    <span className="truncate">
+                      {c.first_name} {c.last_name}
+                    </span>
+                    {c.inscription_finale && (
+                      <Badge
+                        variant="outline"
+                        className="shrink-0 gap-1 border-sky-500/40 text-sky-400 text-[10px] px-1.5 py-0"
+                        title={[c.inscription_finale.programme, c.inscription_finale.niveau_inscription]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      >
+                        <GraduationCap className="h-3 w-3" />
+                        Inscrit
+                      </Badge>
+                    )}
+                  </div>
                   <p className="text-xs text-muted-foreground truncate">{c.email}</p>
                 </div>
 
