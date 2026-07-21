@@ -263,6 +263,7 @@ export const PrepaSciSubNav = () => (
       { label: 'Nos professeurs', href: '/formations/prepa-scientifique/professeurs' },
       { label: 'Admission', href: '/formations/prepa-scientifique/admission' },
       { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
+      { label: 'Candidatures 5/2', href: '/formations/prepa-scientifique#candidatures-52', highlighted: true },
       { label: 'Boursiers', href: '/boursiers?program=mpsi', highlighted: true },
     ]}
   />

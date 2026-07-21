@@ -34,7 +34,7 @@ const ProfessorPhoto = ({ photoUrl, name }: { photoUrl: string | null; name: str
 };
 
 // Anciens établissements : badge + ligne « Ancien professeur à … »
-const professorEstablishments: Record<string, string> = {
+export const professorEstablishments: Record<string, string> = {
   'Pierre Rizkallah': 'Ginette',
   'Philippe Gallic': 'Henri IV',
   'Catherine Velay': 'Louis Le Grand',
@@ -44,7 +44,7 @@ const professorEstablishments: Record<string, string> = {
 };
 
 // Établissements actuels : badge uniquement (le poste est en cours)
-const professorCurrentEstablishments: Record<string, string> = {
+export const professorCurrentEstablishments: Record<string, string> = {
   'Stéphane Gonnord': 'Lycée du Parc',
   'Thomas Pochart': 'Polytechnique',
   'Sophie Donné': 'Stanislas',
@@ -52,7 +52,7 @@ const professorCurrentEstablishments: Record<string, string> = {
   'Nicolas Schaeffer': 'ENS Rennes',
 };
 
-const professorCVShort: Record<string, string> = {
+export const professorCVShort: Record<string, string> = {
   'Philippe Gallic': 'Plus de 20 ans d\'enseignement en CPGE au lycée Henri IV.',
   'Catherine Velay': 'Professeur agrégée de physique, ancienne enseignante à Louis Le Grand.',
   'Pierre Rizkallah': 'Professeur de chimie, ancien enseignant au lycée Sainte-Geneviève (Ginette).',

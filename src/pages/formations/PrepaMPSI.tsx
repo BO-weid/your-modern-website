@@ -50,7 +50,7 @@ import { useMemo } from 'react';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { generateCourseSchema, prepaMPSICourse, generateBreadcrumbSchema, generateFAQSchema } from '@/lib/schemas';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { ProfessorSilhouette } from '@/components/ProfessorCards';
+import { ProfessorSpotlight } from '@/components/ProfessorSpotlight';
 const stats = [{
   value: '24',
   label: 'étudiants maximum par classe',
@@ -175,15 +175,6 @@ const emploiDuTempsGrid = {
   }]]
 };
 
-// Mapping des établissements d'origine des professeurs
-const professorEstablishments: Record<string, string> = {
-  'Pierre Rizkallah': 'Ginette',
-  'Philippe Gallic': 'Henri IV',
-  'Catherine Velay': 'Louis Le Grand',
-  'Daniel Saadoun': 'Saint-Louis',
-  'Axel Delmotte': 'WeiD',
-  'Samy Sissaid': 'Polytechnique'
-};
 const tpPhotos = [
   { src: tpElectricite1, alt: 'TP électricité - montage' },
   { src: tpElectricite2, alt: 'TP électricité - oscilloscope' },
@@ -415,6 +406,44 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
+      {/* Candidatures 5/2 */}
+      <section id="candidatures-52" className="py-12 scroll-mt-40 bg-navy-deep">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12"
+          >
+            <div className="flex-1 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 bg-primary/15 text-primary px-4 py-1.5 rounded-full mb-4">
+                <GraduationCap className="w-4 h-4" />
+                <span className="text-xs font-semibold tracking-wider uppercase">Candidatures 5/2 ouvertes</span>
+              </div>
+              <h2 className="text-2xl md:text-3xl font-serif font-bold text-white mb-3">
+                Vous êtes 5/2 ? Rejoignez notre classe <span className="text-primary">MP dédiée</span>
+              </h2>
+              <p className="text-white/80 leading-relaxed max-w-2xl">
+                WeiD accueille les candidatures en 5/2 dans une classe MP à effectif très réduit,
+                avec un seul objectif : intégrer les <strong className="text-primary">toutes meilleures écoles</strong> —
+                Polytechnique, ENS, Centrale-Supélec, Mines-Ponts.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
+              <Button size="lg" className="rounded-full" asChild>
+                <Link to="/candidature?program=mp-52">
+                  Candidater en 5/2
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
+                <Link to="/formations/prepa-scientifique/mp-52">Découvrir la classe 5/2 MP</Link>
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Section Fondements */}
       <section className="py-16 md:py-20">
         <div className="container mx-auto px-6">
@@ -439,6 +468,73 @@ const PrepaMPSI = () => {
               </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Corps Professoral */}
+      <section className="py-20 md:py-28 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-16 items-start">
+            <motion.div initial={{
+            opacity: 0,
+            x: -30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="bg-navy-deep rounded-3xl p-8 md:p-10">
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence pédagogique</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
+                Le corps <span className="text-primary">professoral</span>
+              </h2>
+              <div className="space-y-4 text-white/80 leading-relaxed">
+                <p>
+                  Pour sa première année d'existence, le corps professoral en prépa scientifique est constitué <strong className="text-white">sans concessions</strong>. 
+                  Il rassemble des professeurs chevronnés ayant enseigné à <strong className="text-primary">Henri IV</strong> (Mathématiques), 
+                  à <strong className="text-primary">Louis Le Grand</strong> (Physique), à <strong className="text-primary">Ginette</strong> (Chimie), à <strong className="text-primary">Saint-Louis</strong> (Littérature) entourés de plus jeunes diplômés de l'X.
+                </p>
+                <p>
+                  Rassemblés chez WeiD pour leur passion de la discipline qu'ils enseignent, la capacité de la transmettre, 
+                  l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants, ils sont des professeurs ne confondant pas <strong className="text-white">émulation et humiliation</strong>.
+                </p>
+              </div>
+              <p className="mt-6 text-sm text-primary/90 italic">
+                Survolez un professeur pour un aperçu de son parcours, cliquez pour lire sa biographie complète.
+              </p>
+            </motion.div>
+
+            <motion.div initial={{
+            opacity: 0,
+            x: 30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="space-y-6">
+              {isLoadingProfessors ? <div className="grid grid-cols-2 gap-4">
+                  {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-40 rounded-2xl" />)}
+                </div> : featuredProfessors.length > 0 ? <ProfessorSpotlight professors={featuredProfessors} /> : <div className="bg-navy-deep rounded-3xl p-8">
+                  <h3 className="text-2xl font-serif font-semibold text-white mb-6">
+                    Les mathématiques
+                  </h3>
+                  <p className="text-white/80 leading-relaxed">
+                    Compte tenu de la place importante des mathématiques en classe préparatoire MPSI, l'équipe de WeiD est fière de pouvoir compter sur un <strong className="text-white">« professeur légendaire »</strong> dans sa discipline. 
+                    Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, 
+                    au total plus d'une vingtaine d'années au <strong className="text-primary">lycée Henri IV</strong>.
+                  </p>
+                </div>}
+              
+              {/* CTA dans la colonne des professeurs */}
+              <Button className="w-full rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
+                <Link to="/formations/prepa-scientifique/professeurs">
+                  Découvrir nos professeurs et assister à un cours
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
+              </Button>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -603,99 +699,6 @@ const PrepaMPSI = () => {
               Former des ingénieurs : une affaire trop sérieuse pour ne pas être confiée aux <span className="text-primary">meilleurs</span>
             </motion.p>
           </motion.div>
-        </div>
-      </section>
-
-      {/* Corps Professoral */}
-      <section className="py-20 md:py-28 bg-white">
-        <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-start">
-            <motion.div initial={{
-            opacity: 0,
-            x: -30
-          }} whileInView={{
-            opacity: 1,
-            x: 0
-          }} viewport={{
-            once: true
-          }} className="bg-navy-deep rounded-3xl p-8 md:p-10">
-              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence pédagogique</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
-                Le corps <span className="text-primary">professoral</span>
-              </h2>
-              <div className="space-y-4 text-white/80 leading-relaxed">
-                <p>
-                  Pour sa première année d'existence, le corps professoral en prépa scientifique est constitué <strong className="text-white">sans concessions</strong>. 
-                  Il rassemble des professeurs chevronnés ayant enseigné à <strong className="text-primary">Henri IV</strong> (Mathématiques), 
-                  à <strong className="text-primary">Louis Le Grand</strong> (Physique), à <strong className="text-primary">Ginette</strong> (Chimie), à <strong className="text-primary">Saint-Louis</strong> (Littérature) entourés de plus jeunes diplômés de l'X.
-                </p>
-                <p>
-                  Rassemblés chez WeiD pour leur passion de la discipline qu'ils enseignent, la capacité de la transmettre, 
-                  l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants, ils sont des professeurs ne confondant pas <strong className="text-white">émulation et humiliation</strong>.
-                </p>
-              </div>
-            </motion.div>
-
-            <motion.div initial={{
-            opacity: 0,
-            x: 30
-          }} whileInView={{
-            opacity: 1,
-            x: 0
-          }} viewport={{
-            once: true
-          }} className="space-y-6">
-              {isLoadingProfessors ? <div className="grid grid-cols-2 gap-4">
-                  {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-40 rounded-2xl" />)}
-                </div> : featuredProfessors.length > 0 ? <div className="grid grid-cols-2 gap-4">
-                  {featuredProfessors.map((professor, index) => <motion.div key={professor.id} initial={{
-                opacity: 0,
-                y: 20
-              }} whileInView={{
-                opacity: 1,
-                y: 0
-              }} viewport={{
-                once: true
-              }} transition={{
-                delay: index * 0.1
-              }} className="bg-navy-deep rounded-2xl p-4 text-center group hover:bg-navy-deep/90 transition-all relative">
-                      {professorEstablishments[professor.name] && <div className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-md">
-                          {professorEstablishments[professor.name]}
-                        </div>}
-                      {professor.photo_url ? <>
-                          <img src={professor.photo_url} alt={professor.name} onError={e => {
-                            e.currentTarget.style.display = 'none';
-                            (e.currentTarget.nextElementSibling as HTMLElement | null)?.classList.replace('hidden', 'flex');
-                          }} className="w-16 h-16 rounded-full object-cover mx-auto mb-3 group-hover:scale-105 transition-transform" />
-                          <div className="w-16 h-16 rounded-full bg-white/10 hidden items-end justify-center overflow-hidden mx-auto mb-3 group-hover:scale-105 transition-transform">
-                            <ProfessorSilhouette className="w-12 h-12" />
-                          </div>
-                        </> : <div className="w-16 h-16 rounded-full bg-white/10 flex items-end justify-center overflow-hidden mx-auto mb-3 group-hover:scale-105 transition-transform">
-                          <ProfessorSilhouette className="w-12 h-12" />
-                        </div>}
-                      <h4 className="font-semibold text-white text-sm">{professor.name}</h4>
-                      <p className="text-xs text-primary">{professor.subject}</p>
-                    </motion.div>)}
-                </div> : <div className="bg-navy-deep rounded-3xl p-8">
-                  <h3 className="text-2xl font-serif font-semibold text-white mb-6">
-                    Les mathématiques
-                  </h3>
-                  <p className="text-white/80 leading-relaxed">
-                    Compte tenu de la place importante des mathématiques en classe préparatoire MPSI, l'équipe de WeiD est fière de pouvoir compter sur un <strong className="text-white">« professeur légendaire »</strong> dans sa discipline. 
-                    Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, 
-                    au total plus d'une vingtaine d'années au <strong className="text-primary">lycée Henri IV</strong>.
-                  </p>
-                </div>}
-              
-              {/* CTA dans la colonne des professeurs */}
-              <Button className="w-full rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
-                <Link to="/formations/prepa-scientifique/professeurs">
-                  Découvrir nos professeurs et assister à un cours
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Link>
-              </Button>
-            </motion.div>
-          </div>
         </div>
       </section>
 
