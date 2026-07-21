@@ -64,19 +64,37 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColo
 const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTimelineProps) => {
   const [addActivityOpen, setAddActivityOpen] = useState(false);
   
+  // Un même email existe souvent sur plusieurs fiches contact (brochure, JPO,
+  // candidature…) : on agrège leurs ids pour que l'historique soit identique
+  // à celui de la fiche candidature, qui agrège déjà par email.
+  const { data: relatedContactIds } = useQuery({
+    queryKey: ['timeline-related-contacts', contactId, contactEmail],
+    queryFn: async () => {
+      if (!contactEmail) return [contactId];
+      const { data, error } = await supabase
+        .from('contacts')
+        .select('id')
+        .eq('email', contactEmail);
+      if (error) throw error;
+      const ids = (data || []).map(c => c.id);
+      return ids.includes(contactId) ? ids : [contactId, ...ids];
+    },
+    enabled: !!contactId,
+  });
+
   // Fetch all interactions
   const { data: interactions } = useQuery({
-    queryKey: ['timeline-interactions', contactId],
+    queryKey: ['timeline-interactions', contactId, relatedContactIds],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('interactions')
         .select('*')
-        .eq('contact_id', contactId)
+        .in('contact_id', relatedContactIds || [contactId])
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
-    enabled: !!contactId,
+    enabled: !!contactId && !!relatedContactIds,
   });
 
   // Fetch candidatures

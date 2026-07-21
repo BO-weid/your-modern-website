@@ -42,6 +42,7 @@ import PartialCandidaturesKanban from '@/components/admin/PartialCandidaturesKan
 import { LayoutGrid, List } from 'lucide-react';
 import CandidaturesDashboard from '@/components/admin/candidatures/CandidaturesDashboard';
 import AddCandidatureDialog from '@/components/admin/AddCandidatureDialog';
+import AddActivityDialog from '@/components/admin/AddActivityDialog';
 import { MathTestTab } from '@/components/math-test/MathTestTab';
 import { useReviewsByCandidature, type ProfessorReview } from '@/hooks/useProfessorReviews';
 import { useInboxEmails, type InboxEmail } from '@/hooks/useInboxEmails';
@@ -396,6 +397,7 @@ const AdminCandidatures = () => {
 
   // Delete confirmation state
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [addInteractionOpen, setAddInteractionOpen] = useState(false);
 
   // Date filter states for partial candidatures
   const [datePreset, setDatePreset] = useState<DatePreset>('7days');
@@ -2929,9 +2931,22 @@ const AdminCandidatures = () => {
               {/* Tab: Historique */}
               <TabsContent value="historique" className="space-y-6 mt-4">
                 <div className="space-y-3">
-                  <h4 className="font-medium text-foreground flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4" /> Interactions
-                  </h4>
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-medium text-foreground flex items-center gap-2">
+                      <MessageSquare className="w-4 h-4" /> Interactions
+                    </h4>
+                    {selectedCandidature.contacts?.id && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-2"
+                        onClick={() => setAddInteractionOpen(true)}
+                      >
+                        <Plus className="w-4 h-4" />
+                        Ajouter une interaction
+                      </Button>
+                    )}
+                  </div>
                   {interactions && interactions.length > 0 ? (
                     <div className="space-y-2">
                       {interactions.map((interaction: any) => (
@@ -3076,6 +3091,15 @@ const AdminCandidatures = () => {
               </TabsContent>
 
             </Tabs>
+          )}
+
+          {selectedCandidature?.contacts?.id && (
+            <AddActivityDialog
+              open={addInteractionOpen}
+              onOpenChange={setAddInteractionOpen}
+              contactId={selectedCandidature.contacts.id}
+              contactEmail={selectedCandidature.contacts.email}
+            />
           )}
         </SheetContent>
       </Sheet>

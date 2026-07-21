@@ -111,10 +111,13 @@ const AddActivityDialog = ({ open, onOpenChange, contactId, contactEmail }: AddA
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['timeline-interactions', contactId] });
+      queryClient.invalidateQueries({ queryKey: ['timeline-interactions'] });
       queryClient.invalidateQueries({ queryKey: ['timeline-activity-logs', contactId] });
       queryClient.invalidateQueries({ queryKey: ['contact-interactions', contactId] });
       queryClient.invalidateQueries({ queryKey: ['contact-email-events', contactId] });
+      // La fiche candidat agrège les interactions de tous les contacts partageant
+      // l'email — invalidation large pour qu'elle se rafraîchisse aussi.
+      queryClient.invalidateQueries({ queryKey: ['candidature-interactions'] });
       if (!sendFollowUp || !isCallType || !isAnswered) {
         toast.success('Activité ajoutée');
       }
