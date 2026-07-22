@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Link } from 'react-router-dom';
 import { initPostHog, disablePostHog } from '@/lib/posthog';
+import { initGoogleAdsTag } from '@/lib/googleAds';
 
 type CookiePreferences = {
   essential: boolean;
@@ -62,6 +63,9 @@ export const CookieConsent = () => {
     }
 
     if (consent.marketing && typeof window !== 'undefined') {
+      // Balise Google Ads (mesure des conversions des campagnes Search)
+      initGoogleAdsTag();
+
       const pixelId = import.meta.env.VITE_META_PIXEL_ID;
       if (pixelId && !document.getElementById('fb-pixel-script')) {
         const script = document.createElement('script');

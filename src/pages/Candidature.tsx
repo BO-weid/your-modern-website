@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { supabase } from '@/integrations/supabase/client';
+import { trackGoogleAdsConversion } from '@/lib/googleAds';
 import { GraduationCap, Upload, CheckCircle, User, School, FileText, Users, Sparkles, BookOpen, Palette, Trophy, Info, ArrowRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
@@ -717,7 +718,8 @@ const Candidature = () => {
 
       // Clear stored candidature data
       clearStoredCandidature();
-      
+
+      trackGoogleAdsConversion('candidature');
       setIsSuccess(true);
       toast({
         title: "Candidature envoyée !",
