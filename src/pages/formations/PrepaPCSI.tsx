@@ -13,6 +13,7 @@ import { JPOBanner } from '@/components/JPOBanner';
 import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
 import RepartitionHoraire from '@/components/RepartitionHoraire';
 import { LabAnnouncementSection } from '@/components/LabAnnouncementSection';
+import { TransparencyPartnershipSection } from '@/components/TransparencyPartnershipSection';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const PrepaPCSI = () => {
@@ -170,6 +171,7 @@ const PrepaPCSI = () => {
 
       {/* Laboratoire — nouveau à la rentrée 2026 */}
       <LabAnnouncementSection />
+      <TransparencyPartnershipSection />
 
       {/* Professeurs — très tôt dans la page */}
       <ProfessorCards filiere="pcsi" title="professeurs en PCSI" subtitle="L'équipe pédagogique complète de la classe PCSI : des professeurs d'excellence issus des meilleures classes préparatoires parisiennes." maxCards={12} priorityNames={[]} />

@@ -13,6 +13,7 @@ import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { generateFAQSchema } from '@/lib/schemas';
 import ProfessorCards from '@/components/ProfessorCards';
 import { LabAnnouncementSection } from '@/components/LabAnnouncementSection';
+import { TransparencyPartnershipSection } from '@/components/TransparencyPartnershipSection';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 import etudiantsClasseHero from '@/assets/etudiants-classe-hero.jpg';
 import coursEncadrement from '@/assets/travail/cours-encadrement.jpg';
@@ -456,6 +457,7 @@ const PrepaMP52 = () => {
 
       {/* Laboratoire — nouveau à la rentrée 2026 */}
       <LabAnnouncementSection />
+      <TransparencyPartnershipSection />
 
       {/* CTA Brochure discret */}
       <BrochureCTA variant="inline" text="Télécharger notre brochure complète" />
