@@ -4,14 +4,21 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  ProfessorBioModal,
+  ProfessorSilhouette,
+  professorEstablishments,
+  professorCurrentEstablishments,
+  professorCVShort,
+} from '@/components/ProfessorBioModal';
 
-// Silhouette affichée quand un professeur n'a pas de photo (ou que l'image ne charge pas)
-export const ProfessorSilhouette = ({ className = 'w-full h-full' }: { className?: string }) => (
-  <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
-    <circle cx="50" cy="38" r="17" className="fill-white/15" />
-    <path d="M50 60c-17 0-29 9.5-31 24.5V100h62V84.5C79 69.5 67 60 50 60z" className="fill-white/15" />
-  </svg>
-);
+// Ré-exports historiques : ces constantes vivaient ici avant l'extraction de la modale
+export {
+  ProfessorSilhouette,
+  professorEstablishments,
+  professorCurrentEstablishments,
+  professorCVShort,
+} from '@/components/ProfessorBioModal';
 
 // Photo avec repli automatique sur la silhouette si l'image est absente ou cassée
 const ProfessorPhoto = ({ photoUrl, name }: { photoUrl: string | null; name: string }) => {
@@ -31,42 +38,6 @@ const ProfessorPhoto = ({ photoUrl, name }: { photoUrl: string | null; name: str
       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
     />
   );
-};
-
-// Anciens établissements : badge + ligne « Ancien professeur à … »
-export const professorEstablishments: Record<string, string> = {
-  'Pierre Rizkallah': 'Ginette',
-  'Philippe Gallic': 'Henri IV',
-  'Catherine Velay': 'Louis Le Grand',
-  'Daniel Saadoun': 'Saint-Louis',
-  'Axel Delmotte': 'WeiD',
-  'Samy Sissaid': 'Polytechnique',
-};
-
-// Établissements actuels : badge uniquement (le poste est en cours)
-export const professorCurrentEstablishments: Record<string, string> = {
-  'Stéphane Gonnord': 'Lycée du Parc',
-  'Thomas Pochart': 'Polytechnique',
-  'Sophie Donné': 'Stanislas',
-  'Hervé Affriat': 'Stanislas',
-  'Nicolas Schaeffer': 'ENS Rennes',
-};
-
-export const professorCVShort: Record<string, string> = {
-  'Philippe Gallic': 'Plus de 20 ans d\'enseignement en CPGE au lycée Henri IV.',
-  'Catherine Velay': 'Professeur agrégée de physique, ancienne enseignante à Louis Le Grand.',
-  'Pierre Rizkallah': 'Professeur de chimie, ancien enseignant au lycée Sainte-Geneviève (Ginette).',
-  'Daniel Saadoun': 'Professeur agrégé de lettres, ancien enseignant au lycée Saint-Louis.',
-  'Axel Delmotte': 'Professeur de mathématiques, co-fondateur de WeiD.',
-  'Samy Sissaid': 'Diplômé de l\'École Polytechnique, professeur de sciences de l\'ingénieur.',
-  'Nicolas Schaeffer': 'Docteur et agrégé de mathématiques (ENS Rennes), auteur d\'un manuel de référence pour la MPSI.',
-  'Emmanuel Treilleux': 'Professeur de mathématiques en classe préparatoire scientifique.',
-  'Anatole Bauduin': 'Professeur agrégé de physique.',
-  'Hervé Affriat': 'Encadre les TP de physique et le TIPE, également au lycée Stanislas.',
-  'Thomas Pochart': 'Polytechnicien (X2019), doctorant en physique. Enseigne également à Henri IV.',
-  'Stéphane Gonnord': 'Professeur au lycée du Parc, auteur de manuels de référence.',
-  'Sophie Donné': 'Professeure d\'anglais en prépa MP au lycée Stanislas.',
-  'Wenqi Shu-Quartier-dit-Maire': 'Professeure agrégée en sciences industrielles de l\'ingénieur.',
 };
 
 interface ProfessorCardsProps {
@@ -99,6 +70,7 @@ const ProfessorCards = ({
   priorityNames = ['Philippe Gallic', 'Catherine Velay'],
 }: ProfessorCardsProps) => {
   const { data: professors, isLoading } = useProfessors(filiere);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const featuredProfessors = (() => {
     if (!professors) return [];
@@ -167,13 +139,14 @@ const ProfessorCards = ({
                       {professorCVShort[professor.name]}
                     </p>
                   )}
-                  <Link
-                    to="/formations/prepa-scientifique/professeurs"
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(index)}
                     className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary/80 font-medium mt-3 transition-colors"
                   >
                     Découvrir son parcours
                     <ArrowRight className="w-3 h-3" />
-                  </Link>
+                  </button>
                 </div>
               </motion.div>
             ))}
@@ -190,6 +163,12 @@ const ProfessorCards = ({
           </Link>
         </div>
       </div>
+
+      <ProfessorBioModal
+        professors={featuredProfessors}
+        openIndex={openIndex}
+        onOpenIndexChange={setOpenIndex}
+      />
     </section>
   );
 };
