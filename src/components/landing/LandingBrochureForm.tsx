@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { STUDENT_LEVEL_OPTIONS } from '@/lib/studentLevelOptions';
 import { schoolYearLabel } from '@/lib/niveauActuel';
+import { getUtmParams as getPersistedUtmParams } from '@/hooks/useMetaPixel';
 
 interface LandingBrochureFormProps {
   program: string;
@@ -80,11 +81,14 @@ const LandingBrochureForm = ({
 
   const getUtmParams = () => {
     const params = new URLSearchParams(window.location.search);
+    // Les UTM ne sont présents que sur l'URL d'arrivée : si l'internaute a
+    // navigué depuis, on retombe sur ceux persistés en sessionStorage.
+    const persisted = getPersistedUtmParams();
     return {
-      utm_source: params.get('utm_source') || defaultUtmSource || null,
-      utm_medium: params.get('utm_medium') || defaultUtmMedium || null,
-      utm_campaign: params.get('utm_campaign') || defaultUtmCampaign || null,
-      utm_content: params.get('utm_content') || null,
+      utm_source: params.get('utm_source') || persisted.utm_source || defaultUtmSource || null,
+      utm_medium: params.get('utm_medium') || persisted.utm_medium || defaultUtmMedium || null,
+      utm_campaign: params.get('utm_campaign') || persisted.utm_campaign || defaultUtmCampaign || null,
+      utm_content: params.get('utm_content') || persisted.utm_content || null,
       fbclid: params.get('fbclid') || null,
     };
   };

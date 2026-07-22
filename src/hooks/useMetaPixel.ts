@@ -45,10 +45,16 @@ export interface InitiateCheckoutParams {
 
 // ─── Helpers ─────────────────────────────────────────────────
 
-/** Récupère les paramètres UTM depuis l'URL courante */
+/**
+ * Récupère les paramètres UTM depuis l'URL courante, avec persistance en
+ * sessionStorage : les UTM ne sont présents que sur l'URL d'arrivée (clic pub),
+ * or les conversions sont enregistrées après une navigation SPA (ex: /merci)
+ * qui ne conserve pas la query string.
+ */
 export function getUtmParams(): Record<string, string> {
+  const key = 'weid_utm_params';
   const params = new URLSearchParams(window.location.search);
-  return {
+  const fromUrl = {
     utm_source: params.get('utm_source') ?? '',
     utm_medium: params.get('utm_medium') ?? '',
     utm_campaign: params.get('utm_campaign') ?? '',
@@ -56,6 +62,19 @@ export function getUtmParams(): Record<string, string> {
     utm_content: params.get('utm_content') ?? '',
     utm_term: params.get('utm_term') ?? '',
   };
+  try {
+    if (Object.values(fromUrl).some((v) => v !== '')) {
+      sessionStorage.setItem(key, JSON.stringify(fromUrl));
+      return fromUrl;
+    }
+    const stored = sessionStorage.getItem(key);
+    if (stored) {
+      return { ...fromUrl, ...JSON.parse(stored) };
+    }
+  } catch {
+    // sessionStorage indisponible (navigation privée stricte) → valeurs de l'URL
+  }
+  return fromUrl;
 }
 
 /** Génère un ID de session unique et le persiste en sessionStorage */
