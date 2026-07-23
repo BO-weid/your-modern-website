@@ -78,6 +78,8 @@ const handler = async (req: Request): Promise<Response> => {
           bulletins_urls,
           copies_bac_urls,
           cv_url,
+          releve_concours_url,
+          lettre_recommandation_url,
           created_at,
           updated_at,
           contacts (
@@ -160,6 +162,8 @@ const handler = async (req: Request): Promise<Response> => {
           bulletins_urls,
             copies_bac_urls,
             cv_url,
+            releve_concours_url,
+            lettre_recommandation_url,
             created_at,
             updated_at,
             contacts (
@@ -227,6 +231,8 @@ const handler = async (req: Request): Promise<Response> => {
           bulletins_urls,
           copies_bac_urls,
           cv_url,
+          releve_concours_url,
+          lettre_recommandation_url,
           created_at,
           updated_at,
           contacts (
@@ -352,6 +358,8 @@ const handler = async (req: Request): Promise<Response> => {
           bulletinsUrls: candidature.bulletins_urls || [],
           copiesUrls: candidature.copies_bac_urls || [],
           documentComplementaireUrl: candidature.cv_url,
+          releveConcoursUrl: candidature.releve_concours_url,
+          lettreRecommandationUrl: candidature.lettre_recommandation_url,
           createdAt: candidature.created_at,
           updatedAt: candidature.updated_at,
         },

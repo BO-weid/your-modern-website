@@ -62,6 +62,8 @@ interface CandidatureRequest {
   files?: {
     bulletinsUrls?: string[];
     copiesUrls?: string[];
+    releveConcoursUrl?: string;
+    lettreRecommandationUrl?: string;
     documentComplementaireUrl?: string;
   };
   
@@ -246,6 +248,9 @@ const handler = async (req: Request): Promise<Response> => {
       cv_url: data.files?.documentComplementaireUrl || null,
       lettre_motivation_url: null,
       copies_bac_urls: data.files?.copiesUrls?.length ? data.files.copiesUrls : null,
+      // Relevé de notes de concours (khûbes ECG : BCE, 5/2 scientifiques : CCINP/Mines-Ponts/Centrale-Supélec/X-ENS…)
+      releve_concours_url: data.files?.releveConcoursUrl || null,
+      lettre_recommandation_url: data.files?.lettreRecommandationUrl || null,
       // School Talents motivation fields
       motivation_weid: data.motivationWeid || null,
       equilibre_etudes_pratique: data.equilibreEtudesPratique || null,

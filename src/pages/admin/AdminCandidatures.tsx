@@ -233,6 +233,15 @@ const defaultVisibleStatuses: CandidatureStatus[] = [
   'proposition_acceptation', 'proposition_acceptee', 'acompte_verse', 'inscription_finalisee'
 ];
 
+const niveauLabels: Record<string, string> = {
+  'terminale': 'Terminale',
+  'bac+1': 'Bac+1 (réorientation)',
+  'bac+2': 'Bac+2 (admission directe 2ᵉ année)',
+  '2a-directe': 'Admission directe en 2ᵉ année (MP/PC)',
+  'cube': 'Cube / 5-2',
+  'bac-obtenu': 'Bac obtenu',
+};
+
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
   'prepa-mpsi': 'Prépa MPSI/MP',
@@ -735,17 +744,19 @@ const AdminCandidatures = () => {
     mutationFn: async (id: string) => {
       const { data: candidature, error: fetchError } = await supabase
         .from('candidatures')
-        .select('bulletins_urls, copies_bac_urls, cv_url, lettre_motivation_url')
+        .select('bulletins_urls, copies_bac_urls, cv_url, lettre_motivation_url, releve_concours_url, lettre_recommandation_url')
         .eq('id', id)
         .single();
-      
+
       if (fetchError) throw fetchError;
-      
+
       const filesToDelete = [
         ...(candidature?.bulletins_urls || []),
         ...(candidature?.copies_bac_urls || []),
         candidature?.cv_url,
         candidature?.lettre_motivation_url,
+        candidature?.releve_concours_url,
+        candidature?.lettre_recommandation_url,
       ].filter((path): path is string => Boolean(path) && !path.startsWith('http'));
       
       if (filesToDelete.length > 0) {
@@ -779,8 +790,8 @@ const AdminCandidatures = () => {
       docPath, 
       index 
     }: { 
-      candidatureId: string; 
-      docType: 'bulletin' | 'copie_bac' | 'cv' | 'lettre'; 
+      candidatureId: string;
+      docType: 'bulletin' | 'copie_bac' | 'cv' | 'lettre' | 'releve_concours' | 'lettre_recommandation';
       docPath: string;
       index?: number;
     }) => {
@@ -816,6 +827,18 @@ const AdminCandidatures = () => {
         const { error } = await supabase
           .from('candidatures')
           .update({ lettre_motivation_url: null })
+          .eq('id', candidatureId);
+        if (error) throw error;
+      } else if (docType === 'releve_concours') {
+        const { error } = await supabase
+          .from('candidatures')
+          .update({ releve_concours_url: null })
+          .eq('id', candidatureId);
+        if (error) throw error;
+      } else if (docType === 'lettre_recommandation') {
+        const { error } = await supabase
+          .from('candidatures')
+          .update({ lettre_recommandation_url: null })
           .eq('id', candidatureId);
         if (error) throw error;
       }
@@ -2263,7 +2286,7 @@ const AdminCandidatures = () => {
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Niveau demandé</p>
-                        <p className="text-foreground">{selectedCandidature.niveau || '-'}</p>
+                        <p className="text-foreground">{niveauLabels[selectedCandidature.niveau] || selectedCandidature.niveau || '-'}</p>
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Étape du formulaire</p>
@@ -2771,10 +2794,86 @@ const AdminCandidatures = () => {
                   </div>
                 )}
 
-                {(selectedCandidature.cv_url || selectedCandidature.lettre_motivation_url) && (
+                {selectedCandidature.releve_concours_url && (
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-foreground">Relevé de notes de concours</h4>
+                    <div className="grid gap-2">
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          className="justify-start h-auto py-3 flex-1"
+                          onClick={async () => {
+                            const url = selectedCandidature.releve_concours_url;
+                            if (url.startsWith('http')) {
+                              window.open(url, '_blank');
+                            } else {
+                              const signedUrl = await getDocumentUrl(url);
+                              if (signedUrl) window.open(signedUrl, '_blank');
+                            }
+                          }}
+                        >
+                          <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                          <span className="flex-1 text-left">
+                            {selectedCandidature.program === 'prepa-ecg' ? 'Relevé de notes BCE' : 'Relevé de notes de concours (CCINP, Mines-Ponts, Centrale-Supélec, X-ENS…)'}
+                          </span>
+                          <ExternalLink className="w-4 h-4 ml-2" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive hover:bg-destructive/10"
+                          onClick={() => deleteDocumentMutation.mutate({
+                            candidatureId: selectedCandidature.id,
+                            docType: 'releve_concours',
+                            docPath: selectedCandidature.releve_concours_url,
+                          })}
+                          disabled={deleteDocumentMutation.isPending}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {(selectedCandidature.cv_url || selectedCandidature.lettre_motivation_url || selectedCandidature.lettre_recommandation_url) && (
                   <div className="space-y-3">
                     <h4 className="font-medium text-foreground">Autres documents</h4>
                     <div className="grid gap-2">
+                      {selectedCandidature.lettre_recommandation_url && (
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            className="justify-start h-auto py-3 flex-1"
+                            onClick={async () => {
+                              const url = selectedCandidature.lettre_recommandation_url;
+                              if (url.startsWith('http')) {
+                                window.open(url, '_blank');
+                              } else {
+                                const signedUrl = await getDocumentUrl(url);
+                                if (signedUrl) window.open(signedUrl, '_blank');
+                              }
+                            }}
+                          >
+                            <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                            <span className="flex-1 text-left">Lettre de recommandation</span>
+                            <ExternalLink className="w-4 h-4 ml-2" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-destructive hover:bg-destructive/10"
+                            onClick={() => deleteDocumentMutation.mutate({
+                              candidatureId: selectedCandidature.id,
+                              docType: 'lettre_recommandation',
+                              docPath: selectedCandidature.lettre_recommandation_url,
+                            })}
+                            disabled={deleteDocumentMutation.isPending}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      )}
                       {selectedCandidature.cv_url && (
                         <div className="flex items-center gap-2">
                           <Button
@@ -2791,7 +2890,7 @@ const AdminCandidatures = () => {
                             }}
                           >
                             <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
-                            <span className="flex-1 text-left">CV</span>
+                            <span className="flex-1 text-left">Document complémentaire / CV</span>
                             <ExternalLink className="w-4 h-4 ml-2" />
                           </Button>
                           <Button
@@ -2847,10 +2946,12 @@ const AdminCandidatures = () => {
                   </div>
                 )}
 
-                {!selectedCandidature.bulletins_urls?.length && 
-                 !selectedCandidature.copies_bac_urls?.length && 
-                 !selectedCandidature.cv_url && 
-                 !selectedCandidature.lettre_motivation_url && (
+                {!selectedCandidature.bulletins_urls?.length &&
+                 !selectedCandidature.copies_bac_urls?.length &&
+                 !selectedCandidature.cv_url &&
+                 !selectedCandidature.lettre_motivation_url &&
+                 !selectedCandidature.releve_concours_url &&
+                 !selectedCandidature.lettre_recommandation_url && (
                   <div className="text-center py-8 text-muted-foreground">
                     Aucun document disponible
                   </div>

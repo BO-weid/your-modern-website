@@ -519,6 +519,8 @@ export type Database = {
           inscription_finalisee: boolean | null
           interview_date: string | null
           lettre_motivation_url: string | null
+          lettre_recommandation_url: string | null
+          releve_concours_url: string | null
           majeures: string[] | null
           motivation: string | null
           motivation_weid: string | null
@@ -563,6 +565,8 @@ export type Database = {
           inscription_finalisee?: boolean | null
           interview_date?: string | null
           lettre_motivation_url?: string | null
+          lettre_recommandation_url?: string | null
+          releve_concours_url?: string | null
           majeures?: string[] | null
           motivation?: string | null
           motivation_weid?: string | null
@@ -607,6 +611,8 @@ export type Database = {
           inscription_finalisee?: boolean | null
           interview_date?: string | null
           lettre_motivation_url?: string | null
+          lettre_recommandation_url?: string | null
+          releve_concours_url?: string | null
           majeures?: string[] | null
           motivation?: string | null
           motivation_weid?: string | null

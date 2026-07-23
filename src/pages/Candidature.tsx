@@ -28,12 +28,19 @@ const programs = [
   { value: 'school-talents', label: 'WeiD School Talents', icon: Sparkles, type: 'talents' },
 ];
 
-// Niveaux dynamiques par type de programme
+// Niveaux dynamiques par programme.
+// La valeur 'cube' est conservée en base pour les khûbes ECG comme pour les 5/2 scientifiques.
 const niveauxByProgram = {
-  prepa: [
+  'prepa-ecg': [
     { value: 'terminale', label: 'Terminale' },
     { value: 'bac+1', label: 'Bac+1 (réorientation)' },
-    { value: 'cube', label: 'Cube (ou 5/2 pour les scientifiques)' },
+    { value: 'cube', label: 'Cube (3ᵉ année de prépa, après les concours BCE)' },
+  ],
+  'prepa-sci': [
+    { value: 'terminale', label: 'Terminale' },
+    { value: 'bac+1', label: 'Bac+1 (réorientation)' },
+    { value: '2a-directe', label: 'Admission en 2ᵉ année (MP, PC) — actuellement en 1ʳᵉ année de prépa' },
+    { value: 'cube', label: '5/2 — nouvelle 2ᵉ année de prépa après les concours' },
   ],
   talents: [
     { value: 'terminale', label: 'Terminale (Bac en cours)' },
@@ -138,6 +145,9 @@ const Candidature = () => {
   const [hasRecoveredCandidature, setHasRecoveredCandidature] = useState(false);
   const [uploadedBulletinsUrls, setUploadedBulletinsUrls] = useState<string[]>([]);
   const [uploadedCopiesUrls, setUploadedCopiesUrls] = useState<string[]>([]);
+  const [uploadedReleveConcoursUrl, setUploadedReleveConcoursUrl] = useState<string | null>(null);
+  const [uploadedLettreRecommandationUrl, setUploadedLettreRecommandationUrl] = useState<string | null>(null);
+  const [uploadedDocumentComplementaireUrl, setUploadedDocumentComplementaireUrl] = useState<string | null>(null);
   
   // Email recovery state (manual recovery from step 0)
   const [showEmailRecovery, setShowEmailRecovery] = useState(false);
@@ -204,6 +214,8 @@ const Candidature = () => {
     bulletin5: File | null;
     copie1: File | null;
     copie2: File | null;
+    releveConcours: File | null;
+    lettreRecommandation: File | null;
     documentComplementaire: File | null;
   }>({
     bulletin1: null,
@@ -213,46 +225,28 @@ const Candidature = () => {
     bulletin5: null,
     copie1: null,
     copie2: null,
+    releveConcours: null,
+    lettreRecommandation: null,
     documentComplementaire: null,
   });
 
-  // Get required copies based on program
-  const getRequiredCopies = () => {
-    // Cubes ECG : pas de copies (uniquement bulletins + relevé BCE)
-    if (formData.program === 'prepa-ecg' && formData.niveau === 'cube') {
-      return [];
-    }
-
-    if (formData.program === 'prepa-ecg') {
-      return [
-        { key: 'copie1', label: 'Copie de Philosophie' },
-        { key: 'copie2', label: "Copie de SES ou d'HGG (selon votre option de Terminale)" },
-      ];
-    }
-    
-    if (formData.program === 'prepa-mpsi' || formData.program === 'prepa-pcsi') {
-      return [
-        { key: 'copie1', label: 'Copie de Philosophie' },
-        { key: 'copie2', label: 'Copie de Mathématiques ou de Physique' },
-      ];
-    }
-    
-    return []; // School Talents : pas de copies
-  };
-
-  // Get program type
-  const getProgramType = () => {
-    const program = programs.find(p => p.value === formData.program);
-    return program?.type || 'prepa';
-  };
-
   const isSchoolTalents = formData.program === 'school-talents';
+  const isSci = formData.program === 'prepa-mpsi' || formData.program === 'prepa-pcsi';
   const isEcgCube = formData.program === 'prepa-ecg' && formData.niveau === 'cube';
+  // 5/2 scientifique (nouvelle 2ᵉ année après les concours)
+  const isSci52 = isSci && formData.niveau === 'cube';
+  // Admission directe en 2ᵉ année scientifique (MP/PC) depuis une 1ʳᵉ année de prépa
+  const isSci2A = isSci && formData.niveau === '2a-directe';
+  // Profils déjà en prépa : dossier = 2 derniers bulletins de prépa (pas les 5 bulletins lycée)
+  const isPrepaAvancee = isEcgCube || isSci52 || isSci2A;
+  // Relevé de notes de concours exigé : khûbes ECG (BCE) et 5/2 scientifiques (CCINP, Mines-Ponts, Centrale-Supélec, X-ENS…)
+  const needsReleveConcours = isEcgCube || isSci52;
 
   // Get niveaux for current program
   const getNiveaux = () => {
-    const type = getProgramType();
-    return niveauxByProgram[type as keyof typeof niveauxByProgram] || niveauxByProgram.prepa;
+    if (isSchoolTalents) return niveauxByProgram.talents;
+    if (formData.program === 'prepa-ecg') return niveauxByProgram['prepa-ecg'];
+    return niveauxByProgram['prepa-sci'];
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -524,11 +518,10 @@ const Candidature = () => {
     if (!formData.motivation?.trim()) errors.push('Motivation');
     
     // Step 3 - Documents
-    if (isEcgCube) {
-      // Cubes ECG : 2 derniers bulletins de prépa + relevé de notes BCE
-      if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1 (Prépa — dernier disponible)');
-      if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2 (Prépa — précédent)');
-      if (!files.documentComplementaire) errors.push('Relevé de notes BCE');
+    if (isPrepaAvancee) {
+      // Khûbes ECG, 5/2 et admissions directes en 2ᵉ année : 2 derniers bulletins de prépa
+      if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin de prépa 1 (le plus récent)');
+      if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin de prépa 2 (le précédent)');
     } else {
       // 5 bulletins requis
       if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1');
@@ -537,7 +530,12 @@ const Candidature = () => {
       if (!files.bulletin4 && !uploadedBulletinsUrls[3]) errors.push('Bulletin 4');
       if (!files.bulletin5 && !uploadedBulletinsUrls[4]) errors.push('Bulletin 5');
     }
-    
+
+    // Relevé de notes de concours : khûbes ECG (BCE) et 5/2 scientifiques
+    if (needsReleveConcours && !files.releveConcours && !uploadedReleveConcoursUrl) {
+      errors.push(isEcgCube ? 'Relevé de notes BCE' : 'Relevé de notes de concours');
+    }
+
     // Step 3 - Copies désormais optionnelles
     
     // Step 4 - Legal representative (required)
@@ -581,7 +579,9 @@ const Candidature = () => {
       // Start with already uploaded files, then add new ones
       let bulletinsUrls: string[] = [...uploadedBulletinsUrls];
       let copiesUrls: string[] = [...uploadedCopiesUrls];
-      let documentComplementaireUrl: string | null = null;
+      let releveConcoursUrl: string | null = uploadedReleveConcoursUrl;
+      let lettreRecommandationUrl: string | null = uploadedLettreRecommandationUrl;
+      let documentComplementaireUrl: string | null = uploadedDocumentComplementaireUrl;
 
       // Upload new bulletins (only if they are new files, replace at specific positions)
       const bulletinFilesList = [files.bulletin1, files.bulletin2, files.bulletin3, files.bulletin4, files.bulletin5];
@@ -621,6 +621,16 @@ const Candidature = () => {
         }
       }
       copiesUrls = copiesUrls.filter(url => url);
+
+      // Upload relevé de notes de concours (khûbes ECG : BCE, 5/2 scientifiques : CCINP/Mines-Ponts/Centrale-Supélec/X-ENS…)
+      if (files.releveConcours) {
+        releveConcoursUrl = await uploadFile(files.releveConcours, 'concours');
+      }
+
+      // Upload optional lettre de recommandation
+      if (files.lettreRecommandation) {
+        lettreRecommandationUrl = await uploadFile(files.lettreRecommandation, 'lettres-recommandation');
+      }
 
       // Upload optional document
       if (files.documentComplementaire) {
@@ -679,6 +689,8 @@ const Candidature = () => {
           files: {
             bulletinsUrls: bulletinsUrls.length > 0 ? bulletinsUrls : undefined,
             copiesUrls: copiesUrls.length > 0 ? copiesUrls : undefined,
+            releveConcoursUrl: releveConcoursUrl || undefined,
+            lettreRecommandationUrl: lettreRecommandationUrl || undefined,
             documentComplementaireUrl: documentComplementaireUrl || undefined,
           },
           
@@ -782,6 +794,9 @@ const Candidature = () => {
     setContactId(null);
     setUploadedBulletinsUrls([]);
     setUploadedCopiesUrls([]);
+    setUploadedReleveConcoursUrl(null);
+    setUploadedLettreRecommandationUrl(null);
+    setUploadedDocumentComplementaireUrl(null);
     setHasRecoveredCandidature(false);
     setStep(0);
     setFormData({
@@ -828,6 +843,8 @@ const Candidature = () => {
       bulletin5: null,
       copie1: null,
       copie2: null,
+      releveConcours: null,
+      lettreRecommandation: null,
       documentComplementaire: null,
     });
     toast({
@@ -918,6 +935,15 @@ const Candidature = () => {
           }
           if (data.candidature.copiesUrls?.length > 0) {
             setUploadedCopiesUrls(data.candidature.copiesUrls);
+          }
+          if (data.candidature.releveConcoursUrl) {
+            setUploadedReleveConcoursUrl(data.candidature.releveConcoursUrl);
+          }
+          if (data.candidature.lettreRecommandationUrl) {
+            setUploadedLettreRecommandationUrl(data.candidature.lettreRecommandationUrl);
+          }
+          if (data.candidature.documentComplementaireUrl) {
+            setUploadedDocumentComplementaireUrl(data.candidature.documentComplementaireUrl);
           }
           
           // Set step to where user left off
@@ -1412,25 +1438,32 @@ const Candidature = () => {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-foreground mb-2">
-                          <span className="font-bold">À l'exception des cubes — </span>
                           Avant de débuter, munissez-vous des éléments suivants :
                         </p>
                         <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-                          {formData.program === 'prepa-ecg' && isEcgCube && (
+                          {isEcgCube && (
                             <>
                               <li>Vos 2 derniers bulletins de classe préparatoire</li>
-                              <li>Votre relevé de notes BCE</li>
+                              <li>Votre relevé de notes des concours BCE</li>
+                              <li>Lettre de recommandation ou autre document utile à votre dossier (optionnel)</li>
                             </>
                           )}
-                          {formData.program === 'prepa-ecg' && !isEcgCube && (
+                          {isSci52 && (
                             <>
-                              <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année de CPGE : Terminale, Première et Seconde ; pour une entrée en 2ᵉ année ou en khûbe : bulletins de prépa)</li>
-                              <li>Document complémentaire (optionnel)</li>
+                              <li>Vos 2 derniers bulletins de classe préparatoire</li>
+                              <li>Votre relevé de notes de concours (CCINP, Mines-Ponts, Centrale-Supélec, X-ENS…)</li>
+                              <li>Lettre de recommandation ou autre document utile à votre dossier (optionnel)</li>
                             </>
                           )}
-                          {(formData.program === 'prepa-mpsi' || formData.program === 'prepa-pcsi') && (
+                          {isSci2A && (
                             <>
-                              <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année de CPGE : Terminale, Première et Seconde ; pour une entrée en 2ᵉ année ou en khûbe : bulletins de prépa)</li>
+                              <li>Vos 2 derniers bulletins de classe préparatoire (1ʳᵉ année)</li>
+                              <li>Lettre de recommandation ou autre document utile à votre dossier (optionnel)</li>
+                            </>
+                          )}
+                          {!isSchoolTalents && !isPrepaAvancee && (
+                            <>
+                              <li>5 derniers bulletins scolaires (pour une entrée en 1ʳᵉ année de CPGE : Terminale, Première et Seconde)</li>
                               <li>Document complémentaire (optionnel)</li>
                             </>
                           )}
@@ -1439,6 +1472,11 @@ const Candidature = () => {
                               <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année : Terminale, Première et Seconde ; pour une entrée plus tardive : bulletins post-bac)</li>
                               <li>Document complémentaire (optionnel)</li>
                             </>
+                          )}
+                          {!isSchoolTalents && !isPrepaAvancee && !formData.niveau && (
+                            <li className="list-none text-xs italic mt-1">
+                              Candidats déjà en classe préparatoire (2ᵉ année, 5/2, khûbe) : la liste s'ajustera automatiquement une fois votre niveau d'études sélectionné ci-dessous.
+                            </li>
                           )}
                         </ul>
                       </div>
@@ -1957,23 +1995,19 @@ const Candidature = () => {
 
                   <div>
                     <Label className="mb-2 block">
-                      {isEcgCube ? 'Bulletins de classe préparatoire (2 derniers) *' : 'Bulletins scolaires (5 derniers bulletins) *'}
+                      {isPrepaAvancee ? 'Bulletins de classe préparatoire (2 derniers) *' : 'Bulletins scolaires (5 derniers bulletins) *'}
                     </Label>
                     <p className="text-xs text-muted-foreground mb-3">
-                      {isEcgCube
-                        ? 'Joignez vos deux derniers bulletins de classe préparatoire.'
+                      {isPrepaAvancee
+                        ? 'Joignez vos deux derniers bulletins de classe préparatoire, du plus récent au plus ancien.'
                         : 'Indiquez vos 5 derniers bulletins disponibles. Les intitulés ci-dessous sont des exemples adaptés à votre niveau ; si votre parcours est différent, joignez simplement vos 5 bulletins les plus récents.'}
                     </p>
                     <div className="grid gap-3">
-                      {(isEcgCube ? [1, 2] : [1, 2, 3, 4, 5]).map((num) => {
+                      {(isPrepaAvancee ? [1, 2] : [1, 2, 3, 4, 5]).map((num) => {
                         const bulletinKey = `bulletin${num}` as keyof typeof files;
-                        const getBulletinLabels = (niveau: string): string[] => {
-                          if (niveau === 'cube') {
-                            return ['Bulletin 1 *', 'Bulletin 2 *'];
-                          }
-                          return ['Bulletin 1 *', 'Bulletin 2 *', 'Bulletin 3 *', 'Bulletin 4 *', 'Bulletin 5 *'];
-                        };
-                        const bulletinLabels = getBulletinLabels(formData.niveau);
+                        const bulletinLabels = isPrepaAvancee
+                          ? ['Bulletin de prépa 1 (le plus récent) *', 'Bulletin de prépa 2 *']
+                          : ['Bulletin 1 *', 'Bulletin 2 *', 'Bulletin 3 *', 'Bulletin 4 *', 'Bulletin 5 *'];
                         const hasUploadedFile = uploadedBulletinsUrls[num - 1];
                         const hasNewFile = files[bulletinKey];
                         
@@ -2021,16 +2055,101 @@ const Candidature = () => {
                   {/* Copies : plus obligatoires, section supprimée. Un document complémentaire optionnel est proposé ci-dessous. */}
 
 
-                  {/* Relevé BCE (cubes ECG) ou Document complémentaire (autres) */}
+                  {/* Relevé de notes de concours : khûbes ECG (BCE) et 5/2 scientifiques (concours communs) */}
+                  {needsReleveConcours && (
+                    <div>
+                      <Label className="mb-2 block">
+                        {isEcgCube ? 'Relevé de notes des concours BCE *' : 'Relevé de notes de concours *'}
+                      </Label>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        {isEcgCube
+                          ? 'Joignez le relevé de notes obtenu aux concours BCE.'
+                          : 'Joignez vos relevés de notes des concours présentés (CCINP, Mines-Ponts, Centrale-Supélec, X-ENS…). Si vous avez plusieurs relevés, regroupez-les en un seul PDF.'}
+                      </p>
+                      <div className={`border-2 border-dashed rounded-xl p-6 text-center ${
+                        uploadedReleveConcoursUrl && !files.releveConcours ? 'border-primary/50 bg-primary/5' : 'border-border'
+                      }`}>
+                        <Input
+                          type="file"
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          onChange={e => setFiles(prev => ({
+                            ...prev,
+                            releveConcours: e.target.files?.[0] || null,
+                          }))}
+                          className="hidden"
+                          id="releveConcours"
+                        />
+                        <Button type="button" variant="outline" size="sm" asChild>
+                          <label htmlFor="releveConcours" className="cursor-pointer">
+                            {files.releveConcours ? 'Changer' : uploadedReleveConcoursUrl ? 'Remplacer' : 'Sélectionner le relevé de notes'}
+                          </label>
+                        </Button>
+                        {files.releveConcours && (
+                          <p className="mt-3 text-sm text-primary">✓ {files.releveConcours.name}</p>
+                        )}
+                        {uploadedReleveConcoursUrl && !files.releveConcours && (
+                          <p className="mt-3 text-sm text-primary flex items-center justify-center gap-1">
+                            <CheckCircle className="w-3 h-3" />
+                            Déjà envoyé
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Lettre de recommandation (optionnel) — profils déjà en prépa */}
+                  {isPrepaAvancee && (
+                    <div>
+                      <Label className="mb-2 block">Lettre de recommandation (optionnel)</Label>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        Lettre d'un professeur de votre classe préparatoire actuelle, par exemple. Si vous avez plusieurs lettres, regroupez-les en un seul PDF.
+                      </p>
+                      <div className={`border-2 border-dashed rounded-xl p-6 text-center ${
+                        uploadedLettreRecommandationUrl && !files.lettreRecommandation ? 'border-primary/50 bg-primary/5' : 'border-border'
+                      }`}>
+                        <Input
+                          type="file"
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          onChange={e => setFiles(prev => ({
+                            ...prev,
+                            lettreRecommandation: e.target.files?.[0] || null,
+                          }))}
+                          className="hidden"
+                          id="lettreRecommandation"
+                        />
+                        <Button type="button" variant="outline" size="sm" asChild>
+                          <label htmlFor="lettreRecommandation" className="cursor-pointer">
+                            {files.lettreRecommandation ? 'Changer' : uploadedLettreRecommandationUrl ? 'Remplacer' : 'Sélectionner une lettre'}
+                          </label>
+                        </Button>
+                        {files.lettreRecommandation && (
+                          <p className="mt-3 text-sm text-primary">✓ {files.lettreRecommandation.name}</p>
+                        )}
+                        {uploadedLettreRecommandationUrl && !files.lettreRecommandation && (
+                          <p className="mt-3 text-sm text-primary flex items-center justify-center gap-1">
+                            <CheckCircle className="w-3 h-3" />
+                            Déjà envoyée
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Document complémentaire (optionnel) */}
                   <div>
-                    <Label className="mb-3 block">
-                      {isEcgCube
-                        ? 'Relevé de notes BCE *'
-                        : isSchoolTalents
-                          ? 'Lettres de recommandation (optionnel)'
-                          : 'Document complémentaire (optionnel)'}
+                    <Label className="mb-2 block">
+                      {isSchoolTalents
+                        ? 'Lettres de recommandation (optionnel)'
+                        : 'Document complémentaire (optionnel)'}
                     </Label>
-                    <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
+                    {!isSchoolTalents && (
+                      <p className="text-xs text-muted-foreground mb-3">
+                        Tout autre élément utile à votre dossier{isPrepaAvancee ? ' (relevé d’admissibilités, distinction, etc.)' : ' (lettre de recommandation, distinction, etc.)'}.
+                      </p>
+                    )}
+                    <div className={`border-2 border-dashed rounded-xl p-6 text-center ${
+                      uploadedDocumentComplementaireUrl && !files.documentComplementaire ? 'border-primary/50 bg-primary/5' : 'border-border'
+                    }`}>
                       <Input
                         type="file"
                         accept=".pdf,.jpg,.jpeg,.png"
@@ -2043,15 +2162,17 @@ const Candidature = () => {
                       />
                       <Button type="button" variant="outline" size="sm" asChild>
                         <label htmlFor="documentComplementaire" className="cursor-pointer">
-                          {isEcgCube
-                            ? 'Sélectionner le relevé de notes BCE'
-                            : isSchoolTalents
-                              ? 'Sélectionner vos lettres'
-                              : 'Sélectionner un document'}
+                          {isSchoolTalents ? 'Sélectionner vos lettres' : 'Sélectionner un document'}
                         </label>
                       </Button>
                       {files.documentComplementaire && (
-                        <p className="mt-3 text-sm text-primary">{files.documentComplementaire.name}</p>
+                        <p className="mt-3 text-sm text-primary">✓ {files.documentComplementaire.name}</p>
+                      )}
+                      {uploadedDocumentComplementaireUrl && !files.documentComplementaire && (
+                        <p className="mt-3 text-sm text-primary flex items-center justify-center gap-1">
+                          <CheckCircle className="w-3 h-3" />
+                          Déjà envoyé
+                        </p>
                       )}
                     </div>
                   </div>
