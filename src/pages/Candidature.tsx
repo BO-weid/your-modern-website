@@ -538,14 +538,7 @@ const Candidature = () => {
       if (!files.bulletin5 && !uploadedBulletinsUrls[4]) errors.push('Bulletin 5');
     }
     
-    // Step 3 - Required copies for ECG/MPSI (check both new files and already uploaded)
-    const requiredCopies = getRequiredCopies();
-    for (let i = 0; i < requiredCopies.length; i++) {
-      const copy = requiredCopies[i];
-      if (!files[copy.key as keyof typeof files] && !uploadedCopiesUrls[i]) {
-        errors.push(copy.label);
-      }
-    }
+    // Step 3 - Copies désormais optionnelles
     
     // Step 4 - Legal representative (required)
     if (!formData.parent1Civilite) errors.push('Civilité du représentant légal');
@@ -2060,74 +2053,8 @@ const Candidature = () => {
                     </div>
                   </div>
 
-                  {/* Copies section - Only for ECG/MPSI */}
-                  {!isSchoolTalents && getRequiredCopies().length > 0 && (
-                    <div>
-                      {/* Show already uploaded copies indicator */}
-                      {uploadedCopiesUrls.length > 0 && (
-                        <div className="mb-3 p-4 rounded-xl bg-primary/10 border border-primary/20">
-                          <p className="text-sm text-primary font-medium flex items-center gap-2">
-                            <CheckCircle className="w-4 h-4" />
-                            {uploadedCopiesUrls.length} copie{uploadedCopiesUrls.length > 1 ? 's' : ''} déjà envoyée{uploadedCopiesUrls.length > 1 ? 's' : ''}
-                          </p>
-                        </div>
-                      )}
-                      
-                      <Label className="mb-3 block">
-                        Copies requises *
-                      </Label>
-                      <div className="grid gap-3">
-                        {getRequiredCopies().map((copy, index) => {
-                          const copyKey = copy.key as keyof typeof files;
-                          const hasUploadedCopy = uploadedCopiesUrls[index];
-                          const hasNewCopy = files[copyKey];
-                          
-                          return (
-                            <div key={copy.key} className={`border-2 border-dashed rounded-xl p-4 text-center ${
-                              hasUploadedCopy && !hasNewCopy ? 'border-primary/50 bg-primary/5' : 'border-border'
-                            }`}>
-                              <div className="flex items-center justify-between gap-4">
-                                <span className="text-sm text-muted-foreground text-left flex-1">
-                                  {copy.label} *
-                                </span>
-                                <Input
-                                  type="file"
-                                  accept=".pdf,.jpg,.jpeg,.png"
-                                  onChange={e => setFiles(prev => ({
-                                    ...prev,
-                                    [copyKey]: e.target.files?.[0] || null,
-                                  }))}
-                                  className="hidden"
-                                  id={copy.key}
-                                />
-                                <Button type="button" variant="outline" size="sm" asChild className="shrink-0">
-                                  <label htmlFor={copy.key} className="cursor-pointer">
-                                    {hasNewCopy ? 'Changer' : hasUploadedCopy ? 'Remplacer' : 'Sélectionner'}
-                                  </label>
-                                </Button>
-                              </div>
-                              {hasNewCopy && (
-                                <p className="mt-2 text-sm text-primary text-left">
-                                  ✓ {(files[copyKey] as File).name}
-                                </p>
-                              )}
-                              {hasUploadedCopy && !hasNewCopy && (
-                                <p className="mt-2 text-sm text-primary text-left flex items-center gap-1">
-                                  <CheckCircle className="w-3 h-3" />
-                                  Déjà envoyé
-                                </p>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                      {formData.program === 'prepa-ecg' && (
-                        <p className="mt-3 text-sm text-muted-foreground italic">
-                          ℹ️ Si vous n'avez pas de copie de SES ou d'HGG, ajoutez une deuxième copie de philosophie.
-                        </p>
-                      )}
-                    </div>
-                  )}
+                  {/* Copies : plus obligatoires, section supprimée. Un document complémentaire optionnel est proposé ci-dessous. */}
+
 
                   {/* Relevé BCE (cubes ECG) ou Document complémentaire (autres) */}
                   <div>
