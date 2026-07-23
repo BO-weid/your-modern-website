@@ -1968,41 +1968,10 @@ const Candidature = () => {
                       {(isEcgCube ? [1, 2] : [1, 2, 3, 4, 5]).map((num) => {
                         const bulletinKey = `bulletin${num}` as keyof typeof files;
                         const getBulletinLabels = (niveau: string): string[] => {
-                          switch (niveau) {
-                            case 'bac+1':
-                              return [
-                                'Bulletin 1 (Post-bac — dernier bulletin disponible) *',
-                                'Bulletin 2 (Post-bac — bulletin précédent) *',
-                                'Bulletin 3 (Terminale — dernier bulletin disponible) *',
-                                'Bulletin 4 (Terminale — bulletin précédent) *',
-                                'Bulletin 5 (Première — dernier bulletin disponible) *',
-                              ];
-                            case 'cube':
-                              return [
-                                'Bulletin 1 (Prépa — dernier bulletin trimestriel/semestriel) *',
-                                'Bulletin 2 (Prépa — bulletin précédent) *',
-                                'Bulletin 3 (Prépa — bulletin antérieur) *',
-                                'Bulletin 4 (Terminale — dernier bulletin disponible) *',
-                                'Bulletin 5 (Terminale — bulletin précédent) *',
-                              ];
-                            case 'bac-obtenu':
-                              return [
-                                'Bulletin 1 (Terminale - 3e trimestre) *',
-                                'Bulletin 2 (Terminale - 2e trimestre) *',
-                                'Bulletin 3 (Terminale - 1er trimestre) *',
-                                'Bulletin 4 (Première - 3e trimestre) *',
-                                'Bulletin 5 (Première - 2e trimestre) *',
-                              ];
-                            case 'terminale':
-                            default:
-                              return [
-                                'Bulletin 1 (Terminale - 1er trimestre ou semestre) *',
-                                'Bulletin 2 (Terminale - 2e trimestre ou Première - 3e) *',
-                                'Bulletin 3 (Première - 2e trimestre) *',
-                                'Bulletin 4 (Première - 1er trimestre) *',
-                                'Bulletin 5 (Seconde - 3e trimestre) *',
-                              ];
+                          if (niveau === 'cube') {
+                            return ['Bulletin 1 *', 'Bulletin 2 *'];
                           }
+                          return ['Bulletin 1 *', 'Bulletin 2 *', 'Bulletin 3 *', 'Bulletin 4 *', 'Bulletin 5 *'];
                         };
                         const bulletinLabels = getBulletinLabels(formData.niveau);
                         const hasUploadedFile = uploadedBulletinsUrls[num - 1];
