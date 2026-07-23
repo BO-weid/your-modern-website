@@ -538,14 +538,7 @@ const Candidature = () => {
       if (!files.bulletin5 && !uploadedBulletinsUrls[4]) errors.push('Bulletin 5');
     }
     
-    // Step 3 - Required copies for ECG/MPSI (check both new files and already uploaded)
-    const requiredCopies = getRequiredCopies();
-    for (let i = 0; i < requiredCopies.length; i++) {
-      const copy = requiredCopies[i];
-      if (!files[copy.key as keyof typeof files] && !uploadedCopiesUrls[i]) {
-        errors.push(copy.label);
-      }
-    }
+    // Step 3 - Copies désormais optionnelles
     
     // Step 4 - Legal representative (required)
     if (!formData.parent1Civilite) errors.push('Civilité du représentant légal');
