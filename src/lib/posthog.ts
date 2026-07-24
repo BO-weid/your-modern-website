@@ -13,13 +13,20 @@
 //  - n'enregistre jamais la zone /admin authentifiée.
 //
 // La clé PostHog est une clé PUBLIQUE (publishable) : son
-// exposition côté client est normale et sans risque.
-// À renseigner dans Lovable / .env : VITE_PUBLIC_POSTHOG_KEY
+// exposition côté client est normale et sans risque — elle est
+// donc intégrée en dur ci-dessous (comme les pixel IDs Meta),
+// car la variable d'env n'est pas configurée dans le build
+// Lovable. VITE_PUBLIC_POSTHOG_KEY reste prioritaire si définie.
 // ============================================================
 
 import posthog from 'posthog-js';
 
-const POSTHOG_KEY = import.meta.env.VITE_PUBLIC_POSTHOG_KEY as string | undefined;
+// Projet « Default project » (ID 205768), organisation WeiD, EU Cloud.
+const DEFAULT_POSTHOG_KEY = 'phc_ztogSTQEoQQ4uZbHBY2wraGiwvnmaDo6FEAygagtgFMj';
+
+const POSTHOG_KEY =
+  (import.meta.env.VITE_PUBLIC_POSTHOG_KEY as string | undefined) ??
+  DEFAULT_POSTHOG_KEY;
 const POSTHOG_HOST =
   (import.meta.env.VITE_PUBLIC_POSTHOG_HOST as string | undefined) ??
   'https://eu.i.posthog.com';
