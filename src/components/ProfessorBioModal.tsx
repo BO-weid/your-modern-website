@@ -30,6 +30,7 @@ export const professorCurrentEstablishments: Record<string, string> = {
   'Sophie Donné': 'Stanislas',
   'Hervé Affriat': 'Stanislas',
   'Nicolas Schaeffer': 'ENS Rennes',
+  'Maud Saveyroux': 'Lycée Jacques Prévert',
 };
 
 export const professorCVShort: Record<string, string> = {
@@ -47,6 +48,7 @@ export const professorCVShort: Record<string, string> = {
   'Stéphane Gonnord': 'Professeur au lycée du Parc, auteur de manuels de référence.',
   'Sophie Donné': 'Professeure d\'anglais en prépa MP au lycée Stanislas.',
   'Wenqi Shu-Quartier-dit-Maire': 'Professeure agrégée en sciences industrielles de l\'ingénieur.',
+  'Maud Saveyroux': 'Agrégée de chimie (ENS Cachan), professeure en CPGE, membre de jurys de concours (e3a, ESM Saint-Cyr).',
 };
 
 // Bio affichable : bio complète en base, sinon mini-CV local, sinon rien

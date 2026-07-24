@@ -3,7 +3,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
 import { PrepaSciSubNav } from "@/components/FormationSubNav";
-import { GraduationCap, Atom, Calculator, Code, BookOpen, Languages, Cog } from "lucide-react";
+import { GraduationCap, Atom, Calculator, Code, BookOpen, Languages, Cog, FlaskConical } from "lucide-react";
 import { JPOBanner } from "@/components/JPOBanner";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -26,10 +26,11 @@ const subjectConfig: Record<string, { icon: typeof Calculator; color: string; or
   'Mathématiques': { icon: Calculator, color: 'primary', order: 1 },
   'Physique-Chimie': { icon: Atom, color: 'accent', order: 2 },
   'Physique — TD/TP': { icon: Atom, color: 'accent', order: 3 },
-  'Sciences Industrielles de l’Ingénieur': { icon: Cog, color: 'primary', order: 4 },
-  'Informatique': { icon: Code, color: 'primary', order: 5 },
-  'Lettres et Philosophie': { icon: BookOpen, color: 'primary', order: 6 },
-  'Anglais': { icon: Languages, color: 'accent', order: 7 },
+  'Chimie': { icon: FlaskConical, color: 'accent', order: 4 },
+  'Sciences Industrielles de l’Ingénieur': { icon: Cog, color: 'primary', order: 5 },
+  'Informatique': { icon: Code, color: 'primary', order: 6 },
+  'Lettres et Philosophie': { icon: BookOpen, color: 'primary', order: 7 },
+  'Anglais': { icon: Languages, color: 'accent', order: 8 },
 };
 
 // Local photo overrides for professors
