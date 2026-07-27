@@ -32,7 +32,7 @@ import {
   FileText, Calendar, Search, ExternalLink, GripVertical, 
   Settings2, ChevronDown, Phone, Mail, MapPin, School, 
   MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy,
-  Upload, Plus, Trash2, Pencil, Save, X, Move, GraduationCap, Flag
+  Upload, Plus, Trash2, Pencil, Save, X, Move, GraduationCap, Flag, Share2
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
@@ -406,6 +406,7 @@ const AdminCandidatures = () => {
 
   // Delete confirmation state
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const [addInteractionOpen, setAddInteractionOpen] = useState(false);
 
   // Date filter states for partial candidatures
@@ -1315,6 +1316,98 @@ const AdminCandidatures = () => {
     return data?.signedUrl;
   };
 
+  // Liens signés longue durée pour le partage par e-mail (le destinataire n'a
+  // pas de compte admin, il doit pouvoir ouvrir les documents pendant 7 jours).
+  const SHARE_LINK_EXPIRY_SECONDS = 7 * 24 * 3600;
+
+  const shareCandidatureByEmail = async () => {
+    const c = selectedCandidature;
+    if (!c) return;
+    setIsSharing(true);
+    try {
+      const docs: { label: string; path: string }[] = [
+        ...(c.bulletins_urls || []).map((url: string, i: number) => ({ label: `Bulletin ${i + 1}`, path: url })),
+        ...(c.copies_bac_urls || []).map((url: string, i: number) => ({ label: `Copie du Bac ${i + 1}`, path: url })),
+        ...(c.releve_concours_url ? [{ label: c.program === 'prepa-ecg' ? 'Relevé de notes BCE' : 'Relevé de notes de concours', path: c.releve_concours_url }] : []),
+        ...(c.lettre_recommandation_url ? [{ label: 'Lettre de recommandation', path: c.lettre_recommandation_url }] : []),
+        ...(c.cv_url ? [{ label: 'Document complémentaire / CV', path: c.cv_url }] : []),
+        ...(c.lettre_motivation_url ? [{ label: 'Lettre de motivation', path: c.lettre_motivation_url }] : []),
+      ];
+
+      const toSign = docs.filter(d => !d.path.startsWith('http')).map(d => d.path);
+      const signedByPath = new Map<string, string>();
+      if (toSign.length > 0) {
+        const { data, error } = await supabase.storage
+          .from('candidatures-documents')
+          .createSignedUrls(toSign, SHARE_LINK_EXPIRY_SECONDS);
+        if (error) throw error;
+        data?.forEach(item => {
+          if (item.path && item.signedUrl) signedByPath.set(item.path, item.signedUrl);
+        });
+      }
+
+      const docLines = docs
+        .map(d => {
+          const url = d.path.startsWith('http') ? d.path : signedByPath.get(d.path);
+          return url ? `- ${d.label} : ${url}` : null;
+        })
+        .filter(Boolean) as string[];
+
+      const fullName = [c.contacts?.first_name, c.contacts?.last_name].filter(Boolean).join(' ');
+      const programLabel = programLabels[c.program] || c.program || 'Programme non spécifié';
+      const niveauLabel = c.niveau ? (niveauLabels[c.niveau] || c.niveau) : null;
+
+      const profileLines = [
+        `Programme visé : ${programLabel}${niveauLabel ? ` — ${niveauLabel}` : ''}`,
+        c.contacts?.classe ? `Classe actuelle : ${c.contacts.classe}` : null,
+        c.contacts?.lycee_origine ? `Établissement d'origine : ${c.contacts.lycee_origine}` : null,
+        c.contacts?.specialites?.length ? `Spécialités : ${c.contacts.specialites.join(', ')}` : null,
+        c.majeures?.length ? `Majeures choisies : ${c.majeures.join(', ')}` : null,
+        c.contacts?.lv1 ? `LV1 : ${c.contacts.lv1}` : null,
+        c.contacts?.lv2 ? `LV2 : ${c.contacts.lv2}` : null,
+      ].filter(Boolean) as string[];
+
+      const subject = `Dossier de candidature WeiD — ${fullName} (${programLabel})`;
+      const body = [
+        'Bonjour,',
+        '',
+        `Voici le dossier de candidature de ${fullName}.`,
+        '',
+        ...profileLines,
+        '',
+        docLines.length > 0 ? 'Documents du dossier :' : "Aucun document n'a encore été déposé dans le dossier.",
+        ...docLines,
+        ...(docLines.length > 0 ? ['', 'Ces liens sont valables 7 jours.'] : []),
+        '',
+        'Pouvez-vous me donner votre avis sur cette candidature ?',
+        '',
+        'Bien cordialement,',
+      ].join('\n');
+
+      // Copie de secours : certains clients mail tronquent les liens mailto trop longs.
+      try {
+        await navigator.clipboard.writeText(`Objet : ${subject}\n\n${body}`);
+      } catch {
+        // clipboard indisponible (permissions) — le mailto reste fonctionnel
+      }
+
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      toast({
+        title: 'E-mail de partage préparé',
+        description: 'Le contenu a aussi été copié dans le presse-papiers si votre client mail tronque le message.',
+      });
+    } catch (error) {
+      console.error('Erreur lors de la préparation du partage:', error);
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de générer les liens de partage.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
   const toggleStatusVisibility = (statusId: string) => {
     setVisibleStatuses(prev => 
       prev.includes(statusId) 
@@ -1924,35 +2017,47 @@ const AdminCandidatures = () => {
             <SheetTitle className="text-foreground font-serif text-xl">
               {selectedCandidature?.contacts?.first_name} {selectedCandidature?.contacts?.last_name}
             </SheetTitle>
-            <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" className="gap-2">
-                  <Trash2 className="w-4 h-4" />
-                  Supprimer
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="text-foreground">Supprimer cette candidature ?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Cette action est irréversible. La candidature de {selectedCandidature?.contacts?.first_name} {selectedCandidature?.contacts?.last_name} 
-                    ainsi que tous les documents associés seront définitivement supprimés.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] hover:bg-[hsl(220,20%,20%)]">
-                    Annuler
-                  </AlertDialogCancel>
-                  <AlertDialogAction
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    onClick={() => deleteCandidatureMutation.mutate(selectedCandidature.id)}
-                    disabled={deleteCandidatureMutation.isPending}
-                  >
-                    {deleteCandidatureMutation.isPending ? 'Suppression...' : 'Supprimer'}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={shareCandidatureByEmail}
+                disabled={isSharing}
+              >
+                <Share2 className="w-4 h-4" />
+                {isSharing ? 'Préparation…' : 'Partager'}
+              </Button>
+              <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" size="sm" className="gap-2">
+                    <Trash2 className="w-4 h-4" />
+                    Supprimer
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="text-foreground">Supprimer cette candidature ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Cette action est irréversible. La candidature de {selectedCandidature?.contacts?.first_name} {selectedCandidature?.contacts?.last_name}
+                      ainsi que tous les documents associés seront définitivement supprimés.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] hover:bg-[hsl(220,20%,20%)]">
+                      Annuler
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      onClick={() => deleteCandidatureMutation.mutate(selectedCandidature.id)}
+                      disabled={deleteCandidatureMutation.isPending}
+                    >
+                      {deleteCandidatureMutation.isPending ? 'Suppression...' : 'Supprimer'}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </SheetHeader>
           
           {selectedCandidature?.contacts?.id && (
