@@ -8,11 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { FileSignature, Printer, Search, FilePlus2 } from 'lucide-react';
+import { FileSignature, Printer, Search, FilePlus2, ReceiptText } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { generateCertificatePDF } from '@/components/certificates/CertificatePDFGenerator';
+import ProformaInvoiceForm from '@/components/admin/certificats/ProformaInvoiceForm';
 
 // Année académique à venir (celle de l'inscription) : bascule au 1er août
 const nextAcademicYear = (): string => {
@@ -65,6 +67,11 @@ interface InscriptionRow {
   programme: string | null;
   niveau_inscription: string | null;
   status: string | null;
+  adresse: string | null;
+  ville: string | null;
+  code_postal: string | null;
+  email: string | null;
+  frais_scolarite_cents: number | null;
 }
 
 interface CertForm {
@@ -99,13 +106,14 @@ const AdminCertificatsScolarite = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [form, setForm] = useState<CertForm | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [tab, setTab] = useState<'certificat' | 'proforma'>('certificat');
 
   const { data: inscriptions = [], isLoading } = useQuery({
     queryKey: ['certificats-inscriptions'],
     queryFn: async () => {
       const { data, error } = await (supabase
         .from('inscriptions_finales' as any)
-        .select('id, civilite, prenom, nom, date_naissance, lieu_naissance, programme, niveau_inscription, status')
+        .select('id, civilite, prenom, nom, date_naissance, lieu_naissance, programme, niveau_inscription, status, adresse, ville, code_postal, email, frais_scolarite_cents')
         .order('nom') as any);
       if (error) throw error;
       return (data ?? []) as InscriptionRow[];
@@ -146,7 +154,13 @@ const AdminCertificatsScolarite = () => {
   const startBlank = () => {
     setSelectedId(null);
     setForm(emptyForm());
+    setTab('certificat');
   };
+
+  const selectedInscription = useMemo(
+    () => inscriptions.find((i) => i.id === selectedId) ?? null,
+    [inscriptions, selectedId],
+  );
 
   const set = (key: keyof CertForm) => (value: string) =>
     setForm((f) => (f ? { ...f, [key]: value } : f));
@@ -190,11 +204,11 @@ const AdminCertificatsScolarite = () => {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <FileSignature className="h-6 w-6" /> Certificats d'inscription
+              <FileSignature className="h-6 w-6" /> Certificats & factures pro forma
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Certificat bilingue (FR/EN) attestant l'inscription pour l'année académique {nextAcademicYear()} —
-              généré depuis les inscriptions finales, ou à partir d'un formulaire vierge.
+              Certificat d'inscription bilingue (FR/EN) et facture pro forma des frais de scolarité pour l'année
+              académique {nextAcademicYear()} — générés depuis les inscriptions finales.
             </p>
           </div>
           <Button variant="outline" onClick={startBlank} className="gap-2">
@@ -255,6 +269,17 @@ const AdminCertificatsScolarite = () => {
           </Card>
 
           {/* Formulaire d'édition */}
+          <Tabs value={tab} onValueChange={(v) => setTab(v as 'certificat' | 'proforma')}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="certificat" className="gap-2">
+                <FileSignature className="h-4 w-4" /> Certificat d'inscription
+              </TabsTrigger>
+              <TabsTrigger value="proforma" className="gap-2">
+                <ReceiptText className="h-4 w-4" /> Facture pro forma
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="certificat">
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Contenu du certificat</CardTitle>
@@ -335,6 +360,19 @@ const AdminCertificatsScolarite = () => {
               )}
             </CardContent>
           </Card>
+            </TabsContent>
+
+            <TabsContent value="proforma">
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Facture pro forma — frais de scolarité</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ProformaInvoiceForm inscription={selectedInscription} academicYear={nextAcademicYear()} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </AdminLayout>
