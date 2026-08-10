@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -17,7 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { Download, Users, GraduationCap, Settings2, Trash2, UserPlus, ArrowRightLeft, Wand2, Plus, Calculator } from 'lucide-react';
+import { Download, Users, GraduationCap, Settings2, Trash2, UserPlus, ArrowRightLeft, Wand2, Plus, Calculator, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import * as XLSX from 'xlsx';
 import { useMathTestScoresByEmail, mathScoreForEmail, type MathTestScoreSummary } from '@/hooks/useMathTestScoresByEmail';
@@ -74,6 +74,15 @@ const sourceBadgeClass: Record<string, string> = {
   cube_interne: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
   redoublant: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
   manuel: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+};
+
+const mentionLabels: Record<string, string> = {
+  felicitations: 'Félicitations du jury',
+  tres_bien: 'Très bien',
+  bien: 'Bien',
+  assez_bien: 'Assez bien',
+  sans_mention: 'Sans mention',
+  pas_encore: 'Pas encore de résultats',
 };
 
 // Mappe le niveau d'inscription (formulaire) vers le niveau de classe (1A/2A/3A)
@@ -137,6 +146,168 @@ const StatCard = ({ label, value, icon: Icon, color = 'text-foreground' }: { lab
   </Card>
 );
 
+// Fiche élève : { insc, eleve } — inscription finale (riche) et/ou ligne classe_eleves (manuelle)
+interface EleveDetail {
+  insc: any | null;
+  eleve: ClasseEleve | null;
+}
+
+const InfoField = ({ label, value, type, span }: { label: string; value?: string | null; type?: 'email' | 'tel'; span?: boolean }) => (
+  <div className={span ? 'col-span-2' : ''}>
+    {label} :{' '}
+    {value ? (
+      type === 'email' ? (
+        <a href={`mailto:${value}`} className="text-primary hover:underline inline-flex items-center gap-1">
+          <Mail className="h-3 w-3" /> {value}
+        </a>
+      ) : type === 'tel' ? (
+        <a href={`tel:${value.replace(/\s/g, '')}`} className="text-primary hover:underline inline-flex items-center gap-1">
+          <Phone className="h-3 w-3" /> {value}
+        </a>
+      ) : (
+        <span className="text-foreground">{value}</span>
+      )
+    ) : (
+      <span className="text-foreground">—</span>
+    )}
+  </div>
+);
+
+const EleveDetailDialog = ({ detail, classeNom, mathScore, onClose }: { detail: EleveDetail | null; classeNom: string | null; mathScore: MathTestScoreSummary | undefined; onClose: () => void }) => {
+  const insc = detail?.insc;
+  const eleve = detail?.eleve;
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+
+  // Photo d'identité : le bucket est privé, on signe l'URL à l'ouverture de la fiche
+  useEffect(() => {
+    setPhotoUrl(null);
+    const raw = insc?.photo_identite_url as string | undefined;
+    if (!raw) return;
+    const match = raw.match(/inscriptions-photos\/(.+)$/);
+    const path = match ? match[1] : raw;
+    supabase.storage.from('inscriptions-photos').createSignedUrl(path, 3600).then(({ data }) => {
+      if (data?.signedUrl) setPhotoUrl(data.signedUrl);
+    });
+  }, [insc?.id]);
+
+  if (!detail) return null;
+
+  const prenom = insc?.prenom || eleve?.prenom || '';
+  const nom = insc?.nom || eleve?.nom || '';
+  const email = insc?.email || eleve?.email || '';
+  const telephone = insc?.telephone || eleve?.telephone || '';
+  const lv1 = insc?.lv1 || eleve?.lv1 || '';
+  const lv2 = insc?.lv2 || eleve?.lv2 || '';
+  const optionMaths = insc?.option_maths_cube || eleve?.option_maths || '';
+
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+        <DialogHeader>
+          <DialogTitle className="text-foreground flex items-center gap-3 flex-wrap">
+            <span>{prenom} {nom}</span>
+            {classeNom && <Badge variant="outline" className="font-normal">{classeNom}</Badge>}
+            {eleve && (
+              <Badge variant="outline" className={sourceBadgeClass[eleve.source] || ''}>{sourceLabels[eleve.source] || eleve.source}</Badge>
+            )}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-6 text-sm">
+          {photoUrl && (
+            <img src={photoUrl} alt={`Photo de ${prenom} ${nom}`} className="h-28 w-28 rounded-lg object-cover border border-[hsl(220,20%,20%)]" />
+          )}
+
+          <div>
+            <h3 className="font-semibold text-foreground mb-2">Coordonnées de l'élève</h3>
+            <div className="grid grid-cols-2 gap-2 text-muted-foreground">
+              <InfoField label="Email" value={email} type="email" />
+              <InfoField label="Téléphone" value={telephone} type="tel" />
+              {insc && (
+                <>
+                  <InfoField label="Civilité" value={insc.civilite} />
+                  <InfoField label="Date de naissance" value={insc.date_naissance ? format(new Date(insc.date_naissance), 'dd/MM/yyyy') : null} />
+                  <InfoField label="Lieu de naissance" value={insc.lieu_naissance} />
+                  <InfoField label="Adresse" value={[insc.adresse, insc.code_postal, insc.ville].filter(Boolean).join(' ')} span />
+                </>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-foreground mb-2">Scolarité</h3>
+            <div className="grid grid-cols-2 gap-2 text-muted-foreground">
+              {insc && (
+                <>
+                  <InfoField label="Programme" value={insc.programme} />
+                  <InfoField label="Niveau" value={niveauLabels[insc.niveau_inscription] || insc.niveau_inscription} />
+                  <InfoField label="Option" value={insc.option_choisie} />
+                  <InfoField label="Mention bac" value={mentionLabels[insc.mention_bac] || insc.mention_bac} />
+                  <InfoField label="Établissement d'origine" value={insc.etablissement_actuel} span />
+                </>
+              )}
+              <InfoField label="LV1" value={lv1} />
+              <InfoField label="LV2" value={lv2} />
+              <InfoField label="Option maths" value={optionMaths} />
+              <div>Test de maths : {mathScore ? <MathScoreCell score={mathScore} /> : <span className="text-foreground">—</span>}</div>
+              {insc?.majeures_interets?.length > 0 && <InfoField label="Majeures" value={insc.majeures_interets.join(', ')} span />}
+            </div>
+          </div>
+
+          {insc && (insc.parent1_nom || insc.parent1_prenom || insc.parent1_email) && (
+            <div>
+              <h3 className="font-semibold text-foreground mb-2">Responsable légal 1</h3>
+              <div className="grid grid-cols-2 gap-2 text-muted-foreground">
+                <InfoField label="Nom" value={[insc.parent1_civilite, insc.parent1_prenom, insc.parent1_nom].filter(Boolean).join(' ')} />
+                <InfoField label="Email" value={insc.parent1_email} type="email" />
+                <InfoField label="Téléphone" value={insc.parent1_telephone} type="tel" />
+                <InfoField label="Profession" value={insc.parent1_profession} />
+              </div>
+            </div>
+          )}
+          {insc && (insc.parent2_nom || insc.parent2_prenom || insc.parent2_email) && (
+            <div>
+              <h3 className="font-semibold text-foreground mb-2">Responsable légal 2</h3>
+              <div className="grid grid-cols-2 gap-2 text-muted-foreground">
+                <InfoField label="Nom" value={[insc.parent2_civilite, insc.parent2_prenom, insc.parent2_nom].filter(Boolean).join(' ')} />
+                <InfoField label="Email" value={insc.parent2_email} type="email" />
+                <InfoField label="Téléphone" value={insc.parent2_telephone} type="tel" />
+                <InfoField label="Profession" value={insc.parent2_profession} />
+              </div>
+            </div>
+          )}
+
+          {insc && (insc.structure_sport_art || insc.referent_nom || insc.referent_prenom) && (
+            <div>
+              <h3 className="font-semibold text-foreground mb-2">Structure sportive / artistique</h3>
+              <div className="grid grid-cols-2 gap-2 text-muted-foreground">
+                <InfoField label="Structure" value={insc.structure_sport_art} span />
+                <InfoField label="Référent" value={[insc.referent_prenom, insc.referent_nom].filter(Boolean).join(' ')} />
+                <InfoField label="Email" value={insc.referent_email} type="email" />
+                <InfoField label="Téléphone" value={insc.referent_telephone} type="tel" />
+              </div>
+            </div>
+          )}
+
+          {(insc?.passions || insc?.commentaires || eleve?.commentaire) && (
+            <div>
+              <h3 className="font-semibold text-foreground mb-2">Informations complémentaires</h3>
+              <div className="space-y-2 text-muted-foreground">
+                {insc?.passions && <div>Passions : <span className="text-foreground">{insc.passions}</span></div>}
+                {insc?.commentaires && <div>Commentaires (inscription) : <span className="text-foreground">{insc.commentaires}</span></div>}
+                {eleve?.commentaire && <div>Commentaire (classe) : <span className="text-foreground">{eleve.commentaire}</span></div>}
+              </div>
+            </div>
+          )}
+
+          {!insc && (
+            <p className="text-xs text-muted-foreground">Élève ajouté manuellement : pas d'inscription finale liée, seules les informations saisies à l'ajout sont disponibles.</p>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const emptyClasseForm = { nom: '', capacite: 28, programme: '', niveau: '', option: '', annee_scolaire: '2026-2027' };
 const emptyEleveForm = { prenom: '', nom: '', email: '', telephone: '', lv2: '', option_maths: '', source: 'interne_2a', commentaire: '' };
 
@@ -148,6 +319,7 @@ const AdminGestionClasses = () => {
   const [editingClasseId, setEditingClasseId] = useState<string | null>(null);
   const [addEleveOpen, setAddEleveOpen] = useState(false);
   const [eleveForm, setEleveForm] = useState<any>(emptyEleveForm);
+  const [detail, setDetail] = useState<EleveDetail | null>(null);
 
   const { data: classes } = useQuery({
     queryKey: ['admin-classes'],
@@ -521,7 +693,7 @@ const AdminGestionClasses = () => {
                       {unassigned.map((i: any) => {
                         const sugg = suggestClasse(i, classes || []);
                         return (
-                          <TableRow key={i.id}>
+                          <TableRow key={i.id} onClick={() => setDetail({ insc: i, eleve: null })} className="cursor-pointer">
                             <TableCell>
                               <div className="font-medium text-foreground">{i.prenom} {i.nom}</div>
                               <div className="text-xs text-muted-foreground">{i.email}</div>
@@ -530,7 +702,7 @@ const AdminGestionClasses = () => {
                             <TableCell>{niveauLabels[i.niveau_inscription] || i.niveau_inscription}</TableCell>
                             <TableCell>{i.option_choisie || '—'}</TableCell>
                             <TableCell><MathScoreCell score={mathScoreForEmail(mathScores, i.email)} /></TableCell>
-                            <TableCell>
+                            <TableCell onClick={(ev) => ev.stopPropagation()}>
                               {sugg ? (
                                 <Button variant="outline" size="sm" onClick={() => assignInscription(i.id, sugg.id)} className="gap-1.5 h-7 text-xs">
                                   <Plus className="h-3 w-3" /> {sugg.nom}
@@ -539,7 +711,7 @@ const AdminGestionClasses = () => {
                                 <span className="text-xs text-muted-foreground">—</span>
                               )}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-right" onClick={(ev) => ev.stopPropagation()}>
                               <Select onValueChange={(v) => assignInscription(i.id, v)}>
                                 <SelectTrigger className="h-8 w-44 ml-auto text-xs">
                                   <SelectValue placeholder="Choisir une classe" />
@@ -598,7 +770,7 @@ const AdminGestionClasses = () => {
                         {(elevesByClasse[c.id] || []).map((e) => {
                           const r = resolveEleve(e);
                           return (
-                            <TableRow key={e.id}>
+                            <TableRow key={e.id} onClick={() => setDetail({ eleve: e, insc: r.insc })} className="cursor-pointer">
                               <TableCell>
                                 <div className="font-medium text-foreground">{r.prenom} {r.nom}</div>
                                 <div className="text-xs text-muted-foreground">{r.email}</div>
@@ -611,7 +783,7 @@ const AdminGestionClasses = () => {
                                 <Badge variant="outline" className={sourceBadgeClass[e.source] || ''}>{sourceLabels[e.source] || e.source}</Badge>
                               </TableCell>
                               <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">{e.commentaire || ''}</TableCell>
-                              <TableCell className="text-right">
+                              <TableCell className="text-right" onClick={(ev) => ev.stopPropagation()}>
                                 <div className="flex items-center justify-end gap-1.5">
                                   <Select onValueChange={(v) => moveEleve(e.id, v)}>
                                     <SelectTrigger className="h-7 w-8 px-1.5 [&>svg:last-child]:hidden" title="Déplacer vers une autre classe">
@@ -656,6 +828,14 @@ const AdminGestionClasses = () => {
           ))}
         </Tabs>
       </div>
+
+      {/* Fiche détaillée de l'élève (clic sur une ligne) */}
+      <EleveDetailDialog
+        detail={detail}
+        classeNom={detail?.eleve ? (classes || []).find((c) => c.id === detail.eleve!.classe_id)?.nom || null : null}
+        mathScore={detail?.eleve ? mathScoreForEleve(detail.eleve) : mathScoreForEmail(mathScores, detail?.insc?.email)}
+        onClose={() => setDetail(null)}
+      />
 
       {/* Dialog ajout manuel d'un élève (internes 2A, cubes internes…) */}
       <Dialog open={addEleveOpen} onOpenChange={setAddEleveOpen}>
