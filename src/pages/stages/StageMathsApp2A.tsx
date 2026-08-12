@@ -128,7 +128,7 @@ const StageMathsApp2A = () => {
                 icon: <Users className="w-6 h-6" />,
                 text: "Effectif réduit",
               },
-              { icon: <Euro className="w-6 h-6" />, text: "650 € tout compris" },
+              { icon: <Euro className="w-6 h-6" />, text: "650 € · −15 % étudiants WeiD" },
             ].map((item, i) => (
               <div key={i} className="flex flex-col items-center gap-2">
                 <div className="text-[#c87533]">{item.icon}</div>
@@ -479,7 +479,7 @@ const StageMathsApp2A = () => {
             Réservez votre place
           </h2>
           <p className="text-white/70 mb-12 text-lg max-w-xl mx-auto">
-            Un tarif unique, quel que soit votre établissement d'origine.
+            Ouvert à tous, quel que soit votre établissement d'origine.
             Effectif limité pour garantir un suivi personnalisé.
           </p>
           <div className="max-w-md mx-auto bg-white rounded-2xl p-10 text-left mb-10">
@@ -487,7 +487,12 @@ const StageMathsApp2A = () => {
               <div className="text-5xl font-bold text-[#1a2744] mb-2">
                 650 €
               </div>
-              <div className="text-gray-500">Tarif unique par personne</div>
+              <div className="text-gray-500">Tarif externe, par personne</div>
+              <div className="mt-4 inline-flex items-center gap-2 bg-[#c87533]/10 rounded-full px-5 py-2">
+                <span className="text-sm font-semibold text-[#c87533]">
+                  Étudiants WeiD : 552,50 € (−15 %)
+                </span>
+              </div>
             </div>
             <div className="space-y-3 mb-8">
               {[
@@ -508,11 +513,11 @@ const StageMathsApp2A = () => {
                 <StageCheckoutButton
                   stage={dbStage}
                   variant="default"
-                  label="S'inscrire — 650 €"
+                  label="S'inscrire"
                 />
               ) : (
                 <button className="bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors w-full">
-                  S'inscrire — 650 €
+                  S'inscrire
                 </button>
               )}
             </div>
@@ -552,8 +557,12 @@ const StageMathsApp2A = () => {
                 a: "Les cours ont lieu chaque après-midi de 14h à 17h, du mardi 25 au samedi 29 août 2026. Cela représente 15 heures de cours au total.",
               },
               {
+                q: "Y a-t-il un tarif préférentiel pour les étudiants WeiD ?",
+                a: "Oui. Les étudiants inscrits à une prépa WeiD sur l'année 2026-2027 bénéficient d'une remise de 15 %, soit 552,50 € au lieu de 650 €. Il suffit de sélectionner le tarif « Étudiant WeiD » au moment de l'inscription.",
+              },
+              {
                 q: "Comment se passe le paiement ?",
-                a: "Le paiement de 650 € se fait en une seule fois par carte bancaire lors de l'inscription, via un paiement sécurisé Stripe.",
+                a: "Le paiement (650 €, ou 552,50 € au tarif préférentiel étudiants WeiD) se fait en une seule fois par carte bancaire lors de l'inscription, via un paiement sécurisé Stripe.",
               },
               {
                 q: "Quelle est la politique d'annulation ?",

@@ -10,8 +10,14 @@ import type { AppliedPromo } from '@/components/StageCheckoutButton';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 
+// Centimes affichés seulement si le montant n'est pas rond (ex. 552,50 €).
 const formatEuros = (cents: number) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(cents / 100);
+  new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
 
 const StagePayment = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -178,13 +184,13 @@ const StagePayment = () => {
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Tarif étudiant WeiD</span>
                     <span className="font-semibold text-primary">
-                      {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(stage.price_cents_member / 100)}
+                      {formatEuros(stage.price_cents_member)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm">Tarif externe</span>
                     <span className="font-semibold">
-                      {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(stage.price_cents / 100)}
+                      {formatEuros(stage.price_cents)}
                     </span>
                   </div>
                 </div>

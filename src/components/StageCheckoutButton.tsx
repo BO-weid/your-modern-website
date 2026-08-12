@@ -42,18 +42,13 @@ interface StageCheckoutButtonProps {
   initialPromo?: AppliedPromo | null;
 }
 
+// Affiche les centimes uniquement quand le montant n'est pas rond
+// (ex. tarif préférentiel 552,50 € — un arrondi à l'euro serait mensonger).
 const formatEuros = (cents: number) =>
   new Intl.NumberFormat('fr-FR', {
     style: 'currency',
     currency: 'EUR',
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
-
-const formatEurosPrecise = (cents: number) =>
-  new Intl.NumberFormat('fr-FR', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 0,
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(cents / 100);
 
@@ -144,7 +139,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label, initial
       setAppliedPromo(promo);
       toast.success(
         `Code ${promo.code} appliqué : ${promo.discount_amount_cents != null
-          ? `-${formatEurosPrecise(promo.discount_amount_cents)}`
+          ? `-${formatEuros(promo.discount_amount_cents)}`
           : `-${promo.discount_percent}%`}`
       );
     } catch (error) {
@@ -274,7 +269,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label, initial
                     {formatEuros(appliedPriceCents)}
                   </span>
                   <span className="text-lg font-bold text-primary">
-                    {formatEurosPrecise(finalPriceCents!)}
+                    {formatEuros(finalPriceCents!)}
                   </span>
                 </p>
               ) : (
@@ -376,9 +371,9 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label, initial
                     <span>
                       Code <strong>{appliedPromo.code}</strong> appliqué :{' '}
                       {appliedPromo.discount_amount_cents != null
-                        ? `-${formatEurosPrecise(promoDiscountCents)}`
+                        ? `-${formatEuros(promoDiscountCents)}`
                         : <>-{appliedPromo.discount_percent}%{promoDiscountCents > 0 && (
-                            <span className="text-muted-foreground"> ({formatEurosPrecise(promoDiscountCents)})</span>
+                            <span className="text-muted-foreground"> ({formatEuros(promoDiscountCents)})</span>
                           )}</>}
                     </span>
                   </div>
@@ -396,7 +391,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label, initial
                 <div className="flex gap-2">
                   <Input
                     id="promoCode"
-                    placeholder="Ex : HODEA10"
+                    placeholder="Votre code promo"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                     onKeyDown={(e) => {
@@ -443,7 +438,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label, initial
                     </div>
                   </div>
                   <span className="text-sm font-semibold text-primary whitespace-nowrap">
-                    {finalPriceCents != null ? formatEurosPrecise(finalPriceCents) : ''}
+                    {finalPriceCents != null ? formatEuros(finalPriceCents) : ''}
                   </span>
                 </label>
                 <label
@@ -455,16 +450,16 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label, initial
                     <div>
                       <div className="text-sm font-medium">Paiement en 2 fois</div>
                       <div className="text-xs text-muted-foreground">
-                        {formatEurosPrecise(depositInfo.depositCents)} maintenant + {formatEurosPrecise(depositInfo.balanceCents)} le {formatDateFR(depositInfo.balanceDueDate)}
+                        {formatEuros(depositInfo.depositCents)} maintenant + {formatEuros(depositInfo.balanceCents)} le {formatDateFR(depositInfo.balanceDueDate)}
                       </div>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-sm font-semibold text-primary whitespace-nowrap">
-                      {formatEurosPrecise(depositInfo.depositCents)}
+                      {formatEuros(depositInfo.depositCents)}
                     </div>
                     <div className="text-xs text-muted-foreground whitespace-nowrap">
-                      puis {formatEurosPrecise(depositInfo.balanceCents)}
+                      puis {formatEuros(depositInfo.balanceCents)}
                     </div>
                   </div>
                 </label>
@@ -488,7 +483,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label, initial
               <>
                 <CreditCard className="w-4 h-4 mr-2" />
                 {effectivePaymentPlan === 'deposit'
-                  ? `Régler l'acompte · ${depositInfo.available ? formatEurosPrecise(depositInfo.depositCents) : ''}`
+                  ? `Régler l'acompte · ${depositInfo.available ? formatEuros(depositInfo.depositCents) : ''}`
                   : 'Procéder au paiement'}
               </>
             )}
