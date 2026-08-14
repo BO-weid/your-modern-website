@@ -142,14 +142,18 @@ const PortesOuvertes = () => {
     if (showJPO) {
       dates.push(...availableJpoDates);
       // JPO Première : ouverte aux 3 programmes (ECG, MPSI, School Talents)
-      dates.push(specialPremiereJpo);
+      if (isDateAvailable(SPECIAL_PREMIERE_JPO_DATE)) {
+        dates.push(specialPremiereJpo);
+      }
     }
     if (showReunionInfo) {
       dates.push(...availableReunionDates);
     }
     if (showWebinaires) {
       dates.push(...availableWebinaireDates);
-      dates.push(specialPremiereWebinaire);
+      if (isDateAvailable(SPECIAL_PREMIERE_WEBINAIRE_DATE)) {
+        dates.push(specialPremiereWebinaire);
+      }
     }
     
     return dates.sort((a, b) => a.date_evenement.localeCompare(b.date_evenement));
@@ -657,8 +661,8 @@ const PortesOuvertes = () => {
                   </div>
                 </div>
 
-                {/* Section dédiée aux élèves de Première */}
-                {showWebinaires && (
+                {/* Section dédiée aux élèves de Première (masquée une fois la date passée) */}
+                {showWebinaires && isDateAvailable(SPECIAL_PREMIERE_WEBINAIRE_DATE) && (
                   <div className="grid md:grid-cols-1 max-w-2xl mx-auto gap-8 mt-8">
 
 

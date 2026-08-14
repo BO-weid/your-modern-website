@@ -47,14 +47,14 @@ const MerciParcoursup = () => {
                   <CalendarDays className="w-5 h-5 mt-0.5 text-primary shrink-0" />
                   <p className="text-foreground/90 m-0">
                     En attendant, nous organisons une{" "}
-                    <strong>Journée Portes Ouvertes spéciale Première</strong> le{" "}
-                    <strong>mercredi 8 juillet 2026, de 18h à 20h30</strong>. L'occasion
+                    <strong>Journée Portes Ouvertes</strong> le{" "}
+                    <strong>samedi 14 novembre 2026, de 14h30 à 17h</strong>. L'occasion
                     idéale de découvrir WeiD sereinement, un an avant Parcoursup.
                   </p>
                 </div>
               </div>
               <Button asChild>
-                <Link to="/portes-ouvertes">Réserver ma place le 8 juillet</Link>
+                <Link to="/portes-ouvertes">Réserver ma place le 14 novembre</Link>
               </Button>
             </>
           )}
