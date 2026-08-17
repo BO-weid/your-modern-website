@@ -24,13 +24,17 @@ import {
   ASCENSION_FLOW_STAGES,
   ASCENSION_STAGE_ORDER,
   ASCENSION_PROFIL_LABELS,
+  ASCENSION_PERTE_MOTIFS,
+  ASCENSION_RELANCE_PRODUITS,
   getAscensionStageConfig,
+  isAscensionLostStage,
   type AscensionStage,
 } from '@/lib/ascensionPipeStatus';
 import {
   useAscensionNotes,
   useAddAscensionNote,
   useSetAscensionProfil,
+  useSetAscensionSuite,
   useToggleAscensionFlag,
   type AscensionLead,
 } from '@/hooks/useAscensionPipe';
@@ -45,6 +49,7 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
   const notesQuery = useAscensionNotes(lead?.dossier?.id);
   const addNote = useAddAscensionNote();
   const setProfil = useSetAscensionProfil();
+  const setSuite = useSetAscensionSuite();
   const toggle = useToggleAscensionFlag();
   const [draft, setDraft] = useState('');
 
@@ -76,7 +81,7 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
 
   if (!lead) return null;
 
-  const { contact, profil, stage, parents } = lead;
+  const { contact, profil, stage, parents, dossier } = lead;
   const initials = `${contact.first_name?.[0] ?? ''}${contact.last_name?.[0] ?? ''}`.toUpperCase() || '?';
   const stageCfg = getAscensionStageConfig(stage);
   const currentOrder = ASCENSION_STAGE_ORDER[stage];
@@ -224,11 +229,10 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
             <div
               className={cn(
                 'w-6 h-6 rounded-full flex items-center justify-center border',
-                isTerminal
-                  ? stage === 'gagne'
-                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
-                    : 'bg-gray-500/20 border-gray-500/40 text-gray-400'
-                  : 'border-[hsl(220,20%,26%)] text-muted-foreground',
+                !isTerminal && 'border-[hsl(220,20%,26%)] text-muted-foreground',
+                isTerminal && stage === 'gagne' && 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400',
+                isTerminal && stage === 'vivier' && 'bg-orange-500/20 border-orange-500/40 text-orange-400',
+                isTerminal && stage === 'perdu' && 'bg-gray-500/20 border-gray-500/40 text-gray-400',
               )}
             >
               {isTerminal ? <Check className="h-3 w-3" /> : <span className="w-1.5 h-1.5 rounded-full bg-current" />}
@@ -238,6 +242,85 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
             </span>
           </div>
         </div>
+
+        {/* Suite à donner — n'apparaît qu'en sortie de tunnel (Vivier / Perdu).
+            C'est ce qui rend le vivier exploitable en campagne mail : on sait
+            POURQUOI on ne l'a pas signé et QUOI lui proposer. */}
+        {isAscensionLostStage(stage) && (
+          <div className="mt-6 rounded-lg border border-orange-500/25 bg-orange-500/[0.04] p-4">
+            <p className="text-xs font-medium text-orange-400 mb-3">
+              {stage === 'vivier' ? 'Suite à donner' : 'Motif de la perte'}
+            </p>
+
+            <div className="space-y-3">
+              <div>
+                <p className="text-[11px] text-muted-foreground mb-1.5">Pourquoi</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {ASCENSION_PERTE_MOTIFS.map((m) => (
+                    <Button
+                      key={m.id}
+                      size="sm"
+                      variant={dossier?.perte_motif === m.id ? 'default' : 'outline'}
+                      className="h-7 text-xs"
+                      disabled={setSuite.isPending}
+                      onClick={() =>
+                        setSuite.mutate({
+                          lead,
+                          motif: dossier?.perte_motif === m.id ? null : m.id,
+                        })
+                      }
+                    >
+                      {m.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {stage === 'vivier' && (
+                <>
+                  <div>
+                    <p className="text-[11px] text-muted-foreground mb-1.5">Quoi lui proposer</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {ASCENSION_RELANCE_PRODUITS.map((p) => (
+                        <Button
+                          key={p.id}
+                          size="sm"
+                          variant={dossier?.relance_produit === p.id ? 'default' : 'outline'}
+                          className="h-7 text-xs"
+                          disabled={setSuite.isPending}
+                          onClick={() =>
+                            setSuite.mutate({
+                              lead,
+                              produit: dossier?.relance_produit === p.id ? null : p.id,
+                            })
+                          }
+                        >
+                          {p.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-[11px] text-muted-foreground mb-1.5">Le recontacter le</p>
+                    <input
+                      type="date"
+                      value={dossier?.relance_at ? dossier.relance_at.slice(0, 10) : ''}
+                      disabled={setSuite.isPending}
+                      onChange={(e) =>
+                        setSuite.mutate({
+                          lead,
+                          relanceAt: e.target.value ? new Date(e.target.value).toISOString() : null,
+                        })
+                      }
+                      className="h-8 rounded-md border border-[hsl(220,20%,22%)] bg-[hsl(220,20%,13%)] px-2 text-xs text-foreground"
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Journal de suivi */}
         <div className="mt-6 border-t border-[hsl(220,20%,18%)] pt-4">

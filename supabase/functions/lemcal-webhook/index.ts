@@ -29,13 +29,15 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+// Ordre du tunnel (v2) : on ne fait jamais RÉGRESSER un lead déjà plus avancé.
 const STAGE_ORDER: Record<string, number> = {
   brochure: 0,
-  rdv: 1,
-  plan_travail: 2,
-  rdv_parents: 3,
+  lead_marketing: 1,
+  rdv: 2,
+  reflexion: 3,
   gagne: 4,
-  perdu: 5,
+  vivier: 5,
+  perdu: 6,
 };
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -114,9 +116,19 @@ Deno.serve(async (req) => {
       .eq("contact_id", contact.id)
       .maybeSingle();
 
-    // On avance en « rdv » sans jamais régresser un lead déjà plus loin (plan, etc.).
+    // Où placer la carte après une réservation :
+    //  - déjà GAGNÉ : on ne touche à rien (c'est un client, le RDV est un suivi) ;
+    //  - VIVIER ou PERDU : il reprend rendez-vous de lui-même = RÉACTIVATION,
+    //    on le fait revenir dans le tunnel en « rdv » (c'est tout l'intérêt du vivier) ;
+    //  - déjà plus avancé que « rdv » (réflexion) : on ne le fait pas régresser ;
+    //  - sinon : « rdv ».
+    const prev = existing?.stage;
     const newStage =
-      existing && STAGE_ORDER[existing.stage] > STAGE_ORDER["rdv"] ? existing.stage : "rdv";
+      prev === "gagne"
+        ? "gagne"
+        : prev && prev !== "vivier" && prev !== "perdu" && STAGE_ORDER[prev] > STAGE_ORDER["rdv"]
+          ? prev
+          : "rdv";
 
     const patch: Record<string, unknown> = {
       contact_id: contact.id,

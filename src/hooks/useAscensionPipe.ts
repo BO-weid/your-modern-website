@@ -41,10 +41,16 @@ export interface AscensionDossier {
   source_entry: string | null;
   profil: string | null;
   rdv_date: string | null;
+  /** Conservées pour l'historique (étapes fusionnées dans « Réflexion » en v2). */
   plan_travail_at: string | null;
   rdv_parents_at: string | null;
+  reflexion_at: string | null;
   outcome_at: string | null;
   outcome_reason: string | null;
+  /** Sortie de tunnel : pourquoi, quoi lui proposer, et quand le relancer. */
+  perte_motif: string | null;
+  relance_produit: string | null;
+  relance_at: string | null;
   entered_at: string | null;
 }
 
@@ -223,9 +229,8 @@ export function useUpdateAscensionStage() {
       const now = new Date().toISOString();
       const patch: Record<string, unknown> = { stage };
       if (stage === 'rdv' && !lead.dossier?.rdv_date) patch.rdv_date = now;
-      if (stage === 'plan_travail' && !lead.dossier?.plan_travail_at) patch.plan_travail_at = now;
-      if (stage === 'rdv_parents' && !lead.dossier?.rdv_parents_at) patch.rdv_parents_at = now;
-      if (stage === 'gagne' || stage === 'perdu') patch.outcome_at = now;
+      if (stage === 'reflexion' && !lead.dossier?.reflexion_at) patch.reflexion_at = now;
+      if (stage === 'gagne' || stage === 'vivier' || stage === 'perdu') patch.outcome_at = now;
       const { error } = await supabase
         .from('ascension_dossiers' as never)
         .update(patch as never)
@@ -330,6 +335,42 @@ export function useSetAscensionProfil() {
       const { error } = await supabase
         .from('ascension_dossiers' as never)
         .update({ profil } as never)
+        .eq('id', dossierId);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ASCENSION_LEADS_KEY }),
+    onError: (e: unknown) => toast.error(`Erreur : ${(e as Error)?.message ?? 'inconnue'}`),
+  });
+}
+
+/**
+ * Sortie de tunnel : pourquoi on ne l'a pas signé, quel produit connexe lui
+ * proposer, et quand le relancer. C'est ce qui rend le vivier exploitable en
+ * campagne mail au lieu d'un « perdu » fourre-tout.
+ */
+export function useSetAscensionSuite() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      lead,
+      motif,
+      produit,
+      relanceAt,
+    }: {
+      lead: AscensionLead;
+      motif?: string | null;
+      produit?: string | null;
+      relanceAt?: string | null;
+    }) => {
+      const dossierId = await ensureDossierId(lead);
+      const patch: Record<string, unknown> = {};
+      if (motif !== undefined) patch.perte_motif = motif;
+      if (produit !== undefined) patch.relance_produit = produit;
+      if (relanceAt !== undefined) patch.relance_at = relanceAt;
+      if (Object.keys(patch).length === 0) return;
+      const { error } = await supabase
+        .from('ascension_dossiers' as never)
+        .update(patch as never)
         .eq('id', dossierId);
       if (error) throw error;
     },

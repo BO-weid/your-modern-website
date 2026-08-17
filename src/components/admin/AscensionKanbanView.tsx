@@ -62,6 +62,9 @@ export default function AscensionKanbanView({ leads, onLeadClick }: Props) {
                         {grouped[col.id]?.length || 0}
                       </Badge>
                     </CardTitle>
+                    {col.hint && (
+                      <p className="text-[10px] leading-snug text-muted-foreground">{col.hint}</p>
+                    )}
                   </CardHeader>
                   <CardContent
                     ref={provided.innerRef}

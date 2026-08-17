@@ -32,16 +32,28 @@ export default function AscensionPipe() {
   const stats = useMemo(() => {
     const count = (s: string) => leads.filter((l) => l.stage === s).length;
     const gagne = count('gagne');
+    const vivier = count('vivier');
     const perdu = count('perdu');
-    const decided = gagne + perdu;
+    // « Décidés » = tous ceux qui ont quitté le tunnel, vivier compris (il n'a pas
+    // signé cette année) — sinon le taux de signature serait flatté.
+    const decided = gagne + vivier + perdu;
+    const now = Date.now();
     return {
       total: leads.length,
-      enCours: leads.length - gagne - perdu,
+      enCours: leads.length - decided,
       gagne,
+      vivier,
       perdu,
       cubes: leads.filter((l) => l.profil === 'cube').length,
       carres: leads.filter((l) => l.profil === 'carre').length,
       tauxGagne: decided > 0 ? Math.round((gagne / decided) * 100) : null,
+      // Vivier dont la date de relance est arrivée : la liste d'appels du jour.
+      aRelancer: leads.filter(
+        (l) =>
+          l.stage === 'vivier' &&
+          l.dossier?.relance_at &&
+          new Date(l.dossier.relance_at).getTime() <= now,
+      ).length,
     };
   }, [leads]);
 
@@ -56,8 +68,8 @@ export default function AscensionPipe() {
         <div>
           <h3 className="text-sm font-medium">Pipe Ascension</h3>
           <p className="text-xs text-muted-foreground">
-            {leads.length} lead{leads.length > 1 ? 's' : ''} dans le tunnel — brochure, RDV, plan de
-            travail, RDV parents, décision.
+            {leads.length} lead{leads.length > 1 ? 's' : ''} dans le tunnel — brochure, lead
+            marketing, RDV, réflexion, puis gagné · vivier · perdu.
           </p>
         </div>
         <div className="relative w-full sm:w-64">
@@ -72,13 +84,15 @@ export default function AscensionPipe() {
       </div>
 
       {!isLoading && leads.length > 0 && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
             { label: 'Leads', value: stats.total, cls: 'text-foreground' },
             { label: 'En cours', value: stats.enCours, cls: 'text-foreground' },
             { label: 'Gagnés', value: stats.gagne, cls: 'text-emerald-400' },
-            { label: 'Perdus', value: stats.perdu, cls: 'text-muted-foreground' },
             { label: 'Taux gagné', value: stats.tauxGagne === null ? '—' : `${stats.tauxGagne} %`, cls: 'text-foreground' },
+            { label: 'Vivier', value: stats.vivier, cls: 'text-orange-400' },
+            { label: 'À relancer', value: stats.aRelancer, cls: stats.aRelancer > 0 ? 'text-orange-400' : 'text-muted-foreground' },
+            { label: 'Perdus', value: stats.perdu, cls: 'text-muted-foreground' },
             { label: 'Cubes / carrés', value: `${stats.cubes} / ${stats.carres}`, cls: 'text-foreground' },
           ].map((k) => (
             <div
