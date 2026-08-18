@@ -131,7 +131,19 @@ const DemandeDeDevis = lazy(() => import("./pages/cours-particuliers/DemandeDeDe
 const CGVCoursParticuliers = lazy(() => import("./pages/CGVCoursParticuliers"));
 const AscensionApp = lazy(() => import("./AscensionApp"));
 
-const queryClient = new QueryClient();
+// Cache React Query : les données restent « fraîches » 5 minutes — on ne
+// re-télécharge pas tout le CRM à chaque retour d'onglet ou remontage de page
+// (c'était la cause des ~12 Mo rechargés en boucle et des « sauts » d'écran).
+// Les mutations continuent d'invalider leurs requêtes → les actions de
+// l'utilisatrice restent visibles immédiatement.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 // Ce composant est séparé pour pouvoir utiliser useMetaPixelPageView,
 // qui doit être à l'intérieur de <BrowserRouter>.

@@ -295,8 +295,6 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
       }
       return Array.from(byContact.values());
     },
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
   });
 
   // Update follow-up mutation

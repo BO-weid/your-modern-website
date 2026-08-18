@@ -23,6 +23,7 @@ import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
 import { classifyProgram } from '@/lib/contactUniverse';
+import { CRM_CONTACTS_KEY, fetchCrmContacts } from '@/lib/crmContactsQuery';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 import { normalizeNiveau } from '@/lib/niveau';
 import { promoteNiveauBucket } from '@/lib/niveauActuel';
@@ -52,42 +53,38 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     openContactProfile(contact);
     onContactClick?.(contact);
   };
-  // Fetch brochure follow-ups
+  // Fetch brochure follow-ups — sans la jointure contact:contacts(*) (jamais
+  // lue ici : les noms viennent de la liste contacts déjà chargée) : ~700 ko
+  // de payload en moins.
   const { data: followUps } = useQuery({
     queryKey: ['crm-dashboard-followups'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('brochure_follow_ups')
-        .select(`
-          *,
-          contact:contacts(*)
-        `)
+        .select('*')
         .in('call_status', ['pending', 'follow_up', 'no_answer'])
         .order('next_follow_up_date', { ascending: true });
       if (error) throw error;
       return data;
     },
     retry: 2,
-    refetchOnWindowFocus: true,
-    refetchOnMount: 'always',
   });
 
 
-  // Fetch ALL event registrations (JPO + Réunions d'information)
+  // Fetch ALL event registrations (JPO + Réunions d'information) — idem, la
+  // fiche contact jointe n'était jamais lue.
   const { data: allEventRegistrations } = useQuery({
     queryKey: ['crm-dashboard-events'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('interactions')
-        .select('*, contact:contacts(*)')
+        .select('*')
         .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%,event_type.ilike.%réunion%')
         .gte('created_at', getAcademicYearStart());
       if (error) throw error;
       return data;
     },
     retry: 2,
-    refetchOnWindowFocus: true,
-    refetchOnMount: 'always',
   });
 
   // Fetch brochure leads (mêmes règles de scope que BrochureLeadsTable :
@@ -212,8 +209,6 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       });
     },
     retry: 2,
-    refetchOnWindowFocus: true,
-    refetchOnMount: 'always',
   });
 
   // Fetch contacts with recent email engagement
@@ -229,8 +224,6 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       return data;
     },
     retry: 2,
-    refetchOnWindowFocus: true,
-    refetchOnMount: 'always',
   });
 
   // Toutes les candidatures (ids + date la plus ancienne par contact).
@@ -289,8 +282,6 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       return { ids, dateById, partialIds, completeIds, wonHouseholdBaseIds };
     },
     retry: 2,
-    refetchOnWindowFocus: true,
-    refetchOnMount: 'always',
   });
 
   // Fetch TOUS les brochure_follow_ups (payload contact-level, paginé .range
@@ -320,37 +311,14 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       return all;
     },
     retry: 2,
-    refetchOnWindowFocus: true,
-    refetchOnMount: 'always',
   });
 
-  // Fetch contacts for hot leads — paginated to bypass the 1000-row Supabase cap
+  // Contacts — MÊME clé + MÊME fetch qu'AdminCRM (crmContactsQuery) : React
+  // Query dédoublonne, la table n'est téléchargée qu'UNE fois pour tout le CRM.
   const { data: contacts } = useQuery({
-    queryKey: ['crm-dashboard-contacts'],
-    queryFn: async () => {
-      const all: any[] = [];
-      const pageSize = 1000;
-      let from = 0;
-      const yearStart = getAcademicYearStart();
-      while (true) {
-        const { data, error } = await supabase
-          .from('contacts_prepa' as any)
-          .select('*')
-          .gte('created_at', yearStart)
-          .order('created_at', { ascending: false })
-          .range(from, from + pageSize - 1);
-        if (error) throw error;
-        const rows = (data ?? []) as any[];
-        if (rows.length === 0) break;
-        all.push(...rows);
-        if (rows.length < pageSize) break;
-        from += pageSize;
-      }
-      return all;
-    },
+    queryKey: CRM_CONTACTS_KEY,
+    queryFn: fetchCrmContacts,
     retry: 2,
-    refetchOnWindowFocus: true,
-    refetchOnMount: 'always',
   });
 
   // Calculate KPIs

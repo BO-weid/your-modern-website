@@ -12,7 +12,6 @@ export const CONTACT_QUERY_KEYS = [
   'admin-contacts',
   'brochure-leads',
   'crm-brochure-followups-full',
-  'crm-dashboard-contacts',
   'priority-leads',
 ] as const;
 

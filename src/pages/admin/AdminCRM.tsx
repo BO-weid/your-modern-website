@@ -47,6 +47,7 @@ import {
   type DerivedContactStatus,
 } from '@/lib/contactDerivedStatus';
 import { computeContactPriority } from '@/lib/contactPriority';
+import { CRM_CONTACTS_KEY, fetchCrmContacts } from '@/lib/crmContactsQuery';
 import { normalizeNiveau } from '@/lib/niveau';
 import { promoteNiveauBucket } from '@/lib/niveauActuel';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
@@ -155,46 +156,26 @@ const AdminCRMInner = () => {
 
   // Fetch all contacts with related data — paginated to bypass the 1000-row Supabase cap
   const { data: contacts, isLoading: contactsLoading, error: contactsError } = useQuery({
-    queryKey: ['crm-contacts'],
-    queryFn: async () => {
-      const all: any[] = [];
-      const pageSize = 1000;
-      let from = 0;
-      while (true) {
-        const { data, error } = await supabase
-          .from('contacts_prepa' as any)
-          .select('*')
-          .order('created_at', { ascending: false })
-          .range(from, from + pageSize - 1);
-        if (error) throw error;
-        const rows = (data ?? []) as any[];
-        if (rows.length === 0) break;
-        all.push(...rows);
-        if (rows.length < pageSize) break;
-        from += pageSize;
-      }
-      return all;
-    },
+    queryKey: CRM_CONTACTS_KEY,
+    queryFn: fetchCrmContacts,
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 
-  // Fetch candidatures
+  // Fetch candidatures — colonnes UTILES uniquement (badges, priorité, année
+  // visée, gagné/perdu). Avant : `*, contact:contacts(*)` = 2,2 Mo (lettres de
+  // motivation + fiche contact dupliquée, jamais lues ici) ; après : ~140 ko.
+  // L'espace Candidatures (AdminCandidatures) garde sa propre requête complète.
   const { data: candidatures } = useQuery({
     queryKey: ['crm-candidatures'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('candidatures')
-        .select(`
-          *,
-          contact:contacts(*)
-        `)
+        .select('id, contact_id, program, status, submitted_at, created_at, niveau')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 
   // Fetch stage enrollments
@@ -213,7 +194,6 @@ const AdminCRMInner = () => {
       return data;
     },
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 
   // Fetch JPO registrations - only from current school year
@@ -233,7 +213,6 @@ const AdminCRMInner = () => {
       return data;
     },
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 
   // Fetch brochure follow-ups (full payload) — sert à la fois aux statuts dérivés
@@ -287,32 +266,11 @@ const AdminCRMInner = () => {
     retry: 2,
   });
 
-  // Brochure email events (for the Email Ouvert / Non ouvert badge)
-  const { data: brochureEmailEvents } = useQuery({
-    queryKey: ['crm-brochure-email-events'],
-    queryFn: async () => {
-      const all: any[] = [];
-      const pageSize = 1000;
-      let from = 0;
-      while (true) {
-        const { data, error } = await supabase
-          .from('email_events')
-          .select('contact_id, opened_at')
-          .eq('email_type', 'brochure')
-          .order('contact_id', { ascending: true })
-          .range(from, from + pageSize - 1);
-        if (error) throw error;
-        if (!data || data.length === 0) break;
-        all.push(...data);
-        if (data.length < pageSize) break;
-        from += pageSize;
-      }
-      return all;
-    },
-    retry: 2,
-  });
-
-  // Engagement email TOUS types (ouvertures + clics, avec récence) — pour le score de chaleur.
+  // Engagement email PRÉ-AGRÉGÉ PAR CONTACT (vue `email_engagement_contact`).
+  // Remplace les 2 anciennes requêtes qui rapatriaient TOUT l'historique
+  // email_events (2×) pour n'en tirer que « dernier ouvert / dernier clic /
+  // a ouvert un mail brochure » : la base fait le GROUP BY, le navigateur
+  // reçoit ~1 800 petites lignes au lieu de 2×3 000 événements bruts.
   const { data: emailEngagement } = useQuery({
     queryKey: ['crm-email-engagement'],
     queryFn: async () => {
@@ -321,8 +279,8 @@ const AdminCRMInner = () => {
       let from = 0;
       while (true) {
         const { data, error } = await supabase
-          .from('email_events')
-          .select('contact_id, opened_at, last_opened_at, clicked_at, last_clicked_at')
+          .from('email_engagement_contact' as any)
+          .select('contact_id, last_opened_at, last_clicked_at, brochure_opened')
           .order('contact_id', { ascending: true })
           .range(from, from + pageSize - 1);
         if (error) throw error;
@@ -561,14 +519,14 @@ const AdminCRMInner = () => {
     return m;
   }, [brochureInteractions]);
 
-  // Contacts who opened at least one brochure email.
+  // Contacts who opened at least one brochure email (flag agrégé par la vue).
   const emailOpenedContactIds = useMemo(() => {
     const s = new Set<string>();
-    (brochureEmailEvents || []).forEach((e: any) => {
-      if (e.contact_id && e.opened_at) s.add(e.contact_id);
+    (emailEngagement || []).forEach((e: any) => {
+      if (e.contact_id && e.brochure_opened) s.add(e.contact_id);
     });
     return s;
-  }, [brochureEmailEvents]);
+  }, [emailEngagement]);
 
   // Set des contacts inscrits à un événement à venir (JPO/réunion/webinaire).
   const upcomingEventContactIds = useMemo(() => {
@@ -751,23 +709,15 @@ const AdminCRMInner = () => {
     return m;
   }, [contacts, candidatures, followUpsByContact, pastEventContactIds, upcomingEventContactIds, partialCandidatureContactIds, completeCandidatureContactIds, householdWinsByContact]);
 
-  // Engagement email agrégé par contact (dernière ouverture / dernier clic, tous types).
+  // Engagement email par contact — déjà agrégé par la vue (1 ligne / contact).
   const emailEngagementByContact = useMemo(() => {
     const m = new Map<string, { lastOpenedAt: Date | null; lastClickedAt: Date | null }>();
     (emailEngagement || []).forEach((e: any) => {
       if (!e.contact_id) return;
-      const opened = e.last_opened_at || e.opened_at;
-      const clicked = e.last_clicked_at || e.clicked_at;
-      const prev = m.get(e.contact_id) || { lastOpenedAt: null, lastClickedAt: null };
-      if (opened) {
-        const d = new Date(opened);
-        if (!prev.lastOpenedAt || d > prev.lastOpenedAt) prev.lastOpenedAt = d;
-      }
-      if (clicked) {
-        const d = new Date(clicked);
-        if (!prev.lastClickedAt || d > prev.lastClickedAt) prev.lastClickedAt = d;
-      }
-      m.set(e.contact_id, prev);
+      m.set(e.contact_id, {
+        lastOpenedAt: e.last_opened_at ? new Date(e.last_opened_at) : null,
+        lastClickedAt: e.last_clicked_at ? new Date(e.last_clicked_at) : null,
+      });
     });
     return m;
   }, [emailEngagement]);
