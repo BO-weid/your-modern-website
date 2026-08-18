@@ -268,7 +268,7 @@ export const CookieConsent = () => {
 // Extend Window interface for gtag
 declare global {
   interface Window {
-    dataLayer: unknown[];
+    dataLayer?: unknown[];
     fbq: (...args: unknown[]) => void;
   }
 }

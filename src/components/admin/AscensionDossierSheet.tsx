@@ -85,7 +85,7 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
   const initials = `${contact.first_name?.[0] ?? ''}${contact.last_name?.[0] ?? ''}`.toUpperCase() || '?';
   const stageCfg = getAscensionStageConfig(stage);
   const currentOrder = ASCENSION_STAGE_ORDER[stage];
-  const isTerminal = stage === 'gagne' || stage === 'perdu';
+  const isTerminal = stage === 'gagne' || stage === 'perdu' || stage === 'vivier';
 
   const submitNote = () => {
     const body = draft.trim();

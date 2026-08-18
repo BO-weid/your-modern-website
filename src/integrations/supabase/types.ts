@@ -62,10 +62,14 @@ export type Database = {
           id: string
           outcome_at: string | null
           outcome_reason: string | null
+          perte_motif: string | null
           plan_travail_at: string | null
           profil: string | null
           rdv_date: string | null
           rdv_parents_at: string | null
+          reflexion_at: string | null
+          relance_at: string | null
+          relance_produit: string | null
           source_entry: string | null
           stage: string
           updated_at: string
@@ -78,10 +82,14 @@ export type Database = {
           id?: string
           outcome_at?: string | null
           outcome_reason?: string | null
+          perte_motif?: string | null
           plan_travail_at?: string | null
           profil?: string | null
           rdv_date?: string | null
           rdv_parents_at?: string | null
+          reflexion_at?: string | null
+          relance_at?: string | null
+          relance_produit?: string | null
           source_entry?: string | null
           stage?: string
           updated_at?: string
@@ -94,10 +102,14 @@ export type Database = {
           id?: string
           outcome_at?: string | null
           outcome_reason?: string | null
+          perte_motif?: string | null
           plan_travail_at?: string | null
           profil?: string | null
           rdv_date?: string | null
           rdv_parents_at?: string | null
+          reflexion_at?: string | null
+          relance_at?: string | null
+          relance_produit?: string | null
           source_entry?: string | null
           stage?: string
           updated_at?: string

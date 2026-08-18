@@ -199,7 +199,7 @@ const AdminCertificatsScolarite = () => {
   };
 
   return (
-    <AdminLayout>
+    <AdminLayout title="Certificats & factures pro forma">
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
