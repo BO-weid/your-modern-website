@@ -520,7 +520,6 @@ export type Database = {
           interview_date: string | null
           lettre_motivation_url: string | null
           lettre_recommandation_url: string | null
-          releve_concours_url: string | null
           majeures: string[] | null
           motivation: string | null
           motivation_weid: string | null
@@ -539,6 +538,7 @@ export type Database = {
           relance_count: number
           relance_envoyee_at: string | null
           relance_par: string | null
+          releve_concours_url: string | null
           source_interaction_id: string | null
           source_type: string | null
           specialites: string[] | null
@@ -566,7 +566,6 @@ export type Database = {
           interview_date?: string | null
           lettre_motivation_url?: string | null
           lettre_recommandation_url?: string | null
-          releve_concours_url?: string | null
           majeures?: string[] | null
           motivation?: string | null
           motivation_weid?: string | null
@@ -585,6 +584,7 @@ export type Database = {
           relance_count?: number
           relance_envoyee_at?: string | null
           relance_par?: string | null
+          releve_concours_url?: string | null
           source_interaction_id?: string | null
           source_type?: string | null
           specialites?: string[] | null
@@ -612,7 +612,6 @@ export type Database = {
           interview_date?: string | null
           lettre_motivation_url?: string | null
           lettre_recommandation_url?: string | null
-          releve_concours_url?: string | null
           majeures?: string[] | null
           motivation?: string | null
           motivation_weid?: string | null
@@ -631,6 +630,7 @@ export type Database = {
           relance_count?: number
           relance_envoyee_at?: string | null
           relance_par?: string | null
+          releve_concours_url?: string | null
           source_interaction_id?: string | null
           source_type?: string | null
           specialites?: string[] | null
@@ -2822,6 +2822,11 @@ export type Database = {
       inscriptions_finales: {
         Row: {
           adresse: string
+          bourse_decidee_le: string | null
+          bourse_decidee_par: string | null
+          bourse_montant_cents: number | null
+          bourse_motif: string | null
+          bourse_type: string | null
           civilite: string | null
           code_postal: string | null
           commentaires: string | null
@@ -2865,12 +2870,18 @@ export type Database = {
           status: string
           structure_sport_art: string | null
           taille_tshirt: string | null
+          tarif_reference_cents: number | null
           telephone: string | null
           updated_at: string | null
           ville: string | null
         }
         Insert: {
           adresse: string
+          bourse_decidee_le?: string | null
+          bourse_decidee_par?: string | null
+          bourse_montant_cents?: number | null
+          bourse_motif?: string | null
+          bourse_type?: string | null
           civilite?: string | null
           code_postal?: string | null
           commentaires?: string | null
@@ -2914,12 +2925,18 @@ export type Database = {
           status?: string
           structure_sport_art?: string | null
           taille_tshirt?: string | null
+          tarif_reference_cents?: number | null
           telephone?: string | null
           updated_at?: string | null
           ville?: string | null
         }
         Update: {
           adresse?: string
+          bourse_decidee_le?: string | null
+          bourse_decidee_par?: string | null
+          bourse_montant_cents?: number | null
+          bourse_motif?: string | null
+          bourse_type?: string | null
           civilite?: string | null
           code_postal?: string | null
           commentaires?: string | null
@@ -2963,6 +2980,7 @@ export type Database = {
           status?: string
           structure_sport_art?: string | null
           taille_tshirt?: string | null
+          tarif_reference_cents?: number | null
           telephone?: string | null
           updated_at?: string | null
           ville?: string | null
